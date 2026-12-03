@@ -1435,10 +1435,10 @@ export default function SafePlayApp() {
           </button>
 
           <a
-            href={`tel:${(SEGURIDAD_COMUNAL[comuna] || { fono: "133" }).fono}`}
+            href={`tel:${(SEGURIDAD_COMUNAL[comunaFiltro] || { telefono: "133" }).telefono}`}
             className="inline-flex items-center gap-1.5 text-xs font-bold bg-red-600 text-white px-3 py-1.5 rounded-xl hover:bg-red-700"
           >
-            🚨 {(SEGURIDAD_COMUNAL[comuna] || { label: `Seguridad ${comuna || "Comunal"}`, fono: "133" }).label} ({(SEGURIDAD_COMUNAL[comuna] || { fono: "133" }).fono})
+            🚨 {(SEGURIDAD_COMUNAL[comunaFiltro] || { central: `Seguridad ${comunaFiltro || "Comunal"} (133)`, telefono: "133" }).central}
           </a>
         </div>
 
