@@ -1368,26 +1368,34 @@ export default function SafePlayApp() {
 
   return (
     <div className="min-h-screen bg-[#FFFBF5] text-slate-800 pb-24">
-      <header className="bg-gradient-to-r from-[#6D28D9] via-[#7C3AED] to-[#06B6D4] text-white px-4 py-3.5 shadow-sm">
-        <div className="max-w-3xl mx-auto flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <LogoEscudoNinos size="md" />
-            <div className="flex items-center gap-2.5">
-              {fotoAdultoPreview && (
-                <img
-                  src={fotoAdultoPreview}
-                  alt={nombreAdulto}
-                  className="w-9 h-9 rounded-full object-cover border-2 border-[#FACC15]"
-                />
-              )}
-              <div>
-                <div className="flex items-center gap-2">
-                  <h1 className="text-xl font-extrabold tracking-tight">SafePlay</h1>
-                  <span className="text-[10px] font-bold bg-[#FACC15] text-slate-900 px-2 py-0.5 rounded-full">
-                    Gran Santiago
-                  </span>
-                </div>
-                <p className="text-xs text-purple-100">
+      <header className="bg-gradient-to-r from-[#6D28D9] via-[#7C3AED] to-[#06B6D4] text-white px-4 py-4 shadow-sm">
+        <div className="max-w-3xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start sm:items-center gap-3">
+            <img
+              src="/icon-192.png"
+              alt="Logo SafePlay"
+              className="w-14 h-14 rounded-2xl bg-white p-1 shadow-sm shrink-0 object-contain"
+            />
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-xl font-extrabold tracking-tight">SafePlay</h1>
+                <span className="text-[10px] font-bold bg-[#FACC15] text-slate-900 px-2 py-0.5 rounded-full">
+                  Comunidad Verificada · Chile
+                </span>
+              </div>
+              <p className="text-xs text-white/95 leading-snug max-w-xl">
+                Red segura para salir a jugar y conectar familias con confianza. Validamos identidad y{" "}
+                <strong className="text-[#FACC15]">Certificado de Antecedentes</strong> de cada adulto para proteger a los niños y asegurar encuentros reales sin improvisación.
+              </p>
+              <div className="flex items-center gap-2 pt-0.5">
+                {fotoAdultoPreview && (
+                  <img
+                    src={fotoAdultoPreview}
+                    alt={nombreAdulto}
+                    className="w-6 h-6 rounded-full object-cover border border-[#FACC15]"
+                  />
+                )}
+                <p className="text-[11px] text-purple-100">
                   @{usuarioCuenta || "familia"} · {nombreHijo} ({edadHijo} · {condicionHijo})
                 </p>
               </div>
@@ -1396,7 +1404,7 @@ export default function SafePlayApp() {
 
           <button
             onClick={() => setCuentaVerificada(false)}
-            className="text-[11px] bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-full font-semibold cursor-pointer"
+            className="self-start sm:self-center shrink-0 text-[11px] bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-full font-semibold cursor-pointer"
           >
             Cuenta y seguridad
           </button>
