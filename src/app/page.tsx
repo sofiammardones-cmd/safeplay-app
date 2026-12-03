@@ -1,0 +1,2243 @@
+"use client";
+
+import React, { useMemo, useState } from "react";
+import {
+  MapPin,
+  Search,
+  Heart,
+  X,
+  HeartHandshake,
+  Accessibility,
+  Baby,
+  Utensils,
+  WheatOff,
+  Star,
+  Building2,
+  Sparkles,
+  CheckCircle2,
+  FileCheck2,
+  Upload,
+  Shield,
+  MessageCircleHeart,
+  SlidersHorizontal,
+  VolumeX,
+  Sun,
+  Camera,
+  Smile,
+  Phone,
+  MessageCircle,
+  Siren,
+  Radio,
+  FileWarning,
+  ArrowUpDown,
+  Lock,
+  User,
+  ScanFace,
+  KeyRound,
+} from "lucide-react";
+
+type Categoria = "plaza" | "restaurante" | "juegos" | "comida";
+type Pestana = "playmatch" | "explorar" | "mapa" | "tribu";
+type ModoAcceso = "registro" | "login";
+
+interface Resena {
+  id: string;
+  autor: string;
+  edadNino: string;
+  estrellas: number;
+  positivo: string;
+  negativo: string;
+  alertasEntorno: string[];
+  esReclamoFormal?: boolean;
+  folioReclamo?: string;
+}
+
+interface Lugar {
+  id: string;
+  nombre: string;
+  comuna: string;
+  categoria: Categoria;
+  rangoEdad: string;
+  esAlianzaMunicipal?: boolean;
+  selloSafePlayPro?: boolean;
+  beneficioComercio?: string;
+  seguridadMunicipal: string;
+  rampa: boolean;
+  banosBuenEstado: boolean;
+  mudador: boolean;
+  sillaBebe: boolean;
+  menuNinos: boolean;
+  aptoCeliacos: boolean;
+  bajoEstimulo: boolean;
+  sombraCierre: boolean;
+  resenas: Resena[];
+}
+
+interface AvatarIphoneConfig {
+  piel: string;
+  peloColor: string;
+  peinado: "corto" | "moños" | "rizos" | "largo";
+  expresion: "feliz" | "curioso" | "tranquilo";
+  accesorio: "ninguno" | "lentes" | "audifonos" | "corona";
+  fondo: string;
+}
+
+interface PerfilTinderFamiliar {
+  id: string;
+  adulto: string;
+  telefonoAdulto: string;
+  adultoIniciales: string;
+  comuna: string;
+  nombreNino: string;
+  edadNino: string;
+  condicion: string;
+  resenaNino: string;
+  gustos: string[];
+  valores: string[];
+  avatarConfig: AvatarIphoneConfig;
+}
+
+const COMUNAS_SANTIAGO = [
+  "Todas",
+  "Buin",
+  "Cerrillos",
+  "Cerro Navia",
+  "Colina / Chicureo",
+  "Conchalí",
+  "El Bosque",
+  "Estación Central",
+  "Huechuraba",
+  "Independencia",
+  "La Cisterna",
+  "La Florida",
+  "La Granja",
+  "La Pintana",
+  "La Reina",
+  "Las Condes",
+  "Lo Barnechea",
+  "Lo Espejo",
+  "Lo Prado",
+  "Macul",
+  "Maipú",
+  "Ñuñoa",
+  "Padre Hurtado",
+  "Pedro Aguirre Cerda",
+  "Peñalolén",
+  "Providencia",
+  "Pudahuel",
+  "Puente Alto",
+  "Quilicura",
+  "Quinta Normal",
+  "Recoleta",
+  "Renca",
+  "San Bernardo",
+  "San Joaquín",
+  "San Miguel",
+  "San Ramón",
+  "Santiago",
+  "Vitacura",
+];
+
+const SEGURIDAD_COMUNAL: Record<string, { telefono: string; central: string }> = {
+  Macul: { telefono: "1444", central: "Seguridad Pública Macul (1444)" },
+  Providencia: { telefono: "1414", central: "Seguridad Providencia 24/7 (1414)" },
+  "Las Condes": { telefono: "1402", central: "Seguridad Las Condes 24/7 (1402)" },
+  Vitacura: { telefono: "1403", central: "Seguridad Vitacura (1403)" },
+  Santiago: { telefono: "1406", central: "Central Seguridad Santiago (1406)" },
+  "La Florida": { telefono: "1416", central: "Seguridad Ciudadana La Florida (1416)" },
+  "Puente Alto": { telefono: "1487", central: "Seguridad Puente Alto (1487)" },
+  "San Joaquín": { telefono: "*4116", central: "Seguridad San Joaquín (*4116)" },
+  Huechuraba: { telefono: "1453", central: "Seguridad Pública Huechuraba (1453)" },
+  "Colina / Chicureo": { telefono: "1468", central: "Seguridad Colina y Chicureo (1468)" },
+  "La Pintana": { telefono: "1452", central: "Seguridad Humana La Pintana (1452)" },
+  "Cerro Navia": { telefono: "1440", central: "Seguridad Cerro Navia (1440)" },
+  "Lo Espejo": { telefono: "1456", central: "Seguridad Lo Espejo (1456)" },
+  "El Bosque": { telefono: "1417", central: "Seguridad El Bosque (1417)" },
+  Maipú: { telefono: "1418", central: "Seguridad Maipú (1418)" },
+  Ñuñoa: { telefono: "1445", central: "Seguridad Pública Ñuñoa (1445)" },
+  Peñalolén: { telefono: "1461", central: "Seguridad Peñalolén (1461)" },
+  Pudahuel: { telefono: "1455", central: "Seguridad Pudahuel (1455)" },
+  Renca: { telefono: "1451", central: "Seguridad Renca (1451)" },
+  Recoleta: { telefono: "1457", central: "Seguridad Recoleta (1457)" },
+  "San Bernardo": { telefono: "1459", central: "Seguridad San Bernardo (1459)" },
+};
+
+const EMOJIS_RAPIDOS = ["😊", "💛", "🌟", "🧸", "🎨", "🦖", "🚲", "🧩", "🌈", "🤝", "☕", "🍎"];
+
+const ALERTAS_PLAZA_ENTORNO = [
+  "Personas tomando alcohol / consumo",
+  "Riesgo de asaltos / robos",
+  "Personas en situación de calle / rucos",
+  "Vendedores ambulantes bloqueando paso",
+  "Sin iluminación / zona oscura",
+  "Juegos rotos o peligrosos",
+  "Sin accesibilidad / escaleras sin rampa",
+  "Sin reja perimetral cerca de calle",
+];
+
+const MOTIVOS_RECLAMO_COMERCIO = [
+  "Contaminación cruzada / incumple menú celíacos",
+  "Baños sucios, cerrados o sin mudador",
+  "Falta de accesibilidad para coche o silla de ruedas",
+  "Mal trato o discriminación hacia niños / neurodivergencia",
+  "Cobro indebido o publicidad engañosa",
+  "Falta de higiene en alimentos infantiles",
+];
+
+const LUGARES_INICIALES: Lugar[] = [
+  {
+    id: "1",
+    nombre: "Parque Araucano",
+    comuna: "Las Condes",
+    categoria: "plaza",
+    rangoEdad: "0-3, 4-7, 8+",
+    esAlianzaMunicipal: true,
+    seguridadMunicipal: "Patrullaje municipal continuo · Central 1402",
+    rampa: true,
+    banosBuenEstado: true,
+    mudador: true,
+    sillaBebe: false,
+    menuNinos: false,
+    aptoCeliacos: false,
+    bajoEstimulo: false,
+    sombraCierre: true,
+    resenas: [
+      {
+        id: "r1",
+        autor: "Andrés P. (Verificado)",
+        edadNino: "0-3 años",
+        estrellas: 5,
+        positivo: "Excelente acceso con rampas, vigilancia constante y baños limpios ✨.",
+        negativo: "Mucha gente los fines de semana al mediodía.",
+        alertasEntorno: [],
+      },
+    ],
+  },
+  {
+    id: "2",
+    nombre: "Plaza Juan Renz Peeters",
+    comuna: "Macul",
+    categoria: "plaza",
+    rangoEdad: "0-3, 4-7, 8+",
+    esAlianzaMunicipal: true,
+    seguridadMunicipal: "Ronda Seguridad Ciudadana activa · Central 1444",
+    rampa: true,
+    banosBuenEstado: false,
+    mudador: false,
+    sillaBebe: false,
+    menuNinos: false,
+    aptoCeliacos: false,
+    bajoEstimulo: true,
+    sombraCierre: true,
+    resenas: [
+      {
+        id: "r2",
+        autor: "Carolina M. (Verificada)",
+        edadNino: "4-7 años",
+        estrellas: 4,
+        positivo: "Senderos parejos, buena sombra 🌳 y rondas municipales frecuentes.",
+        negativo: "Faltan baños públicos y algunos vendedores en la esquina.",
+        alertasEntorno: ["Vendedores ambulantes bloqueando paso"],
+      },
+    ],
+  },
+  {
+    id: "3",
+    nombre: "Parque Laguna Piedra Roja",
+    comuna: "Colina / Chicureo",
+    categoria: "plaza",
+    rangoEdad: "0-3, 4-7, 8+",
+    esAlianzaMunicipal: true,
+    seguridadMunicipal: "Vigilancia privada + Seguridad Colina · Central 1468",
+    rampa: true,
+    banosBuenEstado: true,
+    mudador: true,
+    sillaBebe: false,
+    menuNinos: false,
+    aptoCeliacos: false,
+    bajoEstimulo: true,
+    sombraCierre: true,
+    resenas: [
+      {
+        id: "r3",
+        autor: "Paula T. (Verificada)",
+        edadNino: "4-7 años",
+        estrellas: 5,
+        positivo: "Muy seguro, senderos amplios para coches y entorno tranquilo.",
+        negativo: "Poca sombra en algunos tramos abiertos.",
+        alertasEntorno: [],
+      },
+    ],
+  },
+  {
+    id: "4",
+    nombre: "Plaza Cívica Huechuraba",
+    comuna: "Huechuraba",
+    categoria: "plaza",
+    rangoEdad: "0-3, 4-7, 8+",
+    esAlianzaMunicipal: true,
+    seguridadMunicipal: "Monitoreo cámaras municipales · Central 1453",
+    rampa: true,
+    banosBuenEstado: false,
+    mudador: false,
+    sillaBebe: false,
+    menuNinos: false,
+    aptoCeliacos: false,
+    bajoEstimulo: false,
+    sombraCierre: true,
+    resenas: [
+      {
+        id: "r4",
+        autor: "Marcela V. (Verificada)",
+        edadNino: "4-7 años",
+        estrellas: 4,
+        positivo: "Juegos infantiles entretenidos y buen movimiento familiar en la tarde.",
+        negativo: "Comercio ambulante en horarios punta.",
+        alertasEntorno: ["Vendedores ambulantes bloqueando paso"],
+      },
+    ],
+  },
+  {
+    id: "5",
+    nombre: "Plaza El Castillo",
+    comuna: "La Pintana",
+    categoria: "plaza",
+    rangoEdad: "4-7, 8+",
+    seguridadMunicipal: "Prioridad patrullaje preventivo · Central 1452",
+    rampa: false,
+    banosBuenEstado: false,
+    mudador: false,
+    sillaBebe: false,
+    menuNinos: false,
+    aptoCeliacos: false,
+    bajoEstimulo: false,
+    sombraCierre: false,
+    resenas: [
+      {
+        id: "r5",
+        autor: "Lorena H. (Verificada)",
+        edadNino: "4-7 años",
+        estrellas: 2,
+        positivo: "Los vecinos organizan actividades infantiles en la tarde.",
+        negativo: "De noche hay poca luz, personas tomando en una esquina y faltan rampas.",
+        alertasEntorno: [
+          "Personas tomando alcohol / consumo",
+          "Sin iluminación / zona oscura",
+          "Sin accesibilidad / escaleras sin rampa",
+        ],
+      },
+    ],
+  },
+  {
+    id: "6",
+    nombre: "Plaza Huelén",
+    comuna: "Cerro Navia",
+    categoria: "plaza",
+    rangoEdad: "0-3, 4-7, 8+",
+    seguridadMunicipal: "Patrullaje municipal · Central 1440",
+    rampa: true,
+    banosBuenEstado: false,
+    mudador: false,
+    sillaBebe: false,
+    menuNinos: false,
+    aptoCeliacos: false,
+    bajoEstimulo: false,
+    sombraCierre: true,
+    resenas: [
+      {
+        id: "r6",
+        autor: "Cristian R. (Verificado)",
+        edadNino: "0-3 años",
+        estrellas: 3,
+        positivo: "Tiene sectores planos para coche y juegos renovados.",
+        negativo: "A veces hay personas en situación de calle pernoctando cerca de las bancas.",
+        alertasEntorno: ["Personas en situación de calle / rucos"],
+      },
+    ],
+  },
+  {
+    id: "7",
+    nombre: "Plaza Santa Olga",
+    comuna: "Lo Espejo",
+    categoria: "plaza",
+    rangoEdad: "4-7, 8+",
+    seguridadMunicipal: "Coordinación vecinal y seguridad · Central 1456",
+    rampa: false,
+    banosBuenEstado: false,
+    mudador: false,
+    sillaBebe: false,
+    menuNinos: false,
+    aptoCeliacos: false,
+    bajoEstimulo: false,
+    sombraCierre: false,
+    resenas: [
+      {
+        id: "r7",
+        autor: "Patricia S. (Verificada)",
+        edadNino: "8+ años",
+        estrellas: 2,
+        positivo: "Cancha usada por escuelas de fútbol barriales.",
+        negativo: "Reportes de asaltos al oscurecer y juegos con mantención pendiente.",
+        alertasEntorno: ["Riesgo de asaltos / robos", "Juegos rotos o peligrosos"],
+      },
+    ],
+  },
+  {
+    id: "8",
+    nombre: "Rincón Verde & Sin Gluten",
+    comuna: "Providencia",
+    categoria: "restaurante",
+    rangoEdad: "0-3, 4-7, 8+",
+    selloSafePlayPro: true,
+    beneficioComercio: "Convenio SafePlay Pro · Carta celíacos certificada y menú niños",
+    seguridadMunicipal: "Calle peatonal iluminada · Central 1414",
+    rampa: true,
+    banosBuenEstado: true,
+    mudador: true,
+    sillaBebe: true,
+    menuNinos: true,
+    aptoCeliacos: true,
+    bajoEstimulo: true,
+    sombraCierre: true,
+    resenas: [
+      {
+        id: "r8",
+        autor: "Valentina R. (Verificada)",
+        edadNino: "4-7 años",
+        estrellas: 5,
+        positivo: "Sección real para celíacos 🌾🚫, silla de bebé y mudador impecable.",
+        negativo: "Conviene reservar en horario de almuerzo.",
+        alertasEntorno: [],
+      },
+    ],
+  },
+  {
+    id: "9",
+    nombre: "Trampoline Park La Florida",
+    comuna: "La Florida",
+    categoria: "juegos",
+    rangoEdad: "4-7, 8+",
+    selloSafePlayPro: true,
+    beneficioComercio: "Convenio familias verificadas · Espacio de salto supervisado",
+    seguridadMunicipal: "Acceso controlado y monitoreo interno",
+    rampa: true,
+    banosBuenEstado: true,
+    mudador: true,
+    sillaBebe: true,
+    menuNinos: true,
+    aptoCeliacos: false,
+    bajoEstimulo: false,
+    sombraCierre: true,
+    resenas: [
+      {
+        id: "r9",
+        autor: "Diego L. (Verificado)",
+        edadNino: "8+ años",
+        estrellas: 4,
+        positivo: "Muy entretenido y buen acceso con rampa en ingreso.",
+        negativo: "Pocas opciones sin gluten en la cafetería.",
+        alertasEntorno: [],
+      },
+    ],
+  },
+  {
+    id: "10",
+    nombre: "Emporio Colaciones & Celíacos",
+    comuna: "Santiago",
+    categoria: "comida",
+    rangoEdad: "0-3, 4-7, 8+",
+    selloSafePlayPro: true,
+    beneficioComercio: "Pack colación sin gluten para paseos a plaza",
+    seguridadMunicipal: "Sector céntrico con televigilancia · Central 1406",
+    rampa: true,
+    banosBuenEstado: true,
+    mudador: false,
+    sillaBebe: false,
+    menuNinos: true,
+    aptoCeliacos: true,
+    bajoEstimulo: true,
+    sombraCierre: false,
+    resenas: [
+      {
+        id: "r10",
+        autor: "Camila S. (Verificada)",
+        edadNino: "0-3 años",
+        estrellas: 5,
+        positivo: "Productos rotulados para celíacos 🍎 y colaciones prácticas.",
+        negativo: "Espacio interior reducido con coche doble.",
+        alertasEntorno: [],
+      },
+    ],
+  },
+];
+
+const PERFILES_INICIALES: PerfilTinderFamiliar[] = [
+  {
+    id: "p1",
+    adulto: "Francisca (Mamá)",
+    telefonoAdulto: "+56 9 8412 3390",
+    adultoIniciales: "FM",
+    comuna: "Macul",
+    nombreNino: "Mateo",
+    edadNino: "5 años",
+    condicion: "TEA · Sensibilidad auditiva",
+    resenaNino:
+      "A Mateo le encantan los dinosaurios 🦖, armar bloques 🧩 y los columpios suaves. Buscamos amigos 1 a 1 en plazas tranquilas con mucha empatía 💛.",
+    gustos: ["Dinosaurios 🦖", "Bloques 🧩", "Plazas tranquilas"],
+    valores: ["Empatía", "Paciencia", "Crianza respetuosa", "Sin red cercana"],
+    avatarConfig: {
+      piel: "#F3C6A5",
+      peloColor: "#3B2314",
+      peinado: "corto",
+      expresion: "feliz",
+      accesorio: "audifonos",
+      fondo: "from-violet-500 to-cyan-400",
+    },
+  },
+  {
+    id: "p2",
+    adulto: "Rodrigo (Papá)",
+    telefonoAdulto: "+56 9 7621 9045",
+    adultoIniciales: "RP",
+    comuna: "Providencia",
+    nombreNino: "Emma",
+    edadNino: "6 años",
+    condicion: "Movilidad reducida (usa silla)",
+    resenaNino:
+      "Emma es súper conversadora, ama pintar 🎨, los cuentos y los juegos inclusivos 🌟. Buscamos familias alegres para compartir tardes en parques con rampas.",
+    gustos: ["Pintura 🎨", "Cuentos", "Juegos de mesa"],
+    valores: ["Inclusión real", "Alegría", "Amistad sin barreras"],
+    avatarConfig: {
+      piel: "#D99B72",
+      peloColor: "#1E1B4B",
+      peinado: "moños",
+      expresion: "curioso",
+      accesorio: "lentes",
+      fondo: "from-pink-500 to-amber-400",
+    },
+  },
+  {
+    id: "p3",
+    adulto: "Javiera (Mamá)",
+    telefonoAdulto: "+56 9 9104 5518",
+    adultoIniciales: "JM",
+    comuna: "Huechuraba",
+    nombreNino: "Sofía",
+    edadNino: "4 años",
+    condicion: "Neurotípico/a · Celíaca",
+    resenaNino:
+      "Sofía adora bailar, andar en bicicleta 🚲 y hacer picnics 🍎. Queremos conectar con familias con valores de respeto e inclusión para armar citas de juego.",
+    gustos: ["Bicicleta 🚲", "Música y baile", "Picnics 🍎"],
+    valores: ["Inclusión", "Vida al aire libre", "Comunidad"],
+    avatarConfig: {
+      piel: "#F7D5B8",
+      peloColor: "#92400E",
+      peinado: "largo",
+      expresion: "tranquilo",
+      accesorio: "corona",
+      fondo: "from-teal-400 to-violet-500",
+    },
+  },
+];
+
+function LogoEscudoNinos({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
+  const dim = size === "lg" ? "w-16 h-16" : size === "sm" ? "w-9 h-9" : "w-11 h-11";
+  return (
+    <div
+      className={`${dim} rounded-2xl bg-gradient-to-br from-[#7C3AED] via-[#06B6D4] to-[#14B8A6] p-1.5 shadow-md flex items-center justify-center shrink-0`}
+    >
+      <svg viewBox="0 0 64 64" className="w-full h-full" fill="none">
+        <path
+          d="M32 4L10 13V30C10 44.5 19.4 56.8 32 60C44.6 56.8 54 44.5 54 30V13L32 4Z"
+          fill="white"
+          fillOpacity="0.95"
+        />
+        <circle cx="32" cy="14" r="3.2" fill="#FACC15" />
+        <circle cx="24.5" cy="25" r="4.5" fill="#7C3AED" />
+        <path
+          d="M17.5 41C17.5 35.8 20.6 32.5 24.5 32.5C28.4 32.5 31.5 35.8 31.5 41"
+          stroke="#7C3AED"
+          strokeWidth="4"
+          strokeLinecap="round"
+        />
+        <circle cx="39.5" cy="25" r="4.5" fill="#FF5A5F" />
+        <path
+          d="M32.5 41C32.5 35.8 35.6 32.5 39.5 32.5C43.4 32.5 46.5 35.8 46.5 41"
+          stroke="#FF5A5F"
+          strokeWidth="4"
+          strokeLinecap="round"
+        />
+        <path
+          d="M29 36.5L35 36.5"
+          stroke="#14B8A6"
+          strokeWidth="3.5"
+          strokeLinecap="round"
+        />
+      </svg>
+    </div>
+  );
+}
+
+function AvatarIphoneNino({
+  config,
+  size = "lg",
+}: {
+  config: AvatarIphoneConfig;
+  size?: "sm" | "lg";
+}) {
+  const box = size === "lg" ? "w-28 h-28" : "w-16 h-16";
+  return (
+    <div
+      className={`${box} rounded-3xl bg-gradient-to-br ${config.fondo} p-2 shadow-lg flex items-center justify-center relative shrink-0`}
+    >
+      <svg viewBox="0 0 100 100" className="w-full h-full">
+        {/* Cabello largo o moños detrás */}
+        {config.peinado === "largo" && (
+          <rect x="24" y="24" width="52" height="54" rx="24" fill={config.peloColor} />
+        )}
+        {config.peinado === "moños" && (
+          <>
+            <circle cx="22" cy="28" r="13" fill={config.peloColor} />
+            <circle cx="78" cy="28" r="13" fill={config.peloColor} />
+          </>
+        )}
+
+        {/* Torso */}
+        <path
+          d="M24 94C24 76 35 67 50 67C65 67 76 76 76 94"
+          fill="#FFFFFF"
+          fillOpacity="0.92"
+        />
+
+        {/* Cabeza */}
+        <circle cx="50" cy="46" r="23" fill={config.piel} />
+
+        {/* Peinado superior / rizos / corto */}
+        {config.peinado === "rizos" ? (
+          <>
+            <circle cx="30" cy="33" r="9" fill={config.peloColor} />
+            <circle cx="43" cy="25" r="9" fill={config.peloColor} />
+            <circle cx="58" cy="25" r="9" fill={config.peloColor} />
+            <circle cx="70" cy="33" r="9" fill={config.peloColor} />
+          </>
+        ) : (
+          <path
+            d="M27 42C28 26 40 20 52 21C65 22 73 30 73 42C66 35 56 32 50 32C42 32 34 36 27 42Z"
+            fill={config.peloColor}
+          />
+        )}
+
+        {/* Ojos */}
+        <circle cx="41" cy="48" r="3" fill="#1E293B" />
+        <circle cx="59" cy="48" r="3" fill="#1E293B" />
+        <circle cx="42" cy="47" r="1" fill="#FFFFFF" />
+        <circle cx="60" cy="47" r="1" fill="#FFFFFF" />
+
+        {/* Mejillas */}
+        <circle cx="35" cy="54" r="3.5" fill="#FB7185" fillOpacity="0.45" />
+        <circle cx="65" cy="54" r="3.5" fill="#FB7185" fillOpacity="0.45" />
+
+        {/* Expresión */}
+        {config.expresion === "feliz" && (
+          <path
+            d="M42 57C45 62 55 62 58 57"
+            stroke="#1E293B"
+            strokeWidth="2.8"
+            strokeLinecap="round"
+            fill="none"
+          />
+        )}
+        {config.expresion === "curioso" && (
+          <circle cx="50" cy="59" r="3.2" fill="#1E293B" />
+        )}
+        {config.expresion === "tranquilo" && (
+          <path
+            d="M44 58C47 60.5 53 60.5 56 58"
+            stroke="#1E293B"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            fill="none"
+          />
+        )}
+
+        {/* Accesorios tipo iPhone */}
+        {config.accesorio === "lentes" && (
+          <g stroke="#0F172A" strokeWidth="2.4" fill="#FFFFFF" fillOpacity="0.25">
+            <rect x="33" y="42" width="14" height="11" rx="4" />
+            <rect x="53" y="42" width="14" height="11" rx="4" />
+            <line x1="47" y1="47" x2="53" y2="47" />
+          </g>
+        )}
+        {config.accesorio === "audifonos" && (
+          <g>
+            <path
+              d="M25 48C25 31 36 21 50 21C64 21 75 31 75 48"
+              stroke="#06B6D4"
+              strokeWidth="4.5"
+              fill="none"
+            />
+            <rect x="20" y="42" width="8" height="15" rx="4" fill="#7C3AED" />
+            <rect x="72" y="42" width="8" height="15" rx="4" fill="#7C3AED" />
+          </g>
+        )}
+        {config.accesorio === "corona" && (
+          <polygon
+            points="36,22 42,12 50,19 58,12 64,22"
+            fill="#FACC15"
+            stroke="#CA8A04"
+            strokeWidth="1.5"
+          />
+        )}
+      </svg>
+    </div>
+  );
+}
+
+export default function SafePlayApp() {
+  // Acceso con usuario y contraseña + verificación + biometría facial
+  const [cuentaVerificada, setCuentaVerificada] = useState<boolean>(false);
+  const [modoAcceso, setModoAcceso] = useState<ModoAcceso>("registro");
+  const [usuarioCuenta, setUsuarioCuenta] = useState<string>("");
+  const [contrasenaCuenta, setContrasenaCuenta] = useState<string>("");
+  const [biometriaValidada, setBiometriaValidada] = useState<boolean>(false);
+
+  const [nombreAdulto, setNombreAdulto] = useState<string>("");
+  const [telefonoAdulto, setTelefonoAdulto] = useState<string>("");
+  const [fotoAdultoPreview, setFotoAdultoPreview] = useState<string | null>(null);
+  const [comunaRegistro, setComunaRegistro] = useState<string>("Macul");
+  const [carnetFrenteOk, setCarnetFrenteOk] = useState<boolean>(false);
+  const [carnetReversoOk, setCarnetReversoOk] = useState<boolean>(false);
+  const [antecedentesOk, setAntecedentesOk] = useState<boolean>(false);
+
+  // Perfil del niño/a (Avatar tipo iPhone + condición incluyendo Neurotípico/a)
+  const [nombreHijo, setNombreHijo] = useState<string>("");
+  const [edadHijo, setEdadHijo] = useState<string>("4 años");
+  const [condicionHijo, setCondicionHijo] = useState<string>("Neurotípico/a");
+  const [resenaHijo, setResenaHijo] = useState<string>("");
+  const [gustosHijo, setGustosHijo] = useState<string>("");
+  const [valoresFamilia, setValoresFamilia] = useState<string>("Empatía, Inclusión, Juego sano");
+  const [avatarConfig, setAvatarConfig] = useState<AvatarIphoneConfig>({
+    piel: "#F3C6A5",
+    peloColor: "#3B2314",
+    peinado: "corto",
+    expresion: "feliz",
+    accesorio: "ninguno",
+    fondo: "from-violet-500 to-cyan-400",
+  });
+  const [errorRegistro, setErrorRegistro] = useState<string>("");
+
+  const [pestana, setPestana] = useState<Pestana>("mapa");
+  const [lugares, setLugares] = useState<Lugar[]>(LUGARES_INICIALES);
+  const [comunaFiltro, setComunaFiltro] = useState<string>("Todas");
+  const [categoria, setCategoria] = useState<string>("todas");
+  const [busqueda, setBusqueda] = useState<string>("");
+  const [ordenRanking, setOrdenRanking] = useState<"mejores" | "peores">("mejores");
+
+  const [soloRampa, setSoloRampa] = useState(false);
+  const [soloBanosOk, setSoloBanosOk] = useState(false);
+  const [soloMudador, setSoloMudador] = useState(false);
+  const [soloSillaBebe, setSoloSillaBebe] = useState(false);
+  const [soloMenuNinos, setSoloMenuNinos] = useState(false);
+  const [soloCeliacos, setSoloCeliacos] = useState(false);
+  const [soloBajoEstimulo, setSoloBajoEstimulo] = useState(false);
+  const [soloSombraCierre, setSoloSombraCierre] = useState(false);
+
+  const [lugarSeleccionadoId, setLugarSeleccionadoId] = useState<string>("5");
+  const [estrellas, setEstrellas] = useState<number>(3);
+  const [edadResena, setEdadResena] = useState<string>("4-7 años");
+  const [positivo, setPositivo] = useState<string>("");
+  const [negativo, setNegativo] = useState<string>("");
+  const [alertasMarcadas, setAlertasMarcadas] = useState<string[]>([]);
+  const [esReclamoFormal, setEsReclamoFormal] = useState<boolean>(false);
+  const [motivoReclamo, setMotivoReclamo] = useState<string>(MOTIVOS_RECLAMO_COMERCIO[0]);
+  const [ultimoFolioReclamo, setUltimoFolioReclamo] = useState<string | null>(null);
+
+  const [plazaAlertaId, setPlazaAlertaId] = useState<string>("5");
+  const [tipoIncidente, setTipoIncidente] = useState<string>(
+    "Personas tomando alcohol / consumo en plaza"
+  );
+  const [despachoAlerta, setDespachoAlerta] = useState<{
+    plaza: string;
+    comuna: string;
+    telefono: string;
+    central: string;
+    incidente: string;
+    hora: string;
+  } | null>(null);
+
+  const [indiceTarjeta, setIndiceTarjeta] = useState<number>(0);
+  const [matchesConfirmados, setMatchesConfirmados] = useState<PerfilTinderFamiliar[]>([]);
+  const [ultimoMatchModal, setUltimoMatchModal] = useState<PerfilTinderFamiliar | null>(null);
+
+  const calcularPromedio = (l: Lugar) => {
+    if (l.resenas.length === 0) return 0;
+    return l.resenas.reduce((acc, r) => acc + r.estrellas, 0) / l.resenas.length;
+  };
+
+  const manejarFotoAdulto = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setFotoAdultoPreview(URL.createObjectURL(file));
+  };
+
+  const toggleAlerta = (item: string) => {
+    setAlertasMarcadas((prev) =>
+      prev.includes(item) ? prev.filter((p) => p !== item) : [...prev, item]
+    );
+  };
+
+  const procesarAcceso = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!usuarioCuenta.trim() || contrasenaCuenta.trim().length < 4) {
+      setErrorRegistro("Ingresa un usuario y una contraseña de al menos 4 caracteres.");
+      return;
+    }
+
+    if (modoAcceso === "login") {
+      if (!biometriaValidada) {
+        setErrorRegistro("Completa la validación de biometría facial para iniciar sesión.");
+        return;
+      }
+      if (!nombreAdulto.trim()) setNombreAdulto(usuarioCuenta.trim());
+      if (!nombreHijo.trim()) setNombreHijo("Mi hijo/a");
+      if (!telefonoAdulto.trim()) setTelefonoAdulto("+56 9 8888 1122");
+      setErrorRegistro("");
+      setCuentaVerificada(true);
+      return;
+    }
+
+    if (!nombreAdulto.trim() || !telefonoAdulto.trim() || !nombreHijo.trim() || !resenaHijo.trim()) {
+      setErrorRegistro(
+        "Completa tu nombre, tu teléfono (solo visible al hacer match), el nombre de tu hijo/a y su reseña."
+      );
+      return;
+    }
+    if (!carnetFrenteOk || !carnetReversoOk || !antecedentesOk || !biometriaValidada) {
+      setErrorRegistro(
+        "Debes subir carnet por ambos lados, certificado de antecedentes y validar tu biometría facial."
+      );
+      return;
+    }
+    setErrorRegistro("");
+    setCuentaVerificada(true);
+  };
+
+  const lugaresFiltradosYOrdenados = useMemo(() => {
+    const filtrados = lugares.filter((l) => {
+      if (comunaFiltro !== "Todas" && l.comuna !== comunaFiltro) return false;
+      if (categoria !== "todas" && l.categoria !== categoria) return false;
+      if (busqueda.trim() && !l.nombre.toLowerCase().includes(busqueda.toLowerCase())) {
+        return false;
+      }
+      if (soloRampa && !l.rampa) return false;
+      if (soloBanosOk && !l.banosBuenEstado) return false;
+      if (soloMudador && !l.mudador) return false;
+      if (soloSillaBebe && !l.sillaBebe) return false;
+      if (soloMenuNinos && !l.menuNinos) return false;
+      if (soloCeliacos && !l.aptoCeliacos) return false;
+      if (soloBajoEstimulo && !l.bajoEstimulo) return false;
+      if (soloSombraCierre && !l.sombraCierre) return false;
+      return true;
+    });
+
+    return [...filtrados].sort((a, b) => {
+      const promA = calcularPromedio(a);
+      const promB = calcularPromedio(b);
+      return ordenRanking === "mejores" ? promB - promA : promA - promB;
+    });
+  }, [
+    lugares,
+    comunaFiltro,
+    categoria,
+    busqueda,
+    ordenRanking,
+    soloRampa,
+    soloBanosOk,
+    soloMudador,
+    soloSillaBebe,
+    soloMenuNinos,
+    soloCeliacos,
+    soloBajoEstimulo,
+    soloSombraCierre,
+  ]);
+
+  const agregarResenaOReclamo = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!negativo.trim() && !positivo.trim()) return;
+    const folio = esReclamoFormal ? `REC-${Math.floor(100000 + Math.random() * 900000)}` : undefined;
+
+    setLugares((prev) =>
+      prev.map((l) => {
+        if (l.id !== lugarSeleccionadoId) return l;
+        return {
+          ...l,
+          resenas: [
+            {
+              id: String(Date.now()),
+              autor: `${nombreAdulto || usuarioCuenta || "Familia"} (Verificada)`,
+              edadNino: edadResena,
+              estrellas: esReclamoFormal ? Math.min(estrellas, 2) : estrellas,
+              positivo: positivo.trim() || "Sin aspectos positivos destacados.",
+              negativo: esReclamoFormal
+                ? `[RECLAMO FORMAL · ${motivoReclamo}] ${negativo.trim()}`
+                : negativo.trim() || "Sin observaciones negativas.",
+              alertasEntorno: alertasMarcadas,
+              esReclamoFormal,
+              folioReclamo: folio,
+            },
+            ...l.resenas,
+          ],
+        };
+      })
+    );
+
+    if (folio) {
+      setUltimoFolioReclamo(folio);
+    }
+    setPositivo("");
+    setNegativo("");
+    setAlertasMarcadas([]);
+    setEsReclamoFormal(false);
+  };
+
+  const dispararAlertaMunicipal = () => {
+    const plaza = lugares.find((l) => l.id === plazaAlertaId) || lugares[0];
+    const infoSeg = SEGURIDAD_COMUNAL[plaza.comuna] || {
+      telefono: "133",
+      central: "Central de Emergencias (133)",
+    };
+    const ahora = new Date().toLocaleTimeString("es-CL", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    setDespachoAlerta({
+      plaza: plaza.nombre,
+      comuna: plaza.comuna,
+      telefono: infoSeg.telefono,
+      central: infoSeg.central,
+      incidente: tipoIncidente,
+      hora: ahora,
+    });
+  };
+
+  const perfilesFiltrados = useMemo(() => {
+    return PERFILES_INICIALES.filter(
+      (p) => comunaFiltro === "Todas" || p.comuna === comunaFiltro
+    );
+  }, [comunaFiltro]);
+
+  const perfilActual =
+    perfilesFiltrados.length > 0
+      ? perfilesFiltrados[indiceTarjeta % perfilesFiltrados.length]
+      : null;
+
+  const manejarSwipe = (liked: boolean) => {
+    if (!perfilActual) return;
+    if (liked) {
+      setMatchesConfirmados((prev) =>
+        prev.some((m) => m.id === perfilActual.id) ? prev : [...prev, perfilActual]
+      );
+      setUltimoMatchModal(perfilActual);
+    }
+    setIndiceTarjeta((prev) => prev + 1);
+  };
+
+  if (!cuentaVerificada) {
+    return (
+      <div className="min-h-screen bg-[#FFFBF5] text-slate-800 py-6 px-4">
+        <div className="max-w-lg mx-auto bg-white rounded-3xl shadow-lg border border-purple-100 p-6 space-y-5">
+          <div className="flex items-center gap-3.5">
+            <LogoEscudoNinos size="lg" />
+            <div>
+              <span className="inline-block text-[11px] font-bold uppercase tracking-wider bg-violet-100 text-[#6D28D9] px-2.5 py-0.5 rounded-full">
+                Gran Santiago y Alrededores
+              </span>
+              <h1 className="text-2xl font-extrabold text-[#6D28D9]">SafePlay</h1>
+              <p className="text-xs text-slate-500">
+                Seguridad urbana, espacios inclusivos y red de familias verificadas
+              </p>
+            </div>
+          </div>
+
+          {/* Selector Iniciar sesión / Crear cuenta */}
+          <div className="grid grid-cols-2 gap-2 bg-purple-50 p-1.5 rounded-2xl">
+            <button
+              type="button"
+              onClick={() => setModoAcceso("registro")}
+              className={`py-2 rounded-xl text-xs font-extrabold cursor-pointer transition ${
+                modoAcceso === "registro"
+                  ? "bg-[#6D28D9] text-white shadow-xs"
+                  : "text-slate-600"
+              }`}
+            >
+              Crear cuenta verificada
+            </button>
+            <button
+              type="button"
+              onClick={() => setModoAcceso("login")}
+              className={`py-2 rounded-xl text-xs font-extrabold cursor-pointer transition ${
+                modoAcceso === "login"
+                  ? "bg-[#6D28D9] text-white shadow-xs"
+                  : "text-slate-600"
+              }`}
+            >
+              Iniciar sesión
+            </button>
+          </div>
+
+          <div className="bg-violet-50 border border-violet-200 rounded-2xl p-3.5 text-xs text-violet-950 space-y-1">
+            <p className="font-bold flex items-center gap-1.5">
+              <Shield className="w-4 h-4 text-[#6D28D9]" />
+              Seguridad reforzada: Credenciales + Documentos + Biometría Facial
+            </p>
+            <p>
+              Si subes una foto de perfil, <strong>debe ser solo tuya (adulto)</strong>. El perfil
+              del niño/a usa un <strong>avatar tipo iPhone</strong> (nunca fotos reales) y su
+              teléfono solo se revela al hacer Match.
+            </p>
+          </div>
+
+          <form onSubmit={procesarAcceso} className="space-y-4">
+            {/* Usuario y contraseña */}
+            <div className="space-y-2">
+              <h2 className="text-sm font-bold text-[#6D28D9] flex items-center gap-1.5">
+                <KeyRound className="w-4 h-4" />
+                Credenciales de Acceso
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div className="relative">
+                  <User className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={usuarioCuenta}
+                    onChange={(e) => setUsuarioCuenta(e.target.value)}
+                    placeholder="Usuario o correo"
+                    className="w-full pl-8 pr-3 py-2 border border-slate-300 rounded-xl text-xs"
+                  />
+                </div>
+                <div className="relative">
+                  <Lock className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="password"
+                    value={contrasenaCuenta}
+                    onChange={(e) => setContrasenaCuenta(e.target.value)}
+                    placeholder="Contraseña"
+                    className="w-full pl-8 pr-3 py-2 border border-slate-300 rounded-xl text-xs"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {modoAcceso === "registro" && (
+              <>
+                <div className="space-y-2.5 pt-2 border-t border-slate-100">
+                  <h2 className="text-sm font-bold text-[#6D28D9]">
+                    1. Identidad del Padre, Madre o Cuidador
+                  </h2>
+
+                  <div className="flex items-center gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                    {fotoAdultoPreview ? (
+                      <img
+                        src={fotoAdultoPreview}
+                        alt="Foto adulto verificado"
+                        className="w-12 h-12 rounded-full object-cover border-2 border-[#6D28D9]"
+                      />
+                    ) : (
+                      <div className="w-12 h-12 rounded-full bg-purple-100 text-[#6D28D9] flex items-center justify-center shrink-0">
+                        <Camera className="w-5 h-5" />
+                      </div>
+                    )}
+                    <div className="flex-1 text-xs">
+                      <p className="font-bold text-slate-700">
+                        Foto de perfil (Solo adulto · Opcional)
+                      </p>
+                      <p className="text-[11px] text-slate-500">
+                        Prohibido subir fotos donde aparezcan niños.
+                      </p>
+                    </div>
+                    <label className="text-xs font-bold bg-white border border-purple-200 text-[#6D28D9] px-3 py-1.5 rounded-xl cursor-pointer hover:bg-purple-50 shrink-0">
+                      Subir foto
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={manejarFotoAdulto}
+                        className="hidden"
+                      />
+                    </label>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <input
+                      type="text"
+                      value={nombreAdulto}
+                      onChange={(e) => setNombreAdulto(e.target.value)}
+                      placeholder="Nombre completo"
+                      className="border border-slate-300 rounded-xl px-3 py-2 text-xs"
+                    />
+                    <input
+                      type="tel"
+                      value={telefonoAdulto}
+                      onChange={(e) => setTelefonoAdulto(e.target.value)}
+                      placeholder="Teléfono (+56 9 ...)"
+                      className="border border-slate-300 rounded-xl px-3 py-2 text-xs"
+                    />
+                    <select
+                      value={comunaRegistro}
+                      onChange={(e) => setComunaRegistro(e.target.value)}
+                      className="border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white"
+                    >
+                      {COMUNAS_SANTIAGO.filter((c) => c !== "Todas").map((c) => (
+                        <option key={c} value={c}>
+                          Comuna: {c}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => setCarnetFrenteOk(!carnetFrenteOk)}
+                      className={`p-2.5 rounded-xl border text-left flex flex-col gap-1 cursor-pointer transition ${
+                        carnetFrenteOk
+                          ? "bg-teal-50 border-teal-500 text-teal-900"
+                          : "bg-slate-50 border-dashed border-slate-300 text-slate-600"
+                      }`}
+                    >
+                      <span className="font-bold flex items-center gap-1">
+                        {carnetFrenteOk ? (
+                          <CheckCircle2 className="w-4 h-4 text-teal-600" />
+                        ) : (
+                          <Upload className="w-4 h-4 text-[#6D28D9]" />
+                        )}
+                        Carnet (Frente)
+                      </span>
+                      <span className="text-[11px]">
+                        {carnetFrenteOk ? "Anverso cargado" : "Subir anverso"}
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setCarnetReversoOk(!carnetReversoOk)}
+                      className={`p-2.5 rounded-xl border text-left flex flex-col gap-1 cursor-pointer transition ${
+                        carnetReversoOk
+                          ? "bg-teal-50 border-teal-500 text-teal-900"
+                          : "bg-slate-50 border-dashed border-slate-300 text-slate-600"
+                      }`}
+                    >
+                      <span className="font-bold flex items-center gap-1">
+                        {carnetReversoOk ? (
+                          <CheckCircle2 className="w-4 h-4 text-teal-600" />
+                        ) : (
+                          <Upload className="w-4 h-4 text-[#6D28D9]" />
+                        )}
+                        Carnet (Reverso)
+                      </span>
+                      <span className="text-[11px]">
+                        {carnetReversoOk ? "Reverso cargado" : "Subir reverso"}
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setAntecedentesOk(!antecedentesOk)}
+                      className={`p-2.5 rounded-xl border text-left flex flex-col gap-1 cursor-pointer transition ${
+                        antecedentesOk
+                          ? "bg-teal-50 border-teal-500 text-teal-900"
+                          : "bg-slate-50 border-dashed border-slate-300 text-slate-600"
+                      }`}
+                    >
+                      <span className="font-bold flex items-center gap-1">
+                        {antecedentesOk ? (
+                          <CheckCircle2 className="w-4 h-4 text-teal-600" />
+                        ) : (
+                          <FileCheck2 className="w-4 h-4 text-[#FF5A5F]" />
+                        )}
+                        Antecedentes
+                      </span>
+                      <span className="text-[11px]">
+                        {antecedentesOk ? "Certificado cargado" : "Subir papel"}
+                      </span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Avatar tipo iPhone y datos del hijo/a */}
+                <div className="space-y-2.5 pt-2 border-t border-slate-100">
+                  <h2 className="text-sm font-bold text-[#FF5A5F]">
+                    2. Mi avatar
+                  </h2>
+
+                  <div className="flex flex-col sm:flex-row items-center gap-3 bg-amber-50/70 p-3 rounded-2xl border border-amber-200">
+                    <AvatarIphoneNino config={avatarConfig} size="sm" />
+                    <div className="space-y-1.5 flex-1 w-full text-[11px]">
+                      <div className="flex flex-wrap gap-1.5 items-center">
+                        <span className="font-semibold text-slate-700">Piel:</span>
+                        {["#F7D5B8", "#F3C6A5", "#D99B72", "#8D5524"].map((t) => (
+                          <button
+                            key={t}
+                            type="button"
+                            onClick={() => setAvatarConfig({ ...avatarConfig, piel: t })}
+                            style={{ backgroundColor: t }}
+                            className={`w-5 h-5 rounded-full border cursor-pointer ${
+                              avatarConfig.piel === t ? "ring-2 ring-[#6D28D9]" : "border-white"
+                            }`}
+                          />
+                        ))}
+                        <span className="font-semibold text-slate-700 ml-1">Pelo:</span>
+                        {["#3B2314", "#1E1B4B", "#92400E", "#D97706"].map((c) => (
+                          <button
+                            key={c}
+                            type="button"
+                            onClick={() => setAvatarConfig({ ...avatarConfig, peloColor: c })}
+                            style={{ backgroundColor: c }}
+                            className={`w-5 h-5 rounded-full border cursor-pointer ${
+                              avatarConfig.peloColor === c ? "ring-2 ring-[#FF5A5F]" : "border-white"
+                            }`}
+                          />
+                        ))}
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-1.5">
+                        <select
+                          value={avatarConfig.peinado}
+                          onChange={(e) =>
+                            setAvatarConfig({
+                              ...avatarConfig,
+                              peinado: e.target.value as AvatarIphoneConfig["peinado"],
+                            })
+                          }
+                          className="border border-amber-300 rounded-lg px-2 py-1 bg-white"
+                        >
+                          <option value="corto">Peinado: Corto</option>
+                          <option value="moños">Peinado: Moños</option>
+                          <option value="rizos">Peinado: Rizos</option>
+                          <option value="largo">Peinado: Largo</option>
+                        </select>
+
+                        <select
+                          value={avatarConfig.expresion}
+                          onChange={(e) =>
+                            setAvatarConfig({
+                              ...avatarConfig,
+                              expresion: e.target.value as AvatarIphoneConfig["expresion"],
+                            })
+                          }
+                          className="border border-amber-300 rounded-lg px-2 py-1 bg-white"
+                        >
+                          <option value="feliz">Gestos: Feliz</option>
+                          <option value="curioso">Gestos: Curioso</option>
+                          <option value="tranquilo">Gestos: Tranquilo</option>
+                        </select>
+
+                        <select
+                          value={avatarConfig.accesorio}
+                          onChange={(e) =>
+                            setAvatarConfig({
+                              ...avatarConfig,
+                              accesorio: e.target.value as AvatarIphoneConfig["accesorio"],
+                            })
+                          }
+                          className="border border-amber-300 rounded-lg px-2 py-1 bg-white"
+                        >
+                          <option value="ninguno">Sin accesorio</option>
+                          <option value="lentes">Lentes</option>
+                          <option value="audifonos">Audífonos</option>
+                          <option value="corona">Corona</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <input
+                      type="text"
+                      value={nombreHijo}
+                      onChange={(e) => setNombreHijo(e.target.value)}
+                      placeholder="Nombre hijo/a"
+                      className="border border-slate-300 rounded-xl px-3 py-2 text-xs"
+                    />
+                    <input
+                      type="text"
+                      value={edadHijo}
+                      onChange={(e) => setEdadHijo(e.target.value)}
+                      placeholder="Edad (ej. 4 años)"
+                      className="border border-slate-300 rounded-xl px-3 py-2 text-xs"
+                    />
+                    <select
+                      value={condicionHijo}
+                      onChange={(e) => setCondicionHijo(e.target.value)}
+                      className="border border-slate-300 rounded-xl px-2.5 py-2 text-xs bg-white"
+                    >
+                      <option value="Neurotípico/a">Neurotípico/a</option>
+                      <option value="TEA / Neurodivergente">TEA / Neurodivergente</option>
+                      <option value="Movilidad reducida / Física">Movilidad reducida / Física</option>
+                      <option value="Alergias / Celíaco">Alergias / Celíaco</option>
+                      <option value="Otra necesidad especial">Otra necesidad especial</option>
+                    </select>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <textarea
+                      rows={2}
+                      value={resenaHijo}
+                      onChange={(e) => setResenaHijo(e.target.value)}
+                      placeholder="Breve reseña con emojis: qué le gusta jugar, su personalidad y qué tipo de salidas buscan..."
+                      className="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs"
+                    />
+                    <div className="flex flex-wrap items-center gap-1">
+                      <span className="text-[11px] text-slate-500 flex items-center gap-1 mr-1">
+                        <Smile className="w-3.5 h-3.5 text-[#6D28D9]" /> Emojis:
+                      </span>
+                      {EMOJIS_RAPIDOS.map((em) => (
+                        <button
+                          key={em}
+                          type="button"
+                          onClick={() => setResenaHijo((prev) => `${prev}${em}`)}
+                          className="text-sm px-1.5 py-0.5 rounded-lg bg-slate-100 hover:bg-purple-100 cursor-pointer"
+                        >
+                          {em}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input
+                      type="text"
+                      value={gustosHijo}
+                      onChange={(e) => setGustosHijo(e.target.value)}
+                      placeholder="Gustos (ej. pintar 🎨, bicis 🚲)"
+                      className="border border-slate-300 rounded-xl px-3 py-2 text-xs"
+                    />
+                    <input
+                      type="text"
+                      value={valoresFamilia}
+                      onChange={(e) => setValoresFamilia(e.target.value)}
+                      placeholder="Valores familiares (ej. empatía 💛)"
+                      className="border border-slate-300 rounded-xl px-3 py-2 text-xs"
+                    />
+                  </div>
+                </div>
+              </>
+            )}
+
+            {/* Biometría Facial */}
+            <div className="pt-2 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={() => setBiometriaValidada(!biometriaValidada)}
+                className={`w-full p-3 rounded-2xl border flex items-center justify-between text-xs font-bold cursor-pointer transition ${
+                  biometriaValidada
+                    ? "bg-emerald-50 border-emerald-500 text-emerald-900"
+                    : "bg-slate-50 border-slate-300 text-slate-700 hover:bg-purple-50"
+                }`}
+              >
+                <span className="flex items-center gap-2">
+                  <ScanFace className="w-5 h-5 text-[#6D28D9]" />
+                  {biometriaValidada
+                    ? "Biometría facial verificada (Match biométrico activo)"
+                    : "Validar Biometría Facial del adulto responsable"}
+                </span>
+                <span className="text-[11px] underline">
+                  {biometriaValidada ? "Validado" : "Escanear"}
+                </span>
+              </button>
+            </div>
+
+            {errorRegistro && (
+              <p className="text-xs font-semibold text-rose-600 bg-rose-50 p-2.5 rounded-xl">
+                {errorRegistro}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              className="w-full py-3 rounded-2xl bg-gradient-to-r from-[#6D28D9] via-[#FF5A5F] to-[#F59E0B] text-white font-bold text-sm shadow-md hover:opacity-95 cursor-pointer"
+            >
+              {modoAcceso === "registro"
+                ? "Completar verificación y entrar a SafePlay"
+                : "Iniciar sesión con biometría"}
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-[#FFFBF5] text-slate-800 pb-24">
+      <header className="bg-gradient-to-r from-[#6D28D9] via-[#7C3AED] to-[#06B6D4] text-white px-4 py-3.5 shadow-sm">
+        <div className="max-w-3xl mx-auto flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <LogoEscudoNinos size="md" />
+            <div className="flex items-center gap-2.5">
+              {fotoAdultoPreview && (
+                <img
+                  src={fotoAdultoPreview}
+                  alt={nombreAdulto}
+                  className="w-9 h-9 rounded-full object-cover border-2 border-[#FACC15]"
+                />
+              )}
+              <div>
+                <div className="flex items-center gap-2">
+                  <h1 className="text-xl font-extrabold tracking-tight">SafePlay</h1>
+                  <span className="text-[10px] font-bold bg-[#FACC15] text-slate-900 px-2 py-0.5 rounded-full">
+                    Gran Santiago
+                  </span>
+                </div>
+                <p className="text-xs text-purple-100">
+                  @{usuarioCuenta || "familia"} · {nombreHijo} ({edadHijo} · {condicionHijo})
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <button
+            onClick={() => setCuentaVerificada(false)}
+            className="text-[11px] bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-full font-semibold cursor-pointer"
+          >
+            Cuenta y seguridad
+          </button>
+        </div>
+      </header>
+
+      <main className="max-w-3xl mx-auto px-4 pt-4 space-y-4">
+        <div className="bg-white rounded-2xl p-3 border border-purple-100 shadow-xs flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <label className="text-xs font-bold text-[#6D28D9] flex items-center gap-1">
+              <MapPin className="w-4 h-4 text-[#FF5A5F]" />
+              Comuna:
+            </label>
+            <select
+              value={comunaFiltro}
+              onChange={(e) => setComunaFiltro(e.target.value)}
+              className="border border-purple-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 bg-purple-50/60"
+            >
+              {COMUNAS_SANTIAGO.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setOrdenRanking(ordenRanking === "mejores" ? "peores" : "mejores")}
+            className="inline-flex items-center gap-1.5 text-xs font-bold bg-amber-50 text-amber-900 border border-amber-200 px-3 py-1.5 rounded-xl cursor-pointer"
+          >
+            <ArrowUpDown className="w-3.5 h-3.5" />
+            {ordenRanking === "mejores"
+              ? "Ranking: Mejores primero"
+              : "Ranking: Peores / Críticas primero"}
+          </button>
+        </div>
+
+        {/* PLAZAS, RANKING Y ALERTA EN TIEMPO REAL A SEGURIDAD CIUDADANA */}
+        {pestana === "mapa" && (
+          <section className="space-y-3">
+            <div className="bg-white rounded-2xl p-4 border-2 border-rose-200 space-y-3 shadow-xs">
+              <div className="flex items-center gap-2 text-[#FF5A5F] font-extrabold text-sm">
+                <Siren className="w-5 h-5" />
+                Alerta en Tiempo Real a Seguridad Ciudadana Comunal
+              </div>
+              <p className="text-xs text-slate-600">
+                Reporta situaciones graves en cualquier plaza de Santiago (personas tomando,
+                asaltos, situación de calle, vendedores ambulantes o juegos dañados). SafePlay
+                despacha ubicación GPS a la central municipal y habilita llamada directa.
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <select
+                  value={plazaAlertaId}
+                  onChange={(e) => setPlazaAlertaId(e.target.value)}
+                  className="border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold"
+                >
+                  {lugares
+                    .filter((l) => l.categoria === "plaza")
+                    .map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.nombre} ({p.comuna})
+                      </option>
+                    ))}
+                </select>
+                <select
+                  value={tipoIncidente}
+                  onChange={(e) => setTipoIncidente(e.target.value)}
+                  className="border border-slate-300 rounded-xl px-3 py-2 text-xs"
+                >
+                  <option value="Personas tomando alcohol / consumo en plaza">
+                    Personas tomando alcohol / consumo
+                  </option>
+                  <option value="Asalto / robo o persona sospechosa en plaza">
+                    Asalto / robo o riesgo grave
+                  </option>
+                  <option value="Personas en situación de calle ocupando juegos">
+                    Personas en situación de calle en zona infantil
+                  </option>
+                  <option value="Vendedores ambulantes bloqueando accesos">
+                    Vendedores ambulantes bloqueando acceso
+                  </option>
+                  <option value="Sin iluminación o juegos peligrosos">
+                    Sin iluminación o juegos peligrosos
+                  </option>
+                </select>
+              </div>
+
+              <button
+                type="button"
+                onClick={dispararAlertaMunicipal}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#FF5A5F] hover:bg-rose-600 text-white text-xs font-extrabold px-4 py-2.5 rounded-xl cursor-pointer shadow"
+              >
+                <Radio className="w-4 h-4" />
+                Enviar alerta GPS a Seguridad Municipal
+              </button>
+
+              {despachoAlerta && (
+                <div className="p-3 rounded-xl bg-rose-50 border border-rose-300 text-xs text-rose-950 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="font-extrabold">
+                      Transmitido a {despachoAlerta.central} ({despachoAlerta.hora})
+                    </span>
+                    <button
+                      onClick={() => setDespachoAlerta(null)}
+                      className="underline font-bold cursor-pointer"
+                    >
+                      Cerrar
+                    </button>
+                  </div>
+                  <p>
+                    <strong>Plaza:</strong> {despachoAlerta.plaza} ({despachoAlerta.comuna}) ·{" "}
+                    <strong>Situación:</strong> {despachoAlerta.incidente}
+                  </p>
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    <a
+                      href={`tel:${despachoAlerta.telefono}`}
+                      className="inline-flex items-center gap-1.5 bg-[#FF5A5F] text-white font-bold px-3 py-1.5 rounded-lg"
+                    >
+                      <Phone className="w-3.5 h-3.5" />
+                      Llamar al {despachoAlerta.telefono}
+                    </a>
+                    <a
+                      href="tel:133"
+                      className="inline-flex items-center gap-1.5 bg-slate-800 text-white font-bold px-3 py-1.5 rounded-lg"
+                    >
+                      Carabineros 133
+                    </a>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-3">
+              {lugaresFiltradosYOrdenados
+                .filter((l) => l.categoria === "plaza")
+                .map((plaza, index) => {
+                  const prom = calcularPromedio(plaza);
+                  const seg = SEGURIDAD_COMUNAL[plaza.comuna];
+                  const esCritica = prom > 0 && prom < 3;
+                  return (
+                    <div
+                      key={plaza.id}
+                      className={`bg-white rounded-2xl p-4 border space-y-2 ${
+                        esCritica ? "border-rose-300" : "border-purple-100"
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="text-xs font-extrabold bg-slate-900 text-white px-2 py-0.5 rounded-md">
+                              #{index + 1}
+                            </span>
+                            <h3 className="font-bold text-slate-900">{plaza.nombre}</h3>
+                            <span className="text-xs font-bold bg-teal-50 text-teal-700 px-2.5 py-0.5 rounded-full">
+                              {plaza.comuna} · Central {seg?.telefono || "133"}
+                            </span>
+                          </div>
+                          <p className="text-xs text-slate-600 mt-1">{plaza.seguridadMunicipal}</p>
+                        </div>
+                        <div
+                          className={`flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-extrabold ${
+                            esCritica
+                              ? "bg-rose-100 text-rose-800"
+                              : "bg-amber-50 text-amber-900"
+                          }`}
+                        >
+                          <Star className="w-3.5 h-3.5 fill-[#FACC15] text-[#FACC15]" />
+                          {prom.toFixed(1)}
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap gap-1.5 text-[11px]">
+                        <span className="px-2 py-0.5 rounded bg-slate-100">
+                          {plaza.rampa ? "✓ Con rampa" : "✕ Sin rampa"}
+                        </span>
+                        <span className="px-2 py-0.5 rounded bg-slate-100">
+                          {plaza.sombraCierre ? "✓ Sombra / cierre" : "△ Sin cierre perimetral"}
+                        </span>
+                      </div>
+
+                      {plaza.resenas[0] && (
+                        <div className="bg-[#FFFBF5] rounded-xl p-2.5 text-xs space-y-1 border border-amber-100">
+                          <p className="text-slate-700">{plaza.resenas[0].negativo}</p>
+                          {plaza.resenas[0].alertasEntorno.length > 0 && (
+                            <div className="flex flex-wrap gap-1 pt-1">
+                              {plaza.resenas[0].alertasEntorno.map((al) => (
+                                <span
+                                  key={al}
+                                  className="text-[10px] font-bold bg-rose-100 text-rose-800 px-2 py-0.5 rounded-full"
+                                >
+                                  ⚠ {al}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+            </div>
+          </section>
+        )}
+
+        {/* EXPLORAR PLAZAS, COMERCIOS, RECLAMO FORMAL Y CELÍACOS */}
+        {pestana === "explorar" && (
+          <section className="space-y-4">
+            <div className="relative">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={busqueda}
+                onChange={(e) => setBusqueda(e.target.value)}
+                placeholder="Buscar plaza, restaurante, local de comida o parque..."
+                className="w-full pl-9 pr-3 py-2.5 text-xs bg-white border border-purple-100 rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#6D28D9]"
+              />
+            </div>
+
+            <div className="flex gap-2 overflow-x-auto pb-1">
+              {[
+                { id: "todas", label: "Todo" },
+                { id: "plaza", label: "Plazas" },
+                { id: "restaurante", label: "Restaurantes" },
+                { id: "comida", label: "Tiendas comida" },
+                { id: "juegos", label: "Juegos y parques" },
+              ].map((cat) => (
+                <button
+                  key={cat.id}
+                  onClick={() => setCategoria(cat.id)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap cursor-pointer ${
+                    categoria === cat.id
+                      ? "bg-[#6D28D9] text-white"
+                      : "bg-white text-slate-700 border border-purple-100"
+                  }`}
+                >
+                  {cat.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="bg-white rounded-2xl p-3.5 border border-purple-100 space-y-2">
+              <p className="text-xs font-bold text-[#6D28D9] flex items-center gap-1.5">
+                <SlidersHorizontal className="w-3.5 h-3.5" />
+                Filtros de accesibilidad, entorno, niños y celíacos
+              </p>
+              <div className="flex flex-wrap gap-1.5 text-xs">
+                <button
+                  onClick={() => setSoloRampa(!soloRampa)}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border cursor-pointer ${
+                    soloRampa
+                      ? "bg-[#06B6D4] text-white border-[#06B6D4]"
+                      : "bg-slate-50 text-slate-700 border-slate-200"
+                  }`}
+                >
+                  <Accessibility className="w-3.5 h-3.5" /> Rampa / coche
+                </button>
+                <button
+                  onClick={() => setSoloBanosOk(!soloBanosOk)}
+                  className={`px-2.5 py-1.5 rounded-xl border cursor-pointer ${
+                    soloBanosOk
+                      ? "bg-[#06B6D4] text-white border-[#06B6D4]"
+                      : "bg-slate-50 text-slate-700 border-slate-200"
+                  }`}
+                >
+                  Baños en buen estado
+                </button>
+                <button
+                  onClick={() => setSoloMudador(!soloMudador)}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border cursor-pointer ${
+                    soloMudador
+                      ? "bg-[#06B6D4] text-white border-[#06B6D4]"
+                      : "bg-slate-50 text-slate-700 border-slate-200"
+                  }`}
+                >
+                  <Baby className="w-3.5 h-3.5" /> Mudador
+                </button>
+                <button
+                  onClick={() => setSoloSillaBebe(!soloSillaBebe)}
+                  className={`px-2.5 py-1.5 rounded-xl border cursor-pointer ${
+                    soloSillaBebe
+                      ? "bg-[#06B6D4] text-white border-[#06B6D4]"
+                      : "bg-slate-50 text-slate-700 border-slate-200"
+                  }`}
+                >
+                  Silla de bebé
+                </button>
+                <button
+                  onClick={() => setSoloMenuNinos(!soloMenuNinos)}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border cursor-pointer ${
+                    soloMenuNinos
+                      ? "bg-[#06B6D4] text-white border-[#06B6D4]"
+                      : "bg-slate-50 text-slate-700 border-slate-200"
+                  }`}
+                >
+                  <Utensils className="w-3.5 h-3.5" /> Menú / apto niños
+                </button>
+                <button
+                  onClick={() => setSoloCeliacos(!soloCeliacos)}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border cursor-pointer ${
+                    soloCeliacos
+                      ? "bg-[#FF5A5F] text-white border-[#FF5A5F]"
+                      : "bg-amber-50 text-amber-900 border-amber-200"
+                  }`}
+                >
+                  <WheatOff className="w-3.5 h-3.5" /> Celíacos / Sin gluten
+                </button>
+                <button
+                  onClick={() => setSoloBajoEstimulo(!soloBajoEstimulo)}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border cursor-pointer ${
+                    soloBajoEstimulo
+                      ? "bg-[#6D28D9] text-white border-[#6D28D9]"
+                      : "bg-slate-50 text-slate-700 border-slate-200"
+                  }`}
+                >
+                  <VolumeX className="w-3.5 h-3.5" /> Entorno tranquilo
+                </button>
+                <button
+                  onClick={() => setSoloSombraCierre(!soloSombraCierre)}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border cursor-pointer ${
+                    soloSombraCierre
+                      ? "bg-[#6D28D9] text-white border-[#6D28D9]"
+                      : "bg-slate-50 text-slate-700 border-slate-200"
+                  }`}
+                >
+                  <Sun className="w-3.5 h-3.5" /> Sombra / cierre
+                </button>
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              {lugaresFiltradosYOrdenados.map((lugar) => {
+                const prom = calcularPromedio(lugar);
+                return (
+                  <div
+                    key={lugar.id}
+                    className="bg-white rounded-2xl p-4 border border-purple-100 space-y-2.5"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <h3 className="font-bold text-slate-900">{lugar.nombre}</h3>
+                          <span className="text-xs bg-purple-50 text-[#6D28D9] font-semibold px-2 py-0.5 rounded-full">
+                            {lugar.comuna}
+                          </span>
+                          <span className="text-xs bg-cyan-50 text-cyan-800 px-2 py-0.5 rounded-full">
+                            Edades: {lugar.rangoEdad}
+                          </span>
+                        </div>
+                        {lugar.selloSafePlayPro && (
+                          <p className="text-xs font-semibold text-teal-700 mt-1">
+                            Sello SafePlay Pro · {lugar.beneficioComercio}
+                          </p>
+                        )}
+                        {lugar.esAlianzaMunicipal && (
+                          <p className="text-xs font-semibold text-[#6D28D9] mt-1">
+                            Alianza Municipal · {lugar.seguridadMunicipal}
+                          </p>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-1 bg-amber-50 text-amber-900 px-2.5 py-1 rounded-xl text-xs font-extrabold">
+                        <Star className="w-3.5 h-3.5 fill-[#FACC15] text-[#FACC15]" />
+                        {prom.toFixed(1)}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap gap-1.5 text-[11px]">
+                      <span className="px-2 py-0.5 rounded bg-slate-100">
+                        {lugar.rampa ? "✓ Rampa / acceso" : "✕ Sin rampa"}
+                      </span>
+                      <span className="px-2 py-0.5 rounded bg-slate-100">
+                        {lugar.banosBuenEstado ? "✓ Baños ok" : "△ Baños por mejorar"}
+                      </span>
+                      {lugar.mudador && (
+                        <span className="px-2 py-0.5 rounded bg-slate-100">✓ Mudador</span>
+                      )}
+                      {lugar.sillaBebe && (
+                        <span className="px-2 py-0.5 rounded bg-slate-100">✓ Silla bebé</span>
+                      )}
+                      {lugar.menuNinos && (
+                        <span className="px-2 py-0.5 rounded bg-slate-100">✓ Apto niños</span>
+                      )}
+                      {lugar.aptoCeliacos && (
+                        <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-semibold">
+                          ✓ Celíacos / Sin gluten
+                        </span>
+                      )}
+                    </div>
+
+                    {lugar.resenas[0] && (
+                      <div className="bg-[#FFFBF5] rounded-xl p-2.5 text-xs space-y-1 border border-amber-100">
+                        <div className="flex items-center justify-between font-semibold text-slate-700">
+                          <span>
+                            {lugar.resenas[0].autor} · Edad: {lugar.resenas[0].edadNino} ·{" "}
+                            {lugar.resenas[0].estrellas}★
+                          </span>
+                          {lugar.resenas[0].folioReclamo && (
+                            <span className="text-[10px] font-extrabold bg-rose-600 text-white px-2 py-0.5 rounded">
+                              Folio {lugar.resenas[0].folioReclamo}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-emerald-700">
+                          <strong>Lo positivo:</strong> {lugar.resenas[0].positivo}
+                        </p>
+                        <p className="text-rose-700">
+                          <strong>Observación / Reclamo:</strong> {lugar.resenas[0].negativo}
+                        </p>
+                        {lugar.resenas[0].alertasEntorno.length > 0 && (
+                          <div className="flex flex-wrap gap-1 pt-1">
+                            {lugar.resenas[0].alertasEntorno.map((pr) => (
+                              <span
+                                key={pr}
+                                className="text-[10px] bg-rose-50 text-rose-800 border border-rose-200 px-2 py-0.5 rounded-full"
+                              >
+                                {pr}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            <form
+              onSubmit={agregarResenaOReclamo}
+              className="bg-white rounded-2xl p-4 border border-purple-100 space-y-3"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="font-bold text-sm text-[#6D28D9]">
+                  Evaluar Plaza o Emitir Reclamo Formal a Comercio
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setEsReclamoFormal(!esReclamoFormal)}
+                  className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl border cursor-pointer ${
+                    esReclamoFormal
+                      ? "bg-rose-600 text-white border-rose-600"
+                      : "bg-rose-50 text-rose-800 border-rose-200"
+                  }`}
+                >
+                  <FileWarning className="w-3.5 h-3.5" />
+                  {esReclamoFormal ? "Modo Reclamo Formal Activo" : "Ingresar Reclamo Formal"}
+                </button>
+              </div>
+
+              {ultimoFolioReclamo && (
+                <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-900 flex justify-between">
+                  <span>
+                    Reclamo formal registrado con folio <strong>{ultimoFolioReclamo}</strong> y
+                    notificado al comercio.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setUltimoFolioReclamo(null)}
+                    className="underline font-bold cursor-pointer"
+                  >
+                    Cerrar
+                  </button>
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <select
+                  value={lugarSeleccionadoId}
+                  onChange={(e) => setLugarSeleccionadoId(e.target.value)}
+                  className="border border-slate-300 rounded-xl px-2.5 py-2 text-xs"
+                >
+                  {lugares.map((l) => (
+                    <option key={l.id} value={l.id}>
+                      {l.nombre} ({l.comuna})
+                    </option>
+                  ))}
+                </select>
+                <select
+                  value={edadResena}
+                  onChange={(e) => setEdadResena(e.target.value)}
+                  className="border border-slate-300 rounded-xl px-2.5 py-2 text-xs"
+                >
+                  <option value="0-3 años">Edad: 0-3 años</option>
+                  <option value="4-7 años">Edad: 4-7 años</option>
+                  <option value="8+ años">Edad: 8+ años</option>
+                </select>
+                <select
+                  value={estrellas}
+                  onChange={(e) => setEstrellas(Number(e.target.value))}
+                  className="border border-slate-300 rounded-xl px-2.5 py-2 text-xs"
+                >
+                  <option value={5}>5 estrellas</option>
+                  <option value={4}>4 estrellas</option>
+                  <option value={3}>3 estrellas</option>
+                  <option value={2}>2 estrellas</option>
+                  <option value={1}>1 estrella</option>
+                </select>
+              </div>
+
+              {esReclamoFormal && (
+                <div className="space-y-1.5 bg-rose-50/70 p-3 rounded-xl border border-rose-200">
+                  <label className="text-[11px] font-bold text-rose-900 block">
+                    Motivo del reclamo formal al local / comercio:
+                  </label>
+                  <select
+                    value={motivoReclamo}
+                    onChange={(e) => setMotivoReclamo(e.target.value)}
+                    className="w-full border border-rose-300 rounded-xl px-3 py-2 text-xs bg-white"
+                  >
+                    {MOTIVOS_RECLAMO_COMERCIO.map((m) => (
+                      <option key={m} value={m}>
+                        {m}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              <div className="space-y-1.5">
+                <p className="text-[11px] font-bold text-slate-600">
+                  Alertas de seguridad y entorno observadas:
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {ALERTAS_PLAZA_ENTORNO.map((prob) => {
+                    const activa = alertasMarcadas.includes(prob);
+                    return (
+                      <button
+                        key={prob}
+                        type="button"
+                        onClick={() => toggleAlerta(prob)}
+                        className={`text-[11px] px-2.5 py-1 rounded-full border cursor-pointer ${
+                          activa
+                            ? "bg-[#FF5A5F] text-white border-[#FF5A5F]"
+                            : "bg-slate-50 text-slate-700 border-slate-200"
+                        }`}
+                      >
+                        {prob}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1">
+                <span className="text-[11px] text-slate-500 mr-1">Agregar emoji:</span>
+                {["👍", "✨", "🌳", "🚻", "♿", "🌾🚫", "😊", "⚠️"].map((em) => (
+                  <button
+                    key={em}
+                    type="button"
+                    onClick={() => setPositivo((prev) => `${prev}${em}`)}
+                    className="text-xs px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-purple-100 cursor-pointer"
+                  >
+                    {em}
+                  </button>
+                ))}
+              </div>
+
+              <input
+                type="text"
+                value={positivo}
+                onChange={(e) => setPositivo(e.target.value)}
+                placeholder="Lo positivo..."
+                className="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs"
+              />
+              <input
+                type="text"
+                value={negativo}
+                onChange={(e) => setNegativo(e.target.value)}
+                placeholder={
+                  esReclamoFormal
+                    ? "Describe el detalle de tu reclamo formal para generar folio..."
+                    : "Lo negativo o a mejorar..."
+                }
+                className="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs"
+              />
+              <button
+                type="submit"
+                className={`text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer ${
+                  esReclamoFormal
+                    ? "bg-rose-600 hover:bg-rose-700"
+                    : "bg-[#6D28D9] hover:bg-violet-800"
+                }`}
+              >
+                {esReclamoFormal ? "Emitir reclamo formal con folio" : "Publicar evaluación"}
+              </button>
+            </form>
+          </section>
+        )}
+
+        {/* PLAYMATCH CON AVATAR TIPO IPHONE Y TELÉFONO AL HACER MATCH */}
+        {pestana === "playmatch" && (
+          <section className="space-y-4">
+            <div className="bg-gradient-to-r from-violet-50 to-cyan-50 border border-violet-200 rounded-2xl p-3 text-xs text-slate-700 flex items-center justify-between gap-2">
+              <span className="flex items-center gap-1.5 font-semibold text-[#6D28D9]">
+                <FileCheck2 className="w-4 h-4 text-teal-600 shrink-0" />
+                Avatar tipo iPhone · Teléfono desbloqueado solo al hacer Match
+              </span>
+              <span className="bg-white px-2.5 py-1 rounded-full font-bold text-[#FF5A5F] shadow-2xs shrink-0">
+                {matchesConfirmados.length} Matches
+              </span>
+            </div>
+
+            {ultimoMatchModal && (
+              <div className="bg-gradient-to-r from-[#FF5A5F] to-[#F59E0B] text-white rounded-2xl p-4 shadow-md space-y-2.5">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-extrabold uppercase tracking-wider">
+                      Match confirmado · Contacto desbloqueado
+                    </p>
+                    <p className="text-sm font-bold">
+                      {ultimoMatchModal.adulto} ({ultimoMatchModal.nombreNino},{" "}
+                      {ultimoMatchModal.edadNino} · {ultimoMatchModal.comuna})
+                    </p>
+                    <p className="text-xs font-bold mt-1 bg-black/20 inline-block px-2.5 py-1 rounded-lg">
+                      Teléfono verificado: {ultimoMatchModal.telefonoAdulto}
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => setUltimoMatchModal(null)}
+                    className="bg-white text-slate-900 text-xs font-bold px-3 py-1.5 rounded-xl cursor-pointer shrink-0"
+                  >
+                    Cerrar
+                  </button>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <a
+                    href={`https://wa.me/${ultimoMatchModal.telefonoAdulto.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(
+                      `Hola ${ultimoMatchModal.adulto}, hicimos Match en SafePlay para coordinar una cita de juegos entre ${nombreHijo} y ${ultimoMatchModal.nombreNino}.`
+                    )}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" />
+                    Escribir por WhatsApp
+                  </a>
+                  <a
+                    href={`tel:${ultimoMatchModal.telefonoAdulto.replace(/\s+/g, "")}`}
+                    className="inline-flex items-center gap-1.5 bg-white text-slate-900 text-xs font-bold px-3 py-1.5 rounded-xl"
+                  >
+                    <Phone className="w-3.5 h-3.5" />
+                    Llamar
+                  </a>
+                </div>
+              </div>
+            )}
+
+            {perfilActual ? (
+              <div className="bg-white rounded-3xl border border-purple-100 shadow-md overflow-hidden">
+                <div className="bg-gradient-to-br from-[#6D28D9] via-[#7C3AED] to-[#06B6D4] p-6 text-white flex flex-col items-center text-center relative">
+                  <span className="absolute top-3 left-3 bg-white/20 backdrop-blur-xs text-[11px] font-bold px-2.5 py-1 rounded-full">
+                    {perfilActual.comuna}
+                  </span>
+                  <span className="absolute top-3 right-3 bg-emerald-500 text-white text-[10px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1">
+                    <CheckCircle2 className="w-3 h-3" /> Biometría + Docs OK
+                  </span>
+
+                  <AvatarIphoneNino config={perfilActual.avatarConfig} size="lg" />
+
+                  <h2 className="text-xl font-extrabold mt-2.5">
+                    {perfilActual.nombreNino}, {perfilActual.edadNino}
+                  </h2>
+                  <div className="mt-1 inline-flex items-center gap-2 bg-black/20 px-3 py-1 rounded-full text-xs font-semibold">
+                    <span className="w-5 h-5 rounded-full bg-white text-[#6D28D9] text-[10px] font-extrabold flex items-center justify-center">
+                      {perfilActual.adultoIniciales}
+                    </span>
+                    <span>
+                      Adulto: {perfilActual.adulto} · {perfilActual.condicion}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="p-5 space-y-3">
+                  <p className="text-xs text-slate-700 leading-relaxed">
+                    {perfilActual.resenaNino}
+                  </p>
+
+                  <div>
+                    <p className="text-[11px] font-bold uppercase text-slate-400 mb-1">
+                      Intereses y gustos
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {perfilActual.gustos.map((g) => (
+                        <span
+                          key={g}
+                          className="text-xs font-semibold bg-cyan-50 text-cyan-800 px-2.5 py-1 rounded-full"
+                        >
+                          {g}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <p className="text-[11px] font-bold uppercase text-slate-400 mb-1">
+                      Valores familiares afines
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {perfilActual.valores.map((v) => (
+                        <span
+                          key={v}
+                          className="text-xs font-semibold bg-amber-50 text-amber-900 px-2.5 py-1 rounded-full"
+                        >
+                          ★ {v}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="pt-3 flex items-center justify-center gap-6">
+                    <button
+                      onClick={() => manejarSwipe(false)}
+                      aria-label="Pasar"
+                      className="w-14 h-14 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center shadow cursor-pointer transition"
+                    >
+                      <X className="w-7 h-7" />
+                    </button>
+                    <button
+                      onClick={() => manejarSwipe(true)}
+                      aria-label="Hacer Match"
+                      className="w-16 h-16 rounded-full bg-gradient-to-r from-[#FF5A5F] to-[#EC4899] text-white flex items-center justify-center shadow-lg hover:scale-105 cursor-pointer transition"
+                    >
+                      <Heart className="w-8 h-8 fill-white" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="bg-white rounded-2xl p-6 text-center text-xs text-slate-500">
+                No hay perfiles en esta comuna todavía. Selecciona "Todas" para ver más.
+              </div>
+            )}
+
+            {matchesConfirmados.length > 0 && (
+              <div className="bg-white rounded-2xl p-4 border border-purple-100 space-y-2.5">
+                <h3 className="text-xs font-extrabold text-[#6D28D9] flex items-center gap-1.5">
+                  <MessageCircleHeart className="w-4 h-4 text-[#FF5A5F]" />
+                  Matches activos (Teléfonos desbloqueados)
+                </h3>
+                {matchesConfirmados.map((m) => (
+                  <div
+                    key={m.id}
+                    className="flex flex-wrap items-center justify-between gap-2 bg-purple-50/60 p-3 rounded-xl text-xs"
+                  >
+                    <div>
+                      <p className="font-bold text-slate-900">
+                        {m.nombreNino} · {m.adulto} ({m.comuna})
+                      </p>
+                      <p className="text-[#6D28D9] font-semibold">Tel: {m.telefonoAdulto}</p>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <a
+                        href={`https://wa.me/${m.telefonoAdulto.replace(/[^0-9]/g, "")}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-[11px] font-bold bg-emerald-600 text-white px-2.5 py-1 rounded-lg"
+                      >
+                        WhatsApp
+                      </a>
+                      <button
+                        onClick={() => setPestana("mapa")}
+                        className="text-[11px] font-bold bg-[#06B6D4] text-white px-2.5 py-1 rounded-lg cursor-pointer"
+                      >
+                        Ver plaza
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* LA TRIBU */}
+        {pestana === "tribu" && (
+          <section className="space-y-3">
+            <div className="bg-white rounded-2xl p-4 border border-purple-100 space-y-1.5">
+              <div className="flex items-center gap-2 text-[#FF5A5F] font-bold text-sm">
+                <HeartHandshake className="w-5 h-5" />
+                Red de Apoyo / SOS Empatía
+              </div>
+              <p className="text-xs text-slate-600">
+                Apoyo y compañía entre familias verificadas en todas las comunas de Santiago,
+                especialmente para quienes crían sin red cercana o buscan espacios inclusivos.
+              </p>
+            </div>
+            <div className="bg-white rounded-2xl p-4 border border-purple-100 space-y-1.5">
+              <div className="flex items-center gap-2 text-[#6D28D9] font-bold text-sm">
+                <Building2 className="w-5 h-5 text-[#FACC15]" />
+                Modelo de Alianzas con Municipios y Comercios
+              </div>
+              <p className="text-xs text-slate-600">
+                Integración en tiempo real con centrales municipales de seguridad y planes
+                comerciales con Sello SafePlay Pro para locales de comida y entretención.
+              </p>
+            </div>
+          </section>
+        )}
+      </main>
+
+      <nav className="fixed bottom-0 inset-x-0 bg-white border-t border-purple-100 px-2 py-2 shadow-sm">
+        <div className="max-w-3xl mx-auto grid grid-cols-4 gap-1 text-center text-[11px] font-bold">
+          <button
+            onClick={() => setPestana("mapa")}
+            className={`flex flex-col items-center py-1 rounded-xl cursor-pointer ${
+              pestana === "mapa" ? "text-[#06B6D4] bg-cyan-50" : "text-slate-500"
+            }`}
+          >
+            <MapPin className="w-5 h-5 mb-0.5" />
+            Plazas
+          </button>
+          <button
+            onClick={() => setPestana("explorar")}
+            className={`flex flex-col items-center py-1 rounded-xl cursor-pointer ${
+              pestana === "explorar" ? "text-[#6D28D9] bg-purple-50" : "text-slate-500"
+            }`}
+          >
+            <Search className="w-5 h-5 mb-0.5" />
+            Explorar
+          </button>
+          <button
+            onClick={() => setPestana("playmatch")}
+            className={`flex flex-col items-center py-1 rounded-xl cursor-pointer ${
+              pestana === "playmatch" ? "text-[#FF5A5F] bg-rose-50" : "text-slate-500"
+            }`}
+          >
+            <Heart className="w-5 h-5 mb-0.5" />
+            PlayMatch
+          </button>
+          <button
+            onClick={() => setPestana("tribu")}
+            className={`flex flex-col items-center py-1 rounded-xl cursor-pointer ${
+              pestana === "tribu" ? "text-amber-600 bg-amber-50" : "text-slate-500"
+            }`}
+          >
+            <Sparkles className="w-5 h-5 mb-0.5" />
+            La Tribu
+          </button>
+        </div>
+      </nav>
+    </div>
+  );
+}
