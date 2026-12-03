@@ -1166,7 +1166,7 @@ export default function SafePlayApp() {
                 {/* Avatar tipo iPhone y datos del hijo/a */}
                 <div className="space-y-2.5 pt-2 border-t border-slate-100">
                   <h2 className="text-sm font-bold text-[#FF5A5F]">
-                    2. Avatar de mi hijo
+                    2. Avatar de mi hij@
                   </h2>
 
                   <div className="flex flex-col sm:flex-row items-center gap-3 bg-amber-50/70 p-3 rounded-2xl border border-amber-200">
