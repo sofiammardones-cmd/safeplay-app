@@ -947,14 +947,14 @@ export default function SafePlayApp() {
       <div className="min-h-screen bg-[#FFFBF5] text-slate-800 py-6 px-4">
         <div className="max-w-lg mx-auto bg-white rounded-3xl shadow-lg border border-purple-100 p-6 space-y-5">
           <div className="flex items-center gap-3.5">
-            <LogoEscudoNinos size="lg" />
+            <img src="/icon-192.png" alt="Logo SafePlay" className="w-16 h-16 rounded-2xl bg-white p-1 shadow-sm shrink-0 object-contain" />
             <div>
               <span className="inline-block text-[11px] font-bold uppercase tracking-wider bg-violet-100 text-[#6D28D9] px-2.5 py-0.5 rounded-full">
                 
               </span>
               <h1 className="text-2xl font-extrabold text-[#6D28D9]">SafePlay</h1>
               <p className="text-xs text-slate-500">
-                Seguridad urbana, espacios inclusivos y red de familias verificadas
+                Tu red de apoyo segura, verificada de verdad. En SafePlay conectamos familias para compartir plazas, panoramas y cuidado mutuo con confianza: pedimos validación de identidad y papel de antecedentes al Registro Civil a cada adulto para proteger a los niños y asegurar encuentros reales.
               </p>
             </div>
           </div>
