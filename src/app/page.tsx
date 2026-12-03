@@ -950,7 +950,7 @@ export default function SafePlayApp() {
             <LogoEscudoNinos size="lg" />
             <div>
               <span className="inline-block text-[11px] font-bold uppercase tracking-wider bg-violet-100 text-[#6D28D9] px-2.5 py-0.5 rounded-full">
-                Gran Santiago y Alrededores
+                
               </span>
               <h1 className="text-2xl font-extrabold text-[#6D28D9]">SafePlay</h1>
               <p className="text-xs text-slate-500">
@@ -1432,6 +1432,31 @@ export default function SafePlayApp() {
             {ordenRanking === "mejores"
               ? "Ranking: Mejores primero"
               : "Ranking: Peores / Críticas primero"}
+          </button>
+
+          <a
+            href={`tel:${(SEGURIDAD_COMUNAL[comuna] || { fono: "133" }).fono}`}
+            className="inline-flex items-center gap-1.5 text-xs font-bold bg-red-600 text-white px-3 py-1.5 rounded-xl hover:bg-red-700"
+          >
+            🚨 {(SEGURIDAD_COMUNAL[comuna] || { label: `Seguridad ${comuna || "Comunal"}`, fono: "133" }).label} ({(SEGURIDAD_COMUNAL[comuna] || { fono: "133" }).fono})
+          </a>
+        </div>
+
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+          <span className="font-semibold text-slate-600">Instalar SafePlay:</span>
+          <button
+            type="button"
+            onClick={() => alert("En Android (Chrome): toca los tres puntos (⋮) arriba a la derecha y selecciona \"Instalar aplicación\" o \"Agregar a pantalla principal\".")}
+            className="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-semibold hover:bg-emerald-700 cursor-pointer"
+          >
+            Descargar Android
+          </button>
+          <button
+            type="button"
+            onClick={() => alert("En iPhone / iOS (Safari): toca el botón Compartir (⬆️) y luego selecciona \"Agregar a inicio\".")}
+            className="px-3 py-1.5 rounded-xl bg-slate-900 text-white font-semibold hover:bg-slate-800 cursor-pointer"
+          >
+            Descargar iOS
           </button>
         </div>
 
