@@ -745,6 +745,20 @@ export default function SafePlayApp() {
   };
 
   const validarImagenCarnetReal = async (file: File): Promise<{ ok: boolean; motivo?: string; dataUrl?: string }> => {
+    const nombreLower = (file.name || "").toLowerCase();
+    if (
+      nombreLower.includes("apv") ||
+      nombreLower.includes("cotizacion") ||
+      nombreLower.includes("cotización") ||
+      nombreLower.includes("cartola") ||
+      nombreLower.includes("poliza") ||
+      nombreLower.includes("póliza")
+    ) {
+      return {
+        ok: false,
+        motivo: "El archivo parece ser una cotización o documento financiero, no el frente/reverso de tu Cédula de Identidad.",
+      };
+    }
     if (!file || file.size < 4096) {
       return { ok: false, motivo: "La captura del carnet es demasiado pequeña o está dañada." };
     }
@@ -772,6 +786,81 @@ export default function SafePlayApp() {
     });
 
     return { ok: true, dataUrl };
+  };
+
+  const extraerTextoLegibleArchivo = async (file: File): Promise<string> => {
+    try {
+      const buf = await file.arrayBuffer();
+      const bytes = new Uint8Array(buf);
+      let rawText = "";
+      for (let i = 0; i < bytes.length; i++) {
+        const b = bytes[i];
+        if ((b >= 32 && b <= 126) || b === 10 || b === 13) {
+          rawText += String.fromCharCode(b);
+        } else {
+          rawText += " ";
+        }
+      }
+      return rawText.replace(/\s+/g, " ").toLowerCase();
+    } catch {
+      return "";
+    }
+  };
+
+  const validarCertificadoAntecedentesContenido = async (
+    file: File
+  ): Promise<{ ok: boolean; motivo?: string; dataUrl?: string }> => {
+    const base = await validarArchivoAntecedentesReal(file);
+    if (!base.ok) return base;
+
+    const texto = await extraerTextoLegibleArchivo(file);
+    const terminosNoPermitidos = [
+      "apv",
+      "ahorro previsional voluntario",
+      "cotizacion",
+      "cotización",
+      "rentabilidad",
+      "fondo a",
+      "fondo b",
+      "fondo c",
+      "fondo d",
+      "fondo e",
+      "poliza",
+      "póliza",
+      "prima mensual",
+      "comision",
+      "comisión",
+      "cartola",
+      "liquidacion",
+      "liquidación"
+    ];
+
+    const tieneTerminoAjeno = terminosNoPermitidos.some((k) => texto.includes(k));
+    if (tieneTerminoAjeno) {
+      return {
+        ok: false,
+        motivo:
+          "Documento rechazado: el archivo corresponde a una cotización, póliza o documento financiero/previsional, no a un Certificado de Antecedentes.",
+      };
+    }
+
+    const tieneSenalAntecedentes =
+      texto.includes("antecedente") ||
+      texto.includes("registro civil") ||
+      texto.includes("fines especiales") ||
+      texto.includes("identificacion") ||
+      texto.includes("identificación") ||
+      texto.includes("certificado");
+
+    if (texto.trim().length > 40 && !tieneSenalAntecedentes) {
+      return {
+        ok: false,
+        motivo:
+          "Documento rechazado: no se reconocen datos de Certificado de Antecedentes en el archivo subido.",
+      };
+    }
+
+    return base;
   };
 
   const detenerCamaraBiometria = () => {
