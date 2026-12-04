@@ -1,4 +1,5 @@
 "use client";
+import { REGIONES_Y_COMUNAS_CHILE, obtenerConexionSeguridadYCarabineros } from "@/data/chileRegionesComunas";
 
 import React, { useMemo, useState } from "react";
 import {
@@ -1224,6 +1225,20 @@ export default function SafePlayApp() {
   const [pestana, setPestana] = useState<Pestana>("mapa");
   const [lugares, setLugares] = useState<Lugar[]>(LUGARES_INICIALES);
   const [comunaFiltro, setComunaFiltro] = useState<string>("Todas");
+
+  const [regionFiltro, setRegionFiltro] = useState<string>("Todas");
+  const [evCalidadPrecio, setEvCalidadPrecio] = useState<number>(4);
+  const [evRuido, setEvRuido] = useState<string>("moderado");
+  const [evAmbiente, setEvAmbiente] = useState<string>("Familiar y acogedor");
+  const [evTrato, setEvTrato] = useState<string>("Cordial y atento");
+  const [evMenuNinos, setEvMenuNinos] = useState<boolean>(true);
+  const [evMenuCeliaco, setEvMenuCeliaco] = useState<boolean>(false);
+  const [evRampas, setEvRampas] = useState<boolean>(true);
+  const [evBanosOk, setEvBanosOk] = useState<boolean>(true);
+  const [evMudador, setEvMudador] = useState<boolean>(false);
+  const [evCalentarComida, setEvCalentarComida] = useState<boolean>(false);
+  const [estadoAlertaNacional, setEstadoAlertaNacional] = useState<string>("");
+
   const [categoria, setCategoria] = useState<string>("todas");
   const [busqueda, setBusqueda] = useState<string>("");
   const [ordenRanking, setOrdenRanking] = useState<"mejores" | "peores">("mejores");
