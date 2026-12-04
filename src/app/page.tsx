@@ -702,6 +702,10 @@ export default function SafePlayApp() {
   const [mostrarPanelReporte, setMostrarPanelReporte] = useState<boolean>(false);
   const [motivoReporte, setMotivoReporte] = useState<string>("Inasistencia sin aviso a encuentro");
   const [estadoModeracionMsg, setEstadoModeracionMsg] = useState<string>("");
+  const [totalMetricasSafePlay, setTotalMetricasSafePlay] = useState<{
+    registrados: number;
+    bloqueados: number;
+  }>({ registrados: 0, bloqueados: 0 });
   const [modoAcceso, setModoAcceso] = useState<ModoAcceso>("registro");
   const [usuarioCuenta, setUsuarioCuenta] = useState<string>("");
   const [contrasenaCuenta, setContrasenaCuenta] = useState<string>("");
@@ -831,6 +835,28 @@ export default function SafePlayApp() {
     }
     setErrorNormas("");
     setCuentaVerificada(true);
+    fetch("/api/notificar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        tipo: "nuevo_registro",
+        nombreAdulto: "Padre/Madre Verificado",
+        email: "usuario@safeplay.cl",
+        comuna: "Santiago",
+        rutHash: "demo-" + Date.now(),
+        strikes: 0,
+      }),
+    })
+      .then((r) => r.json())
+      .then((data) => {
+        if (data?.ok) {
+          setTotalMetricasSafePlay({
+            registrados: data.totalRegistrados ?? 0,
+            bloqueados: data.totalBloqueados ?? 0,
+          });
+        }
+      })
+      .catch(() => {});
   };
 
   const lugaresFiltradosYOrdenados = useMemo(() => {
@@ -2225,6 +2251,27 @@ export default function SafePlayApp() {
                             setEstadoModeracionMsg(
                               "Infracción 3/3 registrada (" + motivoReporte + "): suscripción cancelada, cuenta dada de baja y RUT bloqueado."
                             );
+                            fetch("/api/notificar", {
+                              method: "POST",
+                              headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify({
+                                tipo: "bloqueo_3_strikes",
+                                nombreAdulto: ("nombreAdulto" in (perfilActual || {}) ? (perfilActual as { nombreAdulto?: string }).nombreAdulto : undefined) || "Usuario reportado (" + key + ")",
+                                motivo: motivoReporte,
+                                rutHash: "perfil-" + key,
+                                strikes: nuevoTotal,
+                              }),
+                            })
+                              .then((r) => r.json())
+                              .then((data) => {
+                                if (data?.ok) {
+                                  setTotalMetricasSafePlay({
+                                    registrados: data.totalRegistrados ?? 0,
+                                    bloqueados: data.totalBloqueados ?? 0,
+                                  });
+                                }
+                              })
+                              .catch(() => {});
                           } else if (nuevoTotal === 2) {
                             setEstadoModeracionMsg(
                               "Infracción 2/3 registrada (" + motivoReporte + "): cuenta suspendida por 7 días y oculta del radar. Una falta más elimina la suscripción."
