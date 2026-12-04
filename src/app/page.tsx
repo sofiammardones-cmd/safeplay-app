@@ -2271,7 +2271,11 @@ export default function SafePlayApp() {
               onChange={(e) => setComunaFiltro(e.target.value)}
               className="border border-purple-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 bg-purple-50/60"
             >
-              {COMUNAS_SANTIAGO.map((c) => (
+              <option value="Todas">Todas las comunas</option>
+              {(regionFiltro === "Todas"
+                ? REGIONES_Y_COMUNAS_CHILE.flatMap((r) => r.comunas)
+                : (REGIONES_Y_COMUNAS_CHILE.find((r) => r.region === regionFiltro)?.comunas || [])
+              ).map((c) => (
                 <option key={c} value={c}>
                   {c}
                 </option>
