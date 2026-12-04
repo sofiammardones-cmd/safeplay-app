@@ -696,6 +696,12 @@ function AvatarIphoneNino({
 export default function SafePlayApp() {
   // Acceso con usuario y contraseña + verificación + biometría facial
   const [cuentaVerificada, setCuentaVerificada] = useState<boolean>(false);
+  const [aceptaNormas, setAceptaNormas] = useState<boolean>(true);
+  const [errorNormas, setErrorNormas] = useState<string>("");
+  const [strikesUsuario, setStrikesUsuario] = useState<Record<string, number>>({});
+  const [mostrarPanelReporte, setMostrarPanelReporte] = useState<boolean>(false);
+  const [motivoReporte, setMotivoReporte] = useState<string>("Inasistencia sin aviso a encuentro");
+  const [estadoModeracionMsg, setEstadoModeracionMsg] = useState<string>("");
   const [modoAcceso, setModoAcceso] = useState<ModoAcceso>("registro");
   const [usuarioCuenta, setUsuarioCuenta] = useState<string>("");
   const [contrasenaCuenta, setContrasenaCuenta] = useState<string>("");
@@ -819,6 +825,11 @@ export default function SafePlayApp() {
       return;
     }
     setErrorRegistro("");
+    if (!aceptaNormas) {
+      setErrorNormas("Debes aceptar las Normas de Convivencia y Seguridad (política de 3 infracciones) para crear tu cuenta.");
+      return;
+    }
+    setErrorNormas("");
     setCuentaVerificada(true);
   };
 
@@ -1350,6 +1361,31 @@ export default function SafePlayApp() {
               <p className="text-xs font-semibold text-rose-600 bg-rose-50 p-2.5 rounded-xl">
                 {errorRegistro}
               </p>
+            )}
+
+            {modoAcceso === "registro" && (
+              <div className="space-y-1.5 bg-amber-50/80 border border-amber-200 rounded-2xl p-3 text-xs text-slate-700">
+                <label className="flex items-start gap-2.5 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={aceptaNormas}
+                    onChange={(e) => {
+                      setAceptaNormas(e.target.checked);
+                      if (e.target.checked) setErrorNormas("");
+                    }}
+                    className="mt-0.5 rounded border-amber-400 text-[#6D28D9] focus:ring-[#6D28D9]"
+                  />
+                  <span className="leading-snug">
+                    Acepto las <strong>Normas de Convivencia y Seguridad de SafePlay</strong>. Entiendo que acumular{" "}
+                    <strong>3 infracciones</strong> (por inasistencias reiteradas, maltrato, spam o faltas a la privacidad) o cometer una{" "}
+                    <strong>falta grave contra la seguridad infantil</strong> conlleva restricciones progresivas,{" "}
+                    <strong>eliminación de mi suscripción</strong> y bloqueo permanente.
+                  </span>
+                </label>
+                {errorNormas && (
+                  <p className="text-[11px] font-bold text-rose-600">{errorNormas}</p>
+                )}
+              </div>
             )}
 
             <button
@@ -2139,6 +2175,72 @@ export default function SafePlayApp() {
                       ))}
                     </div>
                   </div>
+
+                  {estadoModeracionMsg && (
+                    <div className="mt-3 rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs text-rose-800 font-medium">
+                      {estadoModeracionMsg}
+                    </div>
+                  )}
+
+                  <div className="mt-3 flex justify-center">
+                    <button
+                      type="button"
+                      onClick={() => setMostrarPanelReporte((prev) => !prev)}
+                      className="text-[11px] font-semibold text-rose-600 hover:text-rose-700 underline cursor-pointer"
+                    >
+                      {mostrarPanelReporte ? "Cerrar reporte" : "Reportar infracción de este perfil"}
+                    </button>
+                  </div>
+
+                  {mostrarPanelReporte && perfilActual && (
+                    <div className="mt-2.5 p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs text-left">
+                      <p className="font-bold text-slate-800">
+                        Motivo de la infracción (3 strikes = baja de suscripción):
+                      </p>
+                      <select
+                        value={motivoReporte}
+                        onChange={(e) => setMotivoReporte(e.target.value)}
+                        className="w-full border border-slate-300 rounded-xl px-2.5 py-1.5 bg-white text-slate-700"
+                      >
+                        <option value="Inasistencia sin aviso a encuentro">Inasistencia sin aviso a encuentro (+1 infracción)</option>
+                        <option value="Trato irrespetuoso o spam en comunidad">Trato irrespetuoso o spam en comunidad (+1 infracción)</option>
+                        <option value="Difusion de datos o fotos de menores">Difusión de datos o fotos de menores (+2 infracciones)</option>
+                        <option value="Falta grave de seguridad infantil o identidad">Falta grave de seguridad infantil o identidad (Eliminación inmediata / 3 strikes)</option>
+                      </select>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const key = String(perfilActual.id);
+                          const actual = strikesUsuario[key] || 0;
+                          const suma = motivoReporte.includes("Falta grave")
+                            ? 3
+                            : motivoReporte.includes("Difusion")
+                            ? 2
+                            : 1;
+                          const nuevoTotal = Math.min(3, actual + suma);
+                          setStrikesUsuario((prev) => ({ ...prev, [key]: nuevoTotal }));
+                          setMostrarPanelReporte(false);
+
+                          if (nuevoTotal >= 3) {
+                            setEstadoModeracionMsg(
+                              "Infracción 3/3 registrada (" + motivoReporte + "): suscripción cancelada, cuenta dada de baja y RUT bloqueado."
+                            );
+                          } else if (nuevoTotal === 2) {
+                            setEstadoModeracionMsg(
+                              "Infracción 2/3 registrada (" + motivoReporte + "): cuenta suspendida por 7 días y oculta del radar. Una falta más elimina la suscripción."
+                            );
+                          } else {
+                            setEstadoModeracionMsg(
+                              "Infracción 1/3 registrada (" + motivoReporte + "): restricción de 48h en nuevos chats y solicitudes."
+                            );
+                          }
+                        }}
+                        className="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-2 rounded-xl cursor-pointer"
+                      >
+                        Registrar infracción
+                      </button>
+                    </div>
+                  )}
 
                   <div className="pt-3 flex items-center justify-center gap-6">
                     <button
