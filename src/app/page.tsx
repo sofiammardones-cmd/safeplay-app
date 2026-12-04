@@ -1335,6 +1335,18 @@ export default function SafePlayApp() {
   const [estadoEnvioDuena, setEstadoEnvioDuena] = useState<string>("");
   const [suscripcionB2BActiva, setSuscripcionB2BActiva] = useState<boolean>(true);
   const [estadoInformeEjecutivo, setEstadoInformeEjecutivo] = useState<string>("");
+  const [tarjetasSeleccionadas, setTarjetasSeleccionadas] = useState<string[]>(["BancoEstado", "Caja Los Andes"]);
+  const [descuentoNuevoLugar, setDescuentoNuevoLugar] = useState<string>("");
+  const [esTrekkingReserva, setEsTrekkingReserva] = useState<boolean>(false);
+  const [tkCuidadoFauna, setTkCuidadoFauna] = useState<boolean>(true);
+  const [tkProhibidoFuego, setTkProhibidoFuego] = useState<boolean>(true);
+  const [tkAptoCamping, setTkAptoCamping] = useState<boolean>(false);
+  const [tkTieneCascadas, setTkTieneCascadas] = useState<boolean>(false);
+  const [tkTieneRios, setTkTieneRios] = useState<boolean>(false);
+  const [tkDificultad, setTkDificultad] = useState<string>("Fácil / Familiar");
+  const [tkPeligrosidad, setTkPeligrosidad] = useState<string>("Baja");
+  const [tkEdadRecomendada, setTkEdadRecomendada] = useState<string>("Desde 3 años");
+  const [tkSenderoAccesible, setTkSenderoAccesible] = useState<boolean>(true);
   const [preguntasYRespuestas, setPreguntasYRespuestas] = useState<Array<{ id: string; autor: string; rol: string; pregunta: string; respuesta: string }>>([
     {
       id: "qa-1",
@@ -2836,6 +2848,154 @@ export default function SafePlayApp() {
                   </div>
                 </div>
               )}
+              <div className="mb-4 space-y-3">
+                <div className="rounded-3xl border border-amber-200 bg-gradient-to-r from-amber-50 via-rose-50 to-purple-50 p-4 shadow-2xs space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-sm font-extrabold text-slate-900">
+                      💳 Radar de Descuentos Familiares (Bancos, Cajas y Locales en Chile)
+                    </h3>
+                    <span className="text-[11px] font-bold bg-white text-purple-800 px-2.5 py-1 rounded-full border border-purple-200">
+                      Sin pedir datos de tarjeta · Solo marca tus convenios
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {[
+                      "BancoEstado",
+                      "Banco de Chile",
+                      "Santander",
+                      "BCI",
+                      "CMR Falabella",
+                      "Itaú",
+                      "Scotiabank",
+                      "Caja Los Andes",
+                      "Caja La Araucana",
+                    ].map((banco) => {
+                      const activo = tarjetasSeleccionadas.includes(banco);
+                      return (
+                        <button
+                          key={banco}
+                          type="button"
+                          onClick={() =>
+                            setTarjetasSeleccionadas((prev) =>
+                              prev.includes(banco) ? prev.filter((b) => b !== banco) : [...prev, banco]
+                            )
+                          }
+                          className={`px-2.5 py-1.5 rounded-xl text-xs font-extrabold border-b-4 transition-all active:translate-y-0.5 active:border-b-0 cursor-pointer flex items-center gap-1.5 ${
+                            activo
+                              ? "bg-amber-500 border-amber-700 text-white shadow-2xs"
+                              : "bg-white border-slate-300 text-slate-700 hover:bg-amber-50"
+                          }`}
+                        >
+                          <span>{activo ? "☑" : "☐"}</span>
+                          <span>{banco}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 pt-1">
+                    {[
+                      {
+                        local: "Cafeterías y Comida Familiar",
+                        beneficio: "20% a 35% dcto. en menú niños y carta familiar",
+                        convenios: ["BancoEstado", "Banco de Chile", "Santander", "Caja Los Andes"],
+                        accesibilidad: "♿ Rampas · 🚼 Mudador · 🌾 Menú celíaco",
+                      },
+                      {
+                        local: "Centros de Juegos, Trampolines y Cines",
+                        beneficio: "2x1 o 30% dcto. entradas + Horas Calmas Sensoriales",
+                        convenios: ["BCI", "CMR Falabella", "Caja Los Andes", "Caja La Araucana"],
+                        accesibilidad: "🚻 Baños OK · 🍼 Calentar mamadera",
+                      },
+                      {
+                        local: "Reservas Naturales, Zoos y Parques",
+                        beneficio: "Hasta 40% dcto. pase familiar y senderos seguros",
+                        convenios: ["BancoEstado", "Itaú", "Scotiabank", "Caja Los Andes"],
+                        accesibilidad: "🦊 Cuidado fauna · 🔥🚫 Sin fuego · ♿ Sendero familiar",
+                      },
+                    ]
+                      .filter(
+                        (promo) =>
+                          tarjetasSeleccionadas.length === 0 ||
+                          promo.convenios.some((c) => tarjetasSeleccionadas.includes(c))
+                      )
+                      .map((promo) => (
+                        <div key={promo.local} className="rounded-2xl border border-amber-200/80 bg-white p-3 space-y-1">
+                          <p className="text-xs font-extrabold text-slate-900">{promo.local}</p>
+                          <p className="text-xs font-bold text-emerald-700">{promo.beneficio}</p>
+                          <p className="text-[11px] text-slate-600">{promo.accesibilidad}</p>
+                          <p className="text-[10px] font-semibold text-purple-700">
+                            Aplica con: {promo.convenios.filter((c) => tarjetasSeleccionadas.includes(c)).join(", ") || promo.convenios.join(", ")}
+                          </p>
+                        </div>
+                      ))}
+                  </div>
+                </div>
+
+                <div className="rounded-3xl border border-teal-200 bg-gradient-to-r from-teal-50 via-emerald-50 to-cyan-50 p-4 shadow-2xs space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-sm font-extrabold text-teal-950">
+                      🥾 Trekking y Reservas Naturales Aptas para Familias en Chile
+                    </h3>
+                    <span className="text-[11px] font-bold bg-white text-teal-800 px-2.5 py-1 rounded-full border border-teal-200">
+                      Cuidado de fauna · Fuego prohibido · Edad recomendada
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+                    {[
+                      {
+                        nombre: "Parque Natural Quebrada de Macul",
+                        zona: "Peñalolén / Macul · RM",
+                        edad: "Desde 3 años",
+                        dificultad: "Fácil / Familiar",
+                        peligrosidad: "Baja",
+                        badges: ["🦊 Cuidado fauna", "🔥🚫 Prohibido fuego", "🏞️ Esteros", "♿ Tramo inicial accesible"],
+                      },
+                      {
+                        nombre: "Santuario Cascada de las Ánimas",
+                        zona: "San José de Maipo · RM",
+                        edad: "Desde 4 años",
+                        dificultad: "Fácil a Moderada",
+                        peligrosidad: "Moderada (supervisión río)",
+                        badges: ["💦 Cascadas", "🏞️ Río Maipo", "⛺ Zona camping", "🔥🚫 Fuego solo en fogón autorizado"],
+                      },
+                      {
+                        nombre: "Parques y Reservas Nacionales (Norte a Sur)",
+                        zona: "La Campana · Radal Siete Tazas · Conguillío · Vicente Pérez Rosales",
+                        edad: "Todas las edades (según sendero)",
+                        dificultad: "Fácil / Familiar",
+                        peligrosidad: "Baja",
+                        badges: ["🦊 Fauna protegida", "🔥🚫 Prohibido hacer fuego", "💦 Cascadas y lagos", "♿ Pasarelas inclusivas"],
+                      },
+                    ].map((tr) => (
+                      <div key={tr.nombre} className="rounded-2xl border border-teal-200 bg-white p-3 space-y-1.5">
+                        <div className="flex items-start justify-between gap-1">
+                          <p className="text-xs font-extrabold text-slate-900">{tr.nombre}</p>
+                        </div>
+                        <p className="text-[11px] text-slate-600">{tr.zona}</p>
+                        <div className="flex flex-wrap gap-1 text-[10px] font-bold">
+                          <span className="rounded-full bg-purple-100 text-purple-900 px-2 py-0.5">
+                            👶 {tr.edad}
+                          </span>
+                          <span className="rounded-full bg-emerald-100 text-emerald-900 px-2 py-0.5">
+                            🥾 {tr.dificultad}
+                          </span>
+                          <span className="rounded-full bg-amber-100 text-amber-900 px-2 py-0.5">
+                            ⚠️ Peligrosidad: {tr.peligrosidad}
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1 text-[10px]">
+                          {tr.badges.map((b) => (
+                            <span key={b} className="rounded-lg bg-teal-50 border border-teal-200 text-teal-900 px-2 py-0.5 font-semibold">
+                              {b}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
               {lugaresFiltradosYOrdenados.map((lugar) => {
                 const prom = calcularPromedio(lugar);
                 return (
