@@ -711,6 +711,15 @@ export default function SafePlayApp() {
   const [nuevoLugarEtiquetas, setNuevoLugarEtiquetas] = useState<string[]>(["Zona segura"]);
   const [mensajeResena, setMensajeResena] = useState("");
   const [enviandoResena, setEnviandoResena] = useState(false);
+  const [alianzaEntidadTipo, setAlianzaEntidadTipo] = useState("Local Comercial (Juegos / Comida / Variados)");
+  const [alianzaNombreEntidad, setAlianzaNombreEntidad] = useState("");
+  const [alianzaComuna, setAlianzaComuna] = useState("Macul");
+  const [alianzaPlan, setAlianzaPlan] = useState("SafePlay Destacado (1,5 - 2,5 UF/mes)");
+  const [alianzaContacto, setAlianzaContacto] = useState("");
+  const [alianzaEmail, setAlianzaEmail] = useState("");
+  const [alianzaTelefono, setAlianzaTelefono] = useState("");
+  const [alianzaMsgEstado, setAlianzaMsgEstado] = useState("");
+  const [enviandoAlianza, setEnviandoAlianza] = useState(false);
 
   const cargarResenasComunidad = () => {
     fetch("/api/resenas").then((r) => r.json()).then((d) => { if (Array.isArray(d?.resenas)) setResenasComunidad(d.resenas); }).catch(() => {});
@@ -2485,6 +2494,78 @@ export default function SafePlayApp() {
                 ))
               )}
             </div>
+          </div>
+        </section>
+
+
+        <section className="mt-8 rounded-3xl border border-indigo-200 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 p-6 text-white shadow-md">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-500/20 border border-indigo-400/30 px-3 py-1 text-xs font-bold text-indigo-200">
+                Alianzas B2B y Municipalidades
+              </span>
+              <h2 className="mt-2 text-xl font-extrabold text-white">
+                ¿Tienes un Local Familiar o Representas a una Municipalidad?
+              </h2>
+              <p className="mt-1 text-sm text-slate-300">
+                Conecta con familias verificadas de tu comuna. Las notas son 100% reales e inalterables; tu suscripción destaca tu ficha, activa el Sello SafePlay o integra alertas con Seguridad Ciudadana.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-5 grid gap-4 md:grid-cols-3">
+            <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+              <p className="text-xs font-bold uppercase tracking-wide text-amber-300">Locales de Barrio</p>
+              <h3 className="mt-1 text-base font-extrabold">SafePlay Destacado</h3>
+              <p className="mt-1 text-xs text-slate-300">Pin destacado en el mapa comunal, galería verificada, botón directo a WhatsApp/reservas y cupones familiares.</p>
+              <p className="mt-3 text-sm font-bold text-emerald-300">1,5 – 2,5 UF / mes</p>
+            </div>
+            <div className="rounded-2xl border border-indigo-400/40 bg-indigo-500/10 p-4">
+              <p className="text-xs font-bold uppercase tracking-wide text-indigo-300">Centros y Cadenas</p>
+              <h3 className="mt-1 text-base font-extrabold">Sello SafePlay Pro</h3>
+              <p className="mt-1 text-xs text-slate-300">Auditoría de higiene e inclusión, alertas por cercanía, analítica de satisfacción por edad y campañas segmentadas.</p>
+              <p className="mt-3 text-sm font-bold text-emerald-300">4 – 8 UF / mes</p>
+            </div>
+            <div className="rounded-2xl border border-emerald-400/40 bg-emerald-500/10 p-4">
+              <p className="text-xs font-bold uppercase tracking-wide text-emerald-300">Sector Público</p>
+              <h3 className="mt-1 text-base font-extrabold">Convenio Municipal</h3>
+              <p className="mt-1 text-xs text-slate-300">Botón de enlace con Seguridad Ciudadana, termómetro de plazas y difusión oficial de talleres y eventos familiares.</p>
+              <p className="mt-3 text-sm font-bold text-emerald-300">15 – 90 UF / mes (según comuna)</p>
+            </div>
+          </div>
+
+          <div className="mt-6 rounded-2xl border border-white/15 bg-white/10 p-4">
+            <h3 className="text-sm font-bold text-white">Solicitar incorporación o piloto comunal</h3>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <select value={alianzaEntidadTipo} onChange={(e) => setAlianzaEntidadTipo(e.target.value)} className="rounded-xl border border-white/20 bg-slate-900 px-3 py-2 text-sm text-white">
+                <option>Local Comercial (Juegos / Comida / Variados)</option>
+                <option>Municipalidad (Seguridad / DIDECO / Cultura)</option>
+                <option>Centro de Entretención / Cine / Cadena</option>
+              </select>
+              <input type="text" value={alianzaNombreEntidad} onChange={(e) => setAlianzaNombreEntidad(e.target.value)} placeholder="Nombre del local o Municipalidad" className="rounded-xl border border-white/20 bg-slate-900 px-3 py-2 text-sm text-white placeholder:text-slate-400" />
+              <input type="text" value={alianzaComuna} onChange={(e) => setAlianzaComuna(e.target.value)} placeholder="Comuna (ej. Macul, Ñuñoa, Providencia)" className="rounded-xl border border-white/20 bg-slate-900 px-3 py-2 text-sm text-white placeholder:text-slate-400" />
+              <select value={alianzaPlan} onChange={(e) => setAlianzaPlan(e.target.value)} className="rounded-xl border border-white/20 bg-slate-900 px-3 py-2 text-sm text-white">
+                <option>SafePlay Destacado (1,5 - 2,5 UF/mes)</option>
+                <option>Sello SafePlay Pro + Analítica (4 - 8 UF/mes)</option>
+                <option>Convenio Piloto Municipal (Seguridad y Plazas)</option>
+              </select>
+              <input type="text" value={alianzaContacto} onChange={(e) => setAlianzaContacto(e.target.value)} placeholder="Tu nombre y cargo" className="rounded-xl border border-white/20 bg-slate-900 px-3 py-2 text-sm text-white placeholder:text-slate-400" />
+              <input type="email" value={alianzaEmail} onChange={(e) => setAlianzaEmail(e.target.value)} placeholder="Correo de contacto" className="rounded-xl border border-white/20 bg-slate-900 px-3 py-2 text-sm text-white placeholder:text-slate-400" />
+              <input type="text" value={alianzaTelefono} onChange={(e) => setAlianzaTelefono(e.target.value)} placeholder="WhatsApp / Teléfono (+56 9 ...)" className="rounded-xl border border-white/20 bg-slate-900 px-3 py-2 text-sm text-white placeholder:text-slate-400 sm:col-span-2" />
+            </div>
+            <button type="button" disabled={enviandoAlianza} onClick={async () => {
+              if (!alianzaNombreEntidad.trim() || !alianzaEmail.trim()) { setAlianzaMsgEstado("Completa el nombre de la entidad y tu correo."); return; }
+              setEnviandoAlianza(true); setAlianzaMsgEstado("");
+              try {
+                const res = await fetch("/api/notificar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tipo: "solicitud_alianza", entidadTipo: alianzaEntidadTipo, nombreEntidad: alianzaNombreEntidad, comuna: alianzaComuna, planInteres: alianzaPlan, contactoNombre: alianzaContacto, contactoEmail: alianzaEmail, contactoTelefono: alianzaTelefono }) });
+                if (!res.ok) { setAlianzaMsgEstado("No se pudo enviar la solicitud."); }
+                else { setAlianzaMsgEstado("¡Solicitud enviada! Te contactaremos pronto desde SafePlay."); setAlianzaNombreEntidad(""); setAlianzaContacto(""); setAlianzaEmail(""); setAlianzaTelefono(""); }
+              } catch { setAlianzaMsgEstado("Error de conexión al enviar."); }
+              finally { setEnviandoAlianza(false); }
+            }} className="mt-4 w-full rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-extrabold text-slate-950 hover:bg-emerald-400 disabled:opacity-50">
+              {enviandoAlianza ? "Enviando solicitud..." : "Solicitar incorporación a SafePlay"}
+            </button>
+            {alianzaMsgEstado && <p className="mt-2 text-xs font-semibold text-emerald-300">{alianzaMsgEstado}</p>}
           </div>
         </section>
 

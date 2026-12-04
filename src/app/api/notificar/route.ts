@@ -155,6 +155,33 @@ export async function POST(req: Request) {
       });
     }
 
+    if (tipo === "solicitud_alianza") {
+      const { entidadTipo, nombreEntidad, contactoNombre, contactoEmail, contactoTelefono, planInteres, mensaje } = body;
+      if (!nombreEntidad || !contactoEmail) {
+        return NextResponse.json({ error: "Ingresa el nombre del local o municipalidad y un correo." }, { status: 400 });
+      }
+      if (resend) {
+        await resend.emails.send({
+          from: "SafePlay Alianzas <onboarding@resend.dev>",
+          to: adminEmail,
+          subject: `Nueva solicitud de alianza SafePlay (${entidadTipo || "Local"}): ${nombreEntidad}`,
+          html: `
+            <h2>Nueva solicitud comercial en SafePlay</h2>
+            <p><strong>Tipo de aliado:</strong> ${entidadTipo || "Local comercial"}</p>
+            <p><strong>Local / Municipalidad:</strong> ${nombreEntidad}</p>
+            <p><strong>Comuna:</strong> ${comuna || "No indicada"}</p>
+            <p><strong>Plan de interés:</strong> ${planInteres || "Por definir"}</p>
+            <hr />
+            <p><strong>Contacto:</strong> ${contactoNombre || "No indicado"}</p>
+            <p><strong>Correo:</strong> ${contactoEmail}</p>
+            <p><strong>Teléfono / WhatsApp:</strong> ${contactoTelefono || "No indicado"}</p>
+            <p><strong>Mensaje:</strong> ${mensaje || "Sin comentarios adicionales"}</p>
+          `,
+        });
+      }
+      return NextResponse.json({ ok: true });
+    }
+
     return NextResponse.json({ error: "Tipo de evento no válido." }, { status: 400 });
   } catch (err) {
     console.error(err);
