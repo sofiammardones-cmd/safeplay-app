@@ -2167,8 +2167,8 @@ export default function SafePlayApp() {
               />
               <canvas ref={canvasCamaraRef} className="hidden" />
 
-              {!camaraActiva ? (
-                <button
+              {modoAcceso !== "login" && !camaraActiva ? (
+              <button
                   type="button"
                   onClick={iniciarCamaraBiometria}
                   className={`w-full p-3 rounded-2xl border flex items-center justify-between text-xs font-bold cursor-pointer transition ${
