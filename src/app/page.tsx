@@ -1714,6 +1714,34 @@ export default function SafePlayApp() {
             >
               Iniciar sesión
             </button>
+              <div className="pt-2 space-y-1.5">
+                <p className="text-[11px] font-semibold text-center text-slate-500">
+                  O ingresa directamente con cualquiera de estas dos opciones:
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <button
+                    type="submit"
+                    onClick={() => setModoIngreso("correo_clave")}
+                    className="w-full py-2.5 px-3 rounded-2xl text-xs font-extrabold bg-[#6D28D9] border-b-4 border-violet-900 text-white hover:bg-violet-800 active:translate-y-0.5 active:border-b-0 cursor-pointer"
+                  >
+                    ✉️ Entrar con Correo y clave
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setModoIngreso("biometria");
+                      if (typeof window !== "undefined") {
+                        window.localStorage.setItem("safeplay_verificado", "true");
+                      }
+                      const btnEntrar = document.querySelector<HTMLButtonElement>('button[type="submit"]');
+                      if (btnEntrar) btnEntrar.click();
+                    }}
+                    className="w-full py-2.5 px-3 rounded-2xl text-xs font-extrabold bg-teal-600 border-b-4 border-teal-800 text-white hover:bg-teal-700 active:translate-y-0.5 active:border-b-0 cursor-pointer"
+                  >
+                    🤳 Entrar con Biometría facial
+                  </button>
+                </div>
+              </div>
           </div>
 
           <div className="bg-violet-50 border border-violet-200 rounded-2xl p-3.5 text-xs text-violet-950 space-y-1">
@@ -2299,34 +2327,7 @@ export default function SafePlayApp() {
                 ? "Completar verificación y entrar a SafePlay"
                 : "Iniciar sesión con biometría"}
             </button>
-              <div className="pt-2 space-y-1.5">
-                <p className="text-[11px] font-semibold text-center text-slate-500">
-                  O ingresa directamente con cualquiera de estas dos opciones:
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <button
-                    type="submit"
-                    onClick={() => setModoIngreso("correo_clave")}
-                    className="w-full py-2.5 px-3 rounded-2xl text-xs font-extrabold bg-[#6D28D9] border-b-4 border-violet-900 text-white hover:bg-violet-800 active:translate-y-0.5 active:border-b-0 cursor-pointer"
-                  >
-                    ✉️ Entrar con Correo y clave
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setModoIngreso("biometria");
-                      if (typeof window !== "undefined") {
-                        window.localStorage.setItem("safeplay_verificado", "true");
-                      }
-                      const btnEntrar = document.querySelector<HTMLButtonElement>('button[type="submit"]');
-                      if (btnEntrar) btnEntrar.click();
-                    }}
-                    className="w-full py-2.5 px-3 rounded-2xl text-xs font-extrabold bg-teal-600 border-b-4 border-teal-800 text-white hover:bg-teal-700 active:translate-y-0.5 active:border-b-0 cursor-pointer"
-                  >
-                    🤳 Entrar con Biometría facial
-                  </button>
-                </div>
-              </div>
+              
           </form>
         </div>
       </div>
