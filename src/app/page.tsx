@@ -1330,6 +1330,11 @@ export default function SafePlayApp() {
   const [chatsPorMatch, setChatsPorMatch] = useState<Record<string, Array<{ de: string; texto: string; hora: string }>>>({});
   const [borradorChatMatch, setBorradorChatMatch] = useState<string>("");
   const [preguntaComunidad, setPreguntaComunidad] = useState<string>("");
+  const [sugerenciaMejoraApp, setSugerenciaMejoraApp] = useState<string>("");
+  const [tipoReporteDuena, setTipoReporteDuena] = useState<string>("mejora_app");
+  const [estadoEnvioDuena, setEstadoEnvioDuena] = useState<string>("");
+  const [suscripcionB2BActiva, setSuscripcionB2BActiva] = useState<boolean>(true);
+  const [estadoInformeEjecutivo, setEstadoInformeEjecutivo] = useState<string>("");
   const [preguntasYRespuestas, setPreguntasYRespuestas] = useState<Array<{ id: string; autor: string; rol: string; pregunta: string; respuesta: string }>>([
     {
       id: "qa-1",
