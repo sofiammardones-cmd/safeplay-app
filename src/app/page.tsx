@@ -702,6 +702,10 @@ export default function SafePlayApp() {
   const [mostrarPanelReporte, setMostrarPanelReporte] = useState<boolean>(false);
   const [motivoReporte, setMotivoReporte] = useState<string>("Inasistencia sin aviso a encuentro");
   const [estadoModeracionMsg, setEstadoModeracionMsg] = useState<string>("");
+  const [archivoCarnet, setArchivoCarnet] = useState<string>("");
+  const [archivoAntecedentes, setArchivoAntecedentes] = useState<string>("");
+  const [archivoBiometria, setArchivoBiometria] = useState<string>("");
+  const [errorVerificacionObligatoria, setErrorVerificacionObligatoria] = useState<string>("");
   const [resenasComunidad, setResenasComunidad] = useState<Array<{id:string;nombre_lugar:string;comuna:string;categoria:string;puntaje:number;etiquetas:string[];comentario:string;autor_nombre:string}>>([]);
   const [nuevoLugarNombre, setNuevoLugarNombre] = useState("");
   const [nuevoLugarComuna, setNuevoLugarComuna] = useState("Macul");
@@ -1496,6 +1500,92 @@ export default function SafePlayApp() {
       </header>
 
       <main className="max-w-3xl mx-auto px-4 pt-4 space-y-4">
+
+        <section className="mt-6 rounded-3xl border-2 border-rose-300 bg-rose-50/70 p-5 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span className="inline-flex items-center rounded-full bg-rose-600 px-3 py-0.5 text-xs font-extrabold text-white">
+                REQUISITO OBLIGATORIO DE SEGURIDAD
+              </span>
+              <h2 className="mt-1.5 text-lg font-extrabold text-slate-900">
+                Verificación de Identidad en 3 Pasos (Sin excepciones)
+              </h2>
+              <p className="text-xs text-slate-700">
+                Para proteger a los niños y familias de SafePlay, ninguna cuenta puede activarse ni publicar sin adjuntar estos 3 respaldos.
+              </p>
+            </div>
+            <span className="rounded-xl bg-white px-3 py-1.5 text-xs font-bold text-slate-800 border border-rose-200">
+              Completados: {[archivoCarnet, archivoAntecedentes, archivoBiometria].filter(Boolean).length}/3
+            </span>
+          </div>
+
+          <div className="mt-4 grid gap-3 md:grid-cols-3">
+            <label className="flex cursor-pointer flex-col justify-between rounded-2xl border border-slate-300 bg-white p-3.5 hover:border-indigo-400">
+              <div>
+                <span className="text-xs font-extrabold text-slate-900">1. Cédula de Identidad *</span>
+                <p className="mt-0.5 text-[11px] text-slate-500">Foto nítida de tu carnet chileno vigente (ambos lados o PDF).</p>
+              </div>
+              <input
+                type="file"
+                accept="image/*,.pdf"
+                required
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  setArchivoCarnet(f ? f.name : "");
+                  setErrorVerificacionObligatoria("");
+                }}
+                className="mt-2.5 text-xs text-slate-600 file:mr-2 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-2.5 file:py-1 file:text-xs file:font-bold file:text-indigo-700"
+              />
+              {archivoCarnet && <span className="mt-1.5 text-[11px] font-bold text-emerald-700">✓ Cargado: {archivoCarnet}</span>}
+            </label>
+
+            <label className="flex cursor-pointer flex-col justify-between rounded-2xl border border-slate-300 bg-white p-3.5 hover:border-indigo-400">
+              <div>
+                <span className="text-xs font-extrabold text-slate-900">2. Certificado de Antecedentes *</span>
+                <p className="mt-0.5 text-[11px] text-slate-500">Certificado del Registro Civil para fines especiales (PDF o captura).</p>
+              </div>
+              <input
+                type="file"
+                accept=".pdf,image/*"
+                required
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  setArchivoAntecedentes(f ? f.name : "");
+                  setErrorVerificacionObligatoria("");
+                }}
+                className="mt-2.5 text-xs text-slate-600 file:mr-2 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-2.5 file:py-1 file:text-xs file:font-bold file:text-indigo-700"
+              />
+              {archivoAntecedentes && <span className="mt-1.5 text-[11px] font-bold text-emerald-700">✓ Cargado: {archivoAntecedentes}</span>}
+            </label>
+
+            <label className="flex cursor-pointer flex-col justify-between rounded-2xl border border-slate-300 bg-white p-3.5 hover:border-indigo-400">
+              <div>
+                <span className="text-xs font-extrabold text-slate-900">3. Perfil Biométrico (Selfie en vivo) *</span>
+                <p className="mt-0.5 text-[11px] text-slate-500">Toma una selfie actual con buena luz para validar coincidencia facial.</p>
+              </div>
+              <input
+                type="file"
+                accept="image/*"
+                capture="user"
+                required
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  setArchivoBiometria(f ? f.name : "");
+                  setErrorVerificacionObligatoria("");
+                }}
+                className="mt-2.5 text-xs text-slate-600 file:mr-2 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-2.5 file:py-1 file:text-xs file:font-bold file:text-indigo-700"
+              />
+              {archivoBiometria && <span className="mt-1.5 text-[11px] font-bold text-emerald-700">✓ Selfie capturada: {archivoBiometria}</span>}
+            </label>
+          </div>
+
+          {errorVerificacionObligatoria && (
+            <p className="mt-3 rounded-xl bg-rose-100 px-3 py-2 text-xs font-bold text-rose-800">
+              {errorVerificacionObligatoria}
+            </p>
+          )}
+        </section>
+
         <div className="bg-white rounded-2xl p-3 border border-purple-100 shadow-xs flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <label className="text-xs font-bold text-[#6D28D9] flex items-center gap-1">
