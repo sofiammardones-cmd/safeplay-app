@@ -1014,6 +1014,24 @@ function SelectorEstrellasDualPush({
 }
 
 export default function SafePlayApp() {
+  const [mensajesTribu, setMensajesTribu] = useState<
+    Array<{ autor: string; comuna: string; texto: string; hora: string }>
+  >([
+    {
+      autor: "Camila · Mamá Macul",
+      comuna: "Macul",
+      texto: "¡Hola Tribu! ¿Alguien va esta tarde a plaza con sombra y juegos inclusivos?",
+      hora: "Hoy",
+    },
+    {
+      autor: "Rodrigo · Papá Ñuñoa",
+      comuna: "Ñuñoa",
+      texto: "Nosotros salimos cerca de las 17:00. Cualquier cosa coordinamos por aquí.",
+      hora: "Hoy",
+    },
+  ]);
+  const [borradorTribu, setBorradorTribu] = useState<string>("");
+
   const inputCarnetFrenteRef = React.useRef<HTMLInputElement | null>(null);
   const inputCarnetReversoRef = React.useRef<HTMLInputElement | null>(null);
   const inputAntecedentesRef = React.useRef<HTMLInputElement | null>(null);
@@ -3401,6 +3419,26 @@ export default function SafePlayApp() {
                       Teléfono verificado: {ultimoMatchModal.telefonoAdulto}
                     </p>
                   </div>
+
+            {matchesConfirmados.length > 0 && (
+              <div className="bg-white border border-rose-100 rounded-2xl p-3 space-y-2">
+                <p className="text-xs font-extrabold text-[#FF5A5F]">
+                  Chats de Matches activos (pincha para abrir)
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {matchesConfirmados.map((m) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => setUltimoMatchModal(m)}
+                      className="text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-900 border border-rose-200 px-3 py-1.5 rounded-xl cursor-pointer transition"
+                    >
+                      💬 {m.adulto} ({m.nombreNino})
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
                   <button
                     onClick={() => setUltimoMatchModal(null)}
                     className="bg-white text-slate-900 text-xs font-bold px-3 py-1.5 rounded-xl cursor-pointer shrink-0"
@@ -3741,6 +3779,57 @@ export default function SafePlayApp() {
                 Integración en tiempo real con centrales municipales de seguridad y planes
                 comerciales con Sello SafePlay Pro para locales de comida y entretención.
               </p>
+            </div>
+          
+            <div className="bg-white rounded-2xl p-4 border border-amber-200 space-y-3 shadow-2xs">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-extrabold text-sm text-amber-900">
+                  💬 Chat de La Tribu en línea
+                </h3>
+                <span className="text-[11px] font-bold bg-amber-50 text-amber-800 px-2.5 py-1 rounded-full border border-amber-200">
+                  {mensajesTribu.length} mensajes
+                </span>
+              </div>
+              <div className="max-h-56 overflow-y-auto space-y-2 text-xs">
+                {mensajesTribu.map((m, i) => (
+                  <div key={i} className="rounded-xl bg-amber-50/70 border border-amber-100 p-2.5">
+                    <div className="flex items-center justify-between text-[11px] font-bold text-slate-700 mb-0.5">
+                      <span>{m.autor} · {m.comuna}</span>
+                      <span className="text-slate-400">{m.hora}</span>
+                    </div>
+                    <p className="text-slate-800">{m.texto}</p>
+                  </div>
+                ))}
+              </div>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const textoLimpio = borradorTribu.trim();
+                  if (!textoLimpio) return;
+                  const quienEscribe = nombreAdulto?.trim() || usuarioCuenta?.trim() || "Tú";
+                  const comunaActual = comunaFiltro && comunaFiltro !== "Todas" ? comunaFiltro : "Santiago";
+                  setMensajesTribu((prev) => [
+                    ...prev,
+                    { autor: quienEscribe, comuna: comunaActual, texto: textoLimpio, hora: "Ahora" },
+                  ]);
+                  setBorradorTribu("");
+                }}
+                className="flex gap-2 pt-1"
+              >
+                <input
+                  type="text"
+                  value={borradorTribu}
+                  onChange={(e) => setBorradorTribu(e.target.value)}
+                  placeholder="Escribe un mensaje para La Tribu..."
+                  className="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-amber-500"
+                />
+                <button
+                  type="submit"
+                  className="rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs px-4 py-2 cursor-pointer transition"
+                >
+                  Enviar
+                </button>
+              </form>
             </div>
           </section>
         )}
