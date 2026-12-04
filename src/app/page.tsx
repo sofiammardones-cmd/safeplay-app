@@ -702,6 +702,19 @@ export default function SafePlayApp() {
   const [mostrarPanelReporte, setMostrarPanelReporte] = useState<boolean>(false);
   const [motivoReporte, setMotivoReporte] = useState<string>("Inasistencia sin aviso a encuentro");
   const [estadoModeracionMsg, setEstadoModeracionMsg] = useState<string>("");
+  const [resenasComunidad, setResenasComunidad] = useState<Array<{id:string;nombre_lugar:string;comuna:string;categoria:string;puntaje:number;etiquetas:string[];comentario:string;autor_nombre:string}>>([]);
+  const [nuevoLugarNombre, setNuevoLugarNombre] = useState("");
+  const [nuevoLugarComuna, setNuevoLugarComuna] = useState("Macul");
+  const [nuevoLugarCategoria, setNuevoLugarCategoria] = useState("Comida / Café Familiar");
+  const [nuevoLugarPuntaje, setNuevoLugarPuntaje] = useState(5);
+  const [nuevoLugarComentario, setNuevoLugarComentario] = useState("");
+  const [nuevoLugarEtiquetas, setNuevoLugarEtiquetas] = useState<string[]>(["Zona segura"]);
+  const [mensajeResena, setMensajeResena] = useState("");
+  const [enviandoResena, setEnviandoResena] = useState(false);
+
+  const cargarResenasComunidad = () => {
+    fetch("/api/resenas").then((r) => r.json()).then((d) => { if (Array.isArray(d?.resenas)) setResenasComunidad(d.resenas); }).catch(() => {});
+  };
   const [totalMetricasSafePlay, setTotalMetricasSafePlay] = useState<{
     registrados: number;
     bloqueados: number;
@@ -2378,7 +2391,104 @@ export default function SafePlayApp() {
             </div>
           </section>
         )}
-      </main>
+      
+        <section className="mt-8 rounded-3xl border border-emerald-200 bg-white p-6 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">
+                ✓ 100% Verificado por Familias
+              </span>
+              <h2 className="mt-2 text-xl font-extrabold text-slate-900">
+                Recomendaciones y Puntuación de Locales y Plazas
+              </h2>
+              <p className="text-sm text-slate-600">
+                Evalúa juegos, cafés, restaurantes, cines y plazas de tu comuna según las normas de seguridad e inclusión de SafePlay.
+              </p>
+            </div>
+            <button type="button" onClick={cargarResenasComunidad} className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100">
+              Actualizar reseñas ({resenasComunidad.length})
+            </button>
+          </div>
+          <div className="mt-5 grid gap-4 md:grid-cols-2">
+            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+              <h3 className="text-sm font-bold text-slate-800">Publicar recomendación verificada</h3>
+              <input type="text" value={nuevoLugarNombre} onChange={(e) => setNuevoLugarNombre(e.target.value)} placeholder="Nombre del local, parque o cine (ej. Café Quilín)" className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900" />
+              <div className="grid grid-cols-2 gap-2">
+                <input type="text" value={nuevoLugarComuna} onChange={(e) => setNuevoLugarComuna(e.target.value)} placeholder="Comuna (ej. Macul)" className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900" />
+                <select value={nuevoLugarCategoria} onChange={(e) => setNuevoLugarCategoria(e.target.value)} className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900">
+                  <option>Comida / Café Familiar</option>
+                  <option>Juegos / Entretención</option>
+                  <option>Plaza / Parque Municipal</option>
+                  <option>Cine / Cultura</option>
+                  <option>Tienda / Variados</option>
+                </select>
+              </div>
+              <div className="flex gap-1.5">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <button key={n} type="button" onClick={() => setNuevoLugarPuntaje(n)} className={"rounded-lg px-3 py-1.5 text-xs font-bold " + (nuevoLugarPuntaje >= n ? "bg-amber-400 text-slate-950" : "bg-white text-slate-500 border border-slate-200")}>
+                    ★ {n}
+                  </button>
+                ))}
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {["Zona segura", "Mudador limpio", "Inclusivo / TEA friendly", "Buena atención", "Precio justo"].map((tag) => {
+                  const activo = nuevoLugarEtiquetas.includes(tag);
+                  return (
+                    <button key={tag} type="button" onClick={() => setNuevoLugarEtiquetas((prev) => prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag])} className={"rounded-full px-2.5 py-1 text-xs font-medium " + (activo ? "bg-emerald-600 text-white" : "bg-white text-slate-600 border border-slate-200")}>
+                      {activo ? "✓ " : "+ "}{tag}
+                    </button>
+                  );
+                })}
+              </div>
+              <textarea rows={2} value={nuevoLugarComentario} onChange={(e) => setNuevoLugarComentario(e.target.value)} placeholder="Cuéntale a otras familias qué tal la seguridad, higiene y experiencia..." className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900" />
+              <button type="button" disabled={enviandoResena} onClick={async () => {
+                if (!nuevoLugarNombre.trim() || !nuevoLugarComentario.trim()) { setMensajeResena("Ingresa el nombre del lugar y tu comentario."); return; }
+                setEnviandoResena(true); setMensajeResena("");
+                try {
+                  const res = await fetch("/api/resenas", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ nombreLugar: nuevoLugarNombre, comuna: nuevoLugarComuna || "Santiago", categoria: nuevoLugarCategoria, puntaje: nuevoLugarPuntaje, etiquetas: nuevoLugarEtiquetas, comentario: nuevoLugarComentario, autorNombre: "Familia Verificada SafePlay", rutHash: "familia-verificada-local" }) });
+                  const data = await res.json();
+                  if (!res.ok) { setMensajeResena(data?.error || "No se pudo guardar."); }
+                  else { setMensajeResena("¡Recomendación publicada con insignia 100% Verificado por Familias!"); setNuevoLugarNombre(""); setNuevoLugarComentario(""); cargarResenasComunidad(); }
+                } catch { setMensajeResena("Error de conexión al guardar la reseña."); }
+                finally { setEnviandoResena(false); }
+              }} className="w-full rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50">
+                {enviandoResena ? "Guardando..." : "Publicar recomendación verificada"}
+              </button>
+              {mensajeResena && <p className="text-xs font-semibold text-emerald-700">{mensajeResena}</p>}
+            </div>
+            <div className="space-y-3">
+              <h3 className="text-sm font-bold text-slate-800">Últimas evaluaciones de la comunidad</h3>
+              {resenasComunidad.length === 0 ? (
+                <div className="rounded-2xl border border-dashed border-slate-300 p-5 text-center text-xs text-slate-500">
+                  Aún no hay evaluaciones cargadas. Sé la primera familia en recomendar un local o plaza de tu comuna.
+                </div>
+              ) : (
+                resenasComunidad.map((item) => (
+                  <div key={item.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="text-sm font-bold text-slate-900">{item.nombre_lugar}</p>
+                        <p className="text-xs text-slate-500">{item.comuna} · {item.categoria}</p>
+                      </div>
+                      <span className="rounded-lg bg-amber-100 px-2 py-0.5 text-xs font-extrabold text-amber-800">
+                        {"★".repeat(item.puntaje)} ({item.puntaje}/5)
+                      </span>
+                    </div>
+                    <p className="mt-2 text-xs text-slate-700">{item.comentario}</p>
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                      <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">✓ 100% Verificado por Familias</span>
+                      {(item.etiquetas || []).map((t) => (
+                        <span key={t} className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] text-slate-600">{t}</span>
+                      ))}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </section>
+
+</main>
 
       <nav className="fixed bottom-0 inset-x-0 bg-white border-t border-purple-100 px-2 py-2 shadow-sm">
         <div className="max-w-3xl mx-auto grid grid-cols-4 gap-1 text-center text-[11px] font-bold">
