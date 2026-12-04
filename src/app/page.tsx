@@ -2979,6 +2979,25 @@ export default function SafePlayApp() {
         {/* PLAYMATCH CON AVATAR TIPO IPHONE Y TELÉFONO AL HACER MATCH */}
         {pestana === "playmatch" && (
           <section className="space-y-4">
+            <div className="bg-white border border-purple-100 rounded-2xl p-3 text-xs text-slate-700 flex flex-wrap items-center justify-between gap-2">
+              <div className="space-y-0.5">
+                <p className="font-bold text-[#4C1D95]">
+                  Cobertura nacional activa: {regionFiltro === "Todas" ? "Todas las regiones de Chile" : regionFiltro} · Comuna: {comunaFiltro === "Todas" ? "Todas las comunas" : comunaFiltro}
+                </p>
+                <p className="text-[11px] text-slate-600">
+                  Red conectada con Seguridad Ciudadana (1402) y Carabineros (133) · Verificación estricta de identidad y antecedentes activa.
+                </p>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setPestana("mapa")}
+                  className="px-3 py-1.5 rounded-xl bg-purple-50 text-[#6D28D9] font-bold hover:bg-purple-100 cursor-pointer"
+                >
+                  Ver plazas y alertas
+                </button>
+              </div>
+            </div>
             <div className="bg-gradient-to-r from-violet-50 to-cyan-50 border border-violet-200 rounded-2xl p-3 text-xs text-slate-700 flex items-center justify-between gap-2">
               <span className="flex items-center gap-1.5 font-semibold text-[#6D28D9]">
                 <FileCheck2 className="w-4 h-4 text-teal-600 shrink-0" />
