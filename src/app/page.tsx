@@ -694,6 +694,69 @@ function AvatarIphoneNino({
 }
 
 export default function SafePlayApp() {
+  const inputCarnetFrenteRef = React.useRef<HTMLInputElement | null>(null);
+  const inputCarnetReversoRef = React.useRef<HTMLInputElement | null>(null);
+  const inputAntecedentesRef = React.useRef<HTMLInputElement | null>(null);
+  const inputBiometriaFallbackRef = React.useRef<HTMLInputElement | null>(null);
+  const videoCamaraRef = React.useRef<HTMLVideoElement | null>(null);
+  const canvasCamaraRef = React.useRef<HTMLCanvasElement | null>(null);
+  const streamCamaraRef = React.useRef<MediaStream | null>(null);
+
+  const [nombreArchivoFrente, setNombreArchivoFrente] = useState<string>("");
+  const [nombreArchivoReverso, setNombreArchivoReverso] = useState<string>("");
+  const [nombreArchivoAntecedentes, setNombreArchivoAntecedentes] = useState<string>("");
+  const [fotoBiometriaUrl, setFotoBiometriaUrl] = useState<string>("");
+  const [camaraActiva, setCamaraActiva] = useState<boolean>(false);
+  const [errorCamara, setErrorCamara] = useState<string>("");
+
+  const detenerCamaraBiometria = () => {
+    if (streamCamaraRef.current) {
+      streamCamaraRef.current.getTracks().forEach((t: MediaStreamTrack) => t.stop());
+      streamCamaraRef.current = null;
+    }
+    setCamaraActiva(false);
+  };
+
+  const iniciarCamaraBiometria = async () => {
+    setErrorCamara("");
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        inputBiometriaFallbackRef.current?.click();
+        return;
+      }
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "user" },
+        audio: false,
+      });
+      streamCamaraRef.current = stream;
+      setCamaraActiva(true);
+      setTimeout(() => {
+        if (videoCamaraRef.current) {
+          videoCamaraRef.current.srcObject = stream;
+          videoCamaraRef.current.play().catch(() => {});
+        }
+      }, 100);
+    } catch {
+      setErrorCamara("No se pudo abrir la cámara directamente; usa el selector de foto/cámara.");
+      inputBiometriaFallbackRef.current?.click();
+    }
+  };
+
+  const capturarSelfieBiometria = () => {
+    if (!videoCamaraRef.current || !canvasCamaraRef.current) return;
+    const video = videoCamaraRef.current;
+    const canvas = canvasCamaraRef.current;
+    canvas.width = video.videoWidth || 480;
+    canvas.height = video.videoHeight || 360;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+    setFotoBiometriaUrl(dataUrl);
+    setBiometriaValidada(true);
+    detenerCamaraBiometria();
+  };
+
   // Acceso con usuario y contraseña + verificación + biometría facial
   const [cuentaVerificada, setCuentaVerificada] = useState<boolean>(false);
   const [aceptaNormas, setAceptaNormas] = useState<boolean>(true);
@@ -1158,13 +1221,26 @@ export default function SafePlayApp() {
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                    <input
+                      ref={inputCarnetFrenteRef}
+                      type="file"
+                      accept="image/*,.pdf"
+                      className="hidden"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) {
+                          setNombreArchivoFrente(f.name);
+                          setCarnetFrenteOk(true);
+                        }
+                      }}
+                    />
                     <button
                       type="button"
-                      onClick={() => setCarnetFrenteOk(!carnetFrenteOk)}
+                      onClick={() => inputCarnetFrenteRef.current?.click()}
                       className={`p-2.5 rounded-xl border text-left flex flex-col gap-1 cursor-pointer transition ${
                         carnetFrenteOk
                           ? "bg-teal-50 border-teal-500 text-teal-900"
-                          : "bg-slate-50 border-dashed border-slate-300 text-slate-600"
+                          : "bg-slate-50 border-dashed border-slate-300 text-slate-600 hover:bg-purple-50"
                       }`}
                     >
                       <span className="font-bold flex items-center gap-1">
@@ -1175,18 +1251,31 @@ export default function SafePlayApp() {
                         )}
                         Carnet (Frente)
                       </span>
-                      <span className="text-[11px]">
-                        {carnetFrenteOk ? "Anverso cargado" : "Subir anverso"}
+                      <span className="text-[11px] truncate">
+                        {carnetFrenteOk ? `Anverso cargado: ${nombreArchivoFrente || "OK"}` : "Subir anverso"}
                       </span>
                     </button>
 
+                    <input
+                      ref={inputCarnetReversoRef}
+                      type="file"
+                      accept="image/*,.pdf"
+                      className="hidden"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) {
+                          setNombreArchivoReverso(f.name);
+                          setCarnetReversoOk(true);
+                        }
+                      }}
+                    />
                     <button
                       type="button"
-                      onClick={() => setCarnetReversoOk(!carnetReversoOk)}
+                      onClick={() => inputCarnetReversoRef.current?.click()}
                       className={`p-2.5 rounded-xl border text-left flex flex-col gap-1 cursor-pointer transition ${
                         carnetReversoOk
                           ? "bg-teal-50 border-teal-500 text-teal-900"
-                          : "bg-slate-50 border-dashed border-slate-300 text-slate-600"
+                          : "bg-slate-50 border-dashed border-slate-300 text-slate-600 hover:bg-purple-50"
                       }`}
                     >
                       <span className="font-bold flex items-center gap-1">
@@ -1197,8 +1286,8 @@ export default function SafePlayApp() {
                         )}
                         Carnet (Reverso)
                       </span>
-                      <span className="text-[11px]">
-                        {carnetReversoOk ? "Reverso cargado" : "Subir reverso"}
+                      <span className="text-[11px] truncate">
+                        {carnetReversoOk ? `Reverso cargado: ${nombreArchivoReverso || "OK"}` : "Subir reverso"}
                       </span>
                     </button>
 
@@ -1388,25 +1477,87 @@ export default function SafePlayApp() {
 
             {/* Biometría Facial */}
             <div className="pt-2 border-t border-slate-100">
-              <button
-                type="button"
-                onClick={() => setBiometriaValidada(!biometriaValidada)}
-                className={`w-full p-3 rounded-2xl border flex items-center justify-between text-xs font-bold cursor-pointer transition ${
-                  biometriaValidada
-                    ? "bg-emerald-50 border-emerald-500 text-emerald-900"
-                    : "bg-slate-50 border-slate-300 text-slate-700 hover:bg-purple-50"
-                }`}
-              >
-                <span className="flex items-center gap-2">
-                  <ScanFace className="w-5 h-5 text-[#6D28D9]" />
-                  {biometriaValidada
-                    ? "Biometría facial verificada (Match biométrico activo)"
-                    : "Validar Biometría Facial del adulto responsable"}
-                </span>
-                <span className="text-[11px] underline">
-                  {biometriaValidada ? "Validado" : "Escanear"}
-                </span>
-              </button>
+              <input
+                ref={inputBiometriaFallbackRef}
+                type="file"
+                accept="image/*"
+                capture="user"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) {
+                    const url = URL.createObjectURL(file);
+                    setFotoBiometriaUrl(url);
+                    setBiometriaValidada(true);
+                  }
+                }}
+              />
+              <canvas ref={canvasCamaraRef} className="hidden" />
+
+              {!camaraActiva ? (
+                <button
+                  type="button"
+                  onClick={iniciarCamaraBiometria}
+                  className={`w-full p-3 rounded-2xl border flex items-center justify-between text-xs font-bold cursor-pointer transition ${
+                    biometriaValidada
+                      ? "bg-emerald-50 border-emerald-500 text-emerald-900"
+                      : "bg-slate-50 border-slate-300 text-slate-700 hover:bg-purple-50"
+                  }`}
+                >
+                  <span className="flex items-center gap-2">
+                    <ScanFace className="w-5 h-5 text-[#6D28D9]" />
+                    {biometriaValidada
+                      ? "Biometría facial capturada y verificada"
+                      : "Abrir cámara para Biometría Facial"}
+                  </span>
+                  <span className="text-[11px] underline">
+                    {biometriaValidada ? "Cambiar foto" : "Activar cámara"}
+                  </span>
+                </button>
+              ) : (
+                <div className="rounded-xl border border-purple-300 bg-slate-900 p-3 space-y-2">
+                  <video
+                    ref={videoCamaraRef}
+                    autoPlay
+                    playsInline
+                    muted
+                    className="w-full max-h-56 rounded-lg object-cover bg-black"
+                  />
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={capturarSelfieBiometria}
+                      className="flex-1 rounded-lg bg-emerald-500 px-3 py-2 text-xs font-extrabold text-slate-950 hover:bg-emerald-400"
+                    >
+                      Capturar selfie biométrica
+                    </button>
+                    <button
+                      type="button"
+                      onClick={detenerCamaraBiometria}
+                      className="rounded-lg bg-slate-700 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-600"
+                    >
+                      Cancelar
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {fotoBiometriaUrl && (
+                <div className="mt-2 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 p-2">
+                  <img
+                    src={fotoBiometriaUrl}
+                    alt="Captura biométrica"
+                    className="h-12 w-12 rounded-lg object-cover border border-emerald-300"
+                  />
+                  <span className="text-[11px] font-semibold text-emerald-800">
+                    Selfie biométrica lista para validar identidad.
+                  </span>
+                </div>
+              )}
+
+              {errorCamara && (
+                <p className="mt-1 text-[11px] font-semibold text-amber-700">{errorCamara}</p>
+              )}
             </div>
 
             {errorRegistro && (
