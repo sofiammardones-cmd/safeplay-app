@@ -1274,6 +1274,30 @@ export default function SafePlayApp() {
 
   const cargarResenasComunidad = () => {
     fetch("/api/resenas").then((r) => r.json()).then((d) => { if (Array.isArray(d?.resenas)) setResenasComunidad(d.resenas); }).catch(() => {});
+    fetch("/api/comunidad-persistencia?tipo=preguntas")
+      .then((r) => r.json())
+      .then((d) => {
+        if (Array.isArray(d?.items) && d.items.length > 0) {
+          setPreguntasYRespuestas(
+            d.items.map((it: { id: string; autor: string; rol: string; pregunta: string; respuesta: string }) => ({
+              id: String(it.id),
+              autor: it.autor,
+              rol: it.rol,
+              pregunta: it.pregunta,
+              respuesta: it.respuesta,
+            }))
+          );
+        }
+      })
+      .catch(() => {});
+    fetch("/api/suscripciones-b2b")
+      .then((r) => r.json())
+      .then((d) => {
+        if (Array.isArray(d?.suscripciones)) {
+          setSuscripcionesB2BList(d.suscripciones);
+        }
+      })
+      .catch(() => {});
   };
   const [totalMetricasSafePlay, setTotalMetricasSafePlay] = useState<{
     registrados: number;
@@ -1336,6 +1360,12 @@ export default function SafePlayApp() {
   const [suscripcionB2BActiva, setSuscripcionB2BActiva] = useState<boolean>(true);
   const [estadoInformeEjecutivo, setEstadoInformeEjecutivo] = useState<string>("");
   const [tarjetasSeleccionadas, setTarjetasSeleccionadas] = useState<string[]>(["BancoEstado", "Caja Los Andes"]);
+  const [suscripcionesB2BList, setSuscripcionesB2BList] = useState<Array<{ id?: string; tipo_entidad: string; nombre_entidad: string; comuna: string; plan: string; estado_pago: string; contacto_email: string }>>([]);
+  const [b2bNombreEntidad, setB2bNombreEntidad] = useState<string>("");
+  const [b2bTipoEntidad, setB2bTipoEntidad] = useState<string>("local_comercial");
+  const [b2bPlan, setB2bPlan] = useState<string>("Plan Comercio Familiar ($29.990/mes)");
+  const [b2bContactoNombre, setB2bContactoNombre] = useState<string>("");
+  const [b2bContactoEmail, setB2bContactoEmail] = useState<string>("");
   const [descuentoNuevoLugar, setDescuentoNuevoLugar] = useState<string>("");
   const [esTrekkingReserva, setEsTrekkingReserva] = useState<boolean>(false);
   const [tkCuidadoFauna, setTkCuidadoFauna] = useState<boolean>(true);
@@ -3361,6 +3391,18 @@ export default function SafePlayApp() {
                         ],
                       }));
                       setBorradorChatMatch("");
+                      fetch("/api/comunidad-persistencia", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                          tipo: "chat_match",
+                          matchId: clave,
+                          remitente: "Tú",
+                          destinatario: ultimoMatchModal.adulto,
+                          comuna: ultimoMatchModal.comuna,
+                          texto: limpio,
+                        }),
+                      }).catch(() => {});
                     }}
                     className="flex gap-2 pt-1"
                   >
