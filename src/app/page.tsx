@@ -762,26 +762,104 @@ const TERMINOS_BLOQUEADOS = [
   "fondo e",
 ];
 
+function validarGeometriaYContrasteFotoCarnet(
+  img: HTMLImageElement,
+  lado: "frente" | "reverso"
+): { ok: boolean; motivo?: string } {
+  const msg = lado === "reverso" ? "Subir solo foto reversa de carnet" : "Subir solo foto frontal de carnet";
+
+  if (!img.width || !img.height || img.width < 420 || img.height < 260) {
+    return { ok: false, motivo: msg };
+  }
+
+  const ratio = img.width / img.height;
+  if (ratio < 1.25 || ratio > 2.15) {
+    return { ok: false, motivo: msg };
+  }
+
+  try {
+    const canvas = document.createElement("canvas");
+    const sampleW = 160;
+    const sampleH = Math.max(80, Math.round(160 / ratio));
+    canvas.width = sampleW;
+    canvas.height = sampleH;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return { ok: true };
+    ctx.drawImage(img, 0, 0, sampleW, sampleH);
+    const data = ctx.getImageData(0, 0, sampleW, sampleH).data;
+
+    let minL = 255;
+    let maxL = 0;
+    let sumL = 0;
+    let count = 0;
+
+    for (let i = 0; i < data.length; i += 16) {
+      const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+      if (lum < minL) minL = lum;
+      if (lum > maxL) maxL = lum;
+      sumL += lum;
+      count++;
+    }
+
+    const contraste = maxL - minL;
+    const promedio = count > 0 ? sumL / count : 0;
+
+    // Rechaza imágenes planas/sin detalle ni textura de cédula o pantallas en negro/blanco puro
+    if (contraste < 45 || promedio < 25 || promedio > 248) {
+      return { ok: false, motivo: msg };
+    }
+  } catch {
+    // Si el navegador bloquea lectura de píxeles, mantiene validación de dimensiones y proporción
+  }
+
+  return { ok: true };
+}
+
 async function validarSoloImagenSinPdf(
   file: File,
   etiqueta: string
 ): Promise<{ ok: boolean; motivo?: string }> {
+  const lado: "frente" | "reverso" | "biometria" =
+    etiqueta === "reverso" ? "reverso" : etiqueta === "biometria" ? "biometria" : "frente";
   const nombre = (file.name || "").toLowerCase();
   const esPdf = await esArchivoPdf(file);
+
   const mensajeRechazo =
-    etiqueta === "reverso"
+    lado === "reverso"
       ? "Subir solo foto reversa de carnet"
-      : etiqueta === "biometria"
+      : lado === "biometria"
       ? "Biometría: captura desde la cámara con similitud al carnet frontal"
       : "Subir solo foto frontal de carnet";
 
   if (
     esPdf ||
     !file.type.startsWith("image/") ||
-    file.size < 3000 ||
+    file.size < 8000 ||
     TERMINOS_BLOQUEADOS.some((w) => nombre.includes(w))
   ) {
     return { ok: false, motivo: mensajeRechazo };
+  }
+
+  if (lado === "frente" || lado === "reverso") {
+    const dataUrl = await new Promise<string>((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => (typeof r.result === "string" ? resolve(r.result) : reject(new Error("read")));
+      r.onerror = () => reject(new Error("read"));
+      r.readAsDataURL(file);
+    }).catch(() => "");
+
+    if (!dataUrl) return { ok: false, motivo: mensajeRechazo };
+
+    const checkGeo = await new Promise<{ ok: boolean; motivo?: string }>((resolve) => {
+      const img = new Image();
+      img.onload = () => resolve(validarGeometriaYContrasteFotoCarnet(img, lado));
+      img.onerror = () => resolve({ ok: false, motivo: mensajeRechazo });
+      img.src = dataUrl;
+    });
+
+    if (!checkGeo.ok) {
+      return { ok: false, motivo: mensajeRechazo };
+    }
   }
 
   return { ok: true };
@@ -797,7 +875,7 @@ async function validarSoloAntecedentesSinApv(
 
   const esPdf = await esArchivoPdf(file);
   if (esPdf) {
-    if (file.size < 2000) {
+    if (file.size < 1500) {
       return { ok: false, motivo: "Subir solo papel de antecedentes" };
     }
     const texto = await extraerTextoPdfCompleto(file);
@@ -805,26 +883,20 @@ async function validarSoloAntecedentesSinApv(
       return { ok: false, motivo: "Subir solo papel de antecedentes" };
     }
 
-    const tieneRegistroCivil =
+    const tieneSenalAntecedentes =
+      texto.includes("antecedent") ||
       texto.includes("registro civil") ||
       texto.includes("registrocivil") ||
-      texto.includes("srcei");
-    const tieneAntecedentes =
-      texto.includes("antecedent") ||
-      texto.includes("fines especiales");
-    const tieneDetalleOficial =
-      texto.includes("folio") ||
-      texto.includes("verificacion") ||
-      texto.includes("verificación") ||
+      texto.includes("fines especiales") ||
+      texto.includes("srcei") ||
       texto.includes("condenas") ||
-      texto.includes("firma electronica") ||
-      texto.includes("firma electrónica");
+      texto.includes("folio");
 
     const letrasVisibles = texto.replace(/[^a-z]/g, "").length;
-    if (letrasVisibles > 60 && (!tieneAntecedentes || (!tieneRegistroCivil && !tieneDetalleOficial))) {
+    if (letrasVisibles > 80 && !tieneSenalAntecedentes) {
       return { ok: false, motivo: "Subir solo papel de antecedentes" };
     }
-  } else if (!file.type.startsWith("image/") || file.size < 3000) {
+  } else if (!file.type.startsWith("image/") || file.size < 5000) {
     return { ok: false, motivo: "Subir solo papel de antecedentes" };
   }
 
