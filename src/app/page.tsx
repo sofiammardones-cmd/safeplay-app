@@ -771,20 +771,20 @@ function validarGeometriaYContrasteFotoCarnet(
 ): { ok: boolean; motivo?: string } {
   const msg = lado === "reverso" ? "Subir solo foto reversa de carnet" : "Subir solo foto frontal de carnet";
 
-  if (!img.width || !img.height || img.width < 450 || img.height < 280) {
+  if (!img.width || !img.height || Math.max(img.width, img.height) < 250) {
     return { ok: false, motivo: msg };
   }
 
   const ratio = img.width / img.height;
-  // Cédula chilena en horizontal tiene relación cercana a ~1.58 (ancho/alto)
-  if (ratio < 1.38 || ratio > 1.85) {
+  // Acepta fotos tomadas con celular (horizontal 4:3/16:9, vertical o recortada)
+  if (ratio < 0.45 || ratio > 2.4) {
     return { ok: false, motivo: msg };
   }
 
   try {
     const canvas = document.createElement("canvas");
     const w = 180;
-    const h = Math.max(90, Math.round(180 / ratio));
+    const h = Math.max(90, Math.round(180 / Math.max(0.6, ratio)));
     canvas.width = w;
     canvas.height = h;
     const ctx = canvas.getContext("2d");
@@ -824,7 +824,7 @@ function validarGeometriaYContrasteFotoCarnet(
     const densidadBordes = totalMuestras > 0 ? bordesAltos / totalMuestras : 0;
 
     // Una cédula tiene texto, campos, sellos o franjas de alto contraste y bordes definidos
-    if (contraste < 60 || promedio < 30 || promedio > 245 || densidadBordes < 0.08) {
+    if (contraste < 20 || promedio < 15 || promedio > 252 || densidadBordes < 0.015) {
       return { ok: false, motivo: msg };
     }
   } catch {
@@ -850,10 +850,11 @@ async function validarSoloImagenSinPdf(
       ? "Biometría: captura desde la cámara con similitud al carnet frontal"
       : "Subir solo foto frontal de carnet";
 
+  const esExtensionImagen = /\.(jpe?g|png|webp|heic|heif|avif)$/i.test(nombre);
   if (
     esPdf ||
-    !file.type.startsWith("image/") ||
-    file.size < 12000 ||
+    (file.type && !file.type.startsWith("image/") && !esExtensionImagen) ||
+    file.size < 4000 ||
     TERMINOS_BLOQUEADOS.some((w) => nombre.includes(w))
   ) {
     return { ok: false, motivo: mensajeRechazo };
