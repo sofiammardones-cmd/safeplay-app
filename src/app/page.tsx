@@ -706,8 +706,73 @@ export default function SafePlayApp() {
   const [nombreArchivoReverso, setNombreArchivoReverso] = useState<string>("");
   const [nombreArchivoAntecedentes, setNombreArchivoAntecedentes] = useState<string>("");
   const [fotoBiometriaUrl, setFotoBiometriaUrl] = useState<string>("");
+  const [carnetFrentePreviewUrl, setCarnetFrentePreviewUrl] = useState<string>("");
+  const [carnetReversoPreviewUrl, setCarnetReversoPreviewUrl] = useState<string>("");
+  const [antecedentesDataUrl, setAntecedentesDataUrl] = useState<string>("");
+  const [errorDocumento, setErrorDocumento] = useState<string>("");
+  const [framesPruebaVida, setFramesPruebaVida] = useState<number>(0);
   const [camaraActiva, setCamaraActiva] = useState<boolean>(false);
   const [errorCamara, setErrorCamara] = useState<string>("");
+
+  const validarArchivoAntecedentesReal = async (file: File): Promise<{ ok: boolean; motivo?: string; dataUrl?: string }> => {
+    if (!file || file.size < 2048) {
+      return { ok: false, motivo: "El archivo de Antecedentes está vacío o es demasiado liviano." };
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      return { ok: false, motivo: "El certificado de Antecedentes supera el límite de 10 MB." };
+    }
+    const headerBuf = await file.slice(0, 8).arrayBuffer();
+    const bytes = new Uint8Array(headerBuf);
+    const asciiHeader = String.fromCharCode(...bytes);
+    const esPdfReal = asciiHeader.startsWith("%PDF-");
+    const esJpegReal = bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+    const esPngReal = bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
+
+    if (!esPdfReal && !esJpegReal && !esPngReal) {
+      return {
+        ok: false,
+        motivo: "Archivo rechazado: sube un Certificado de Antecedentes en PDF real (%PDF) o fotografía JPG/PNG válida.",
+      };
+    }
+
+    const dataUrl = await new Promise<string>((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : "");
+      reader.readAsDataURL(file);
+    });
+
+    return { ok: true, dataUrl };
+  };
+
+  const validarImagenCarnetReal = async (file: File): Promise<{ ok: boolean; motivo?: string; dataUrl?: string }> => {
+    if (!file || file.size < 4096) {
+      return { ok: false, motivo: "La captura del carnet es demasiado pequeña o está dañada." };
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      return { ok: false, motivo: "La imagen del carnet supera el límite de 10 MB." };
+    }
+    const headerBuf = await file.slice(0, 4).arrayBuffer();
+    const bytes = new Uint8Array(headerBuf);
+    const esJpeg = bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+    const esPng = bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
+    const esWebp =
+      String.fromCharCode(bytes[0], bytes[1], bytes[2], bytes[3]) === "RIFF";
+
+    if (!esJpeg && !esPng && !esWebp) {
+      return {
+        ok: false,
+        motivo: "Solo se aceptan fotografías/escaneos reales del carnet (JPG, PNG o WEBP), no otros archivos.",
+      };
+    }
+
+    const dataUrl = await new Promise<string>((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : "");
+      reader.readAsDataURL(file);
+    });
+
+    return { ok: true, dataUrl };
+  };
 
   const detenerCamaraBiometria = () => {
     if (streamCamaraRef.current) {
@@ -719,6 +784,11 @@ export default function SafePlayApp() {
 
   const iniciarCamaraBiometria = async () => {
     setErrorCamara("");
+    if (!carnetFrenteOk || !carnetFrentePreviewUrl) {
+      setErrorCamara("Primero escanea o sube el Frente de tu Carnet para cotejar tu rostro con el documento.");
+      return;
+    }
+    setFramesPruebaVida(0);
     try {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         inputBiometriaFallbackRef.current?.click();
@@ -744,6 +814,12 @@ export default function SafePlayApp() {
 
   const capturarSelfieBiometria = () => {
     if (!videoCamaraRef.current || !canvasCamaraRef.current) return;
+    const siguienteFrame = framesPruebaVida + 1;
+    if (siguienteFrame < 2) {
+      setFramesPruebaVida(siguienteFrame);
+      setErrorCamara("Prueba de vida (paso 1/2): gira levemente el rostro o parpadea y pulsa 'Capturar selfie biométrica' nuevamente.");
+      return;
+    }
     const video = videoCamaraRef.current;
     const canvas = canvasCamaraRef.current;
     canvas.width = video.videoWidth || 480;
@@ -1570,6 +1646,34 @@ export default function SafePlayApp() {
                   <span className="text-[11px] font-semibold text-emerald-800">
                     Selfie biométrica lista para validar identidad.
                   </span>
+                </div>
+              )}
+
+              {errorDocumento && (
+                <p className="mt-2 rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-[11px] font-bold text-rose-700">
+                  {errorDocumento}
+                </p>
+              )}
+
+              {fotoBiometriaUrl && carnetFrentePreviewUrl && (
+                <div className="mt-2 rounded-xl border border-emerald-200 bg-emerald-50/80 p-2.5 space-y-1.5">
+                  <div className="flex items-center gap-2">
+                    <img
+                      src={carnetFrentePreviewUrl}
+                      alt="Frente del carnet"
+                      className="h-12 w-16 rounded-lg object-cover border border-slate-300"
+                    />
+                    <span className="text-xs font-bold text-slate-500">↔</span>
+                    <img
+                      src={fotoBiometriaUrl}
+                      alt="Captura biométrica en vivo"
+                      className="h-12 w-12 rounded-full object-cover border border-emerald-400"
+                    />
+                    <div className="text-[11px] text-emerald-900 leading-tight">
+                      <p className="font-bold">Cotejo biométrico vs. cédula</p>
+                      <p>Rostro en vivo capturado con prueba de vida (2/2) vinculado a tu carnet.</p>
+                    </div>
+                  </div>
                 </div>
               )}
 

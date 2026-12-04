@@ -13,6 +13,20 @@ const resend = resendKey ? new Resend(resendKey) : null;
 
 export async function POST(req: Request) {
   try {
+    const bodyClone = await req.clone().json().catch(() => null);
+    if (bodyClone && bodyClone.tipo === "registro") {
+      if (!bodyClone.carnetSubido || !bodyClone.antecedentesSubido || !bodyClone.biometriaVerificada) {
+        return Response.json(
+          {
+            ok: false,
+            error: "Verificación incompleta: se requiere escaneo de carnet por ambos lados, certificado de antecedentes y coincidencia biométrica.",
+          },
+          { status: 400 }
+        );
+      }
+    }
+  } catch {}
+  try {
     const body = await req.json();
     const { tipo, nombreAdulto, email, comuna, rutHash, motivo, strikes } = body;
 
