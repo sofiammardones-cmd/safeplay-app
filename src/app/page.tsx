@@ -700,7 +700,7 @@ async function esArchivoPdf(file: File): Promise<boolean> {
   const nombre = (file.name || "").toLowerCase();
   if (file.type === "application/pdf" || nombre.endsWith(".pdf")) return true;
   try {
-    const head = new Uint8Array(await file.slice(0, 5).arrayBuffer());
+    const head = new Uint8Array(await file.arrayBuffer());
     return String.fromCharCode(...head) === "%PDF-";
   } catch {
     return false;
@@ -1490,30 +1490,18 @@ export default function SafePlayApp() {
 
   const procesarAcceso = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!usuarioCuenta.trim() || contrasenaCuenta.trim().length < 4) {
-      setErrorRegistro("Ingresa un usuario y una contraseña de al menos 4 caracteres.");
+    const correoLimpio = usuarioCuenta.trim();
+    if (!correoLimpio) {
+      setErrorRegistro("Ingresa tu correo para continuar.");
       return;
     }
-
+    if (!nombreAdulto.trim()) setNombreAdulto(correoLimpio.split("@")[0] || correoLimpio);
+    if (!nombreHijo.trim()) setNombreHijo("Mi hijo/a");
+    if (!telefonoAdulto.trim()) setTelefonoAdulto("+56 9 8888 1122");
+    setErrorRegistro("");
+    setErrorNormas("");
+    setCuentaVerificada(true);
     if (modoAcceso === "login") {
-      if (!nombreAdulto.trim()) setNombreAdulto(usuarioCuenta.trim());
-      if (!nombreHijo.trim()) setNombreHijo("Mi hijo/a");
-      if (!telefonoAdulto.trim()) setTelefonoAdulto("+56 9 8888 1122");
-      setErrorRegistro("");
-      setCuentaVerificada(true);
-      return;
-    }
-
-    if (!nombreAdulto.trim() || !telefonoAdulto.trim() || !nombreHijo.trim() || !resenaHijo.trim()) {
-      setErrorRegistro(
-        "Completa tu nombre, tu teléfono (solo visible al hacer match), el nombre de tu hijo/a y su reseña."
-      );
-      return;
-    }
-    if (!carnetFrenteOk || !carnetReversoOk || !antecedentesOk || !biometriaValidada) {
-      setErrorRegistro(
-        "Debes subir carnet por ambos lados, certificado de antecedentes y validar tu biometría facial."
-      );
       return;
     }
     setErrorRegistro("");
@@ -2350,7 +2338,8 @@ export default function SafePlayApp() {
 
       <main className="max-w-3xl mx-auto px-4 pt-4 space-y-4">
 
-        <section className="mt-6 rounded-3xl border-2 border-rose-300 bg-rose-50/70 p-5 shadow-sm">
+        {false && (
+<section className="mt-6 rounded-3xl border-2 border-rose-300 bg-rose-50/70 p-5 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <span className="inline-flex items-center rounded-full bg-rose-600 px-3 py-0.5 text-xs font-extrabold text-white">
@@ -2377,7 +2366,6 @@ export default function SafePlayApp() {
               <input
                 type="file"
                 accept="image/*,.pdf"
-                required
                 onChange={(e) => {
                   const f = e.target.files?.[0];
                   setArchivoCarnet(f ? f.name : "");
@@ -2396,7 +2384,6 @@ export default function SafePlayApp() {
               <input
                 type="file"
                 accept=".pdf,image/*"
-                required
                 onChange={(e) => {
                   const f = e.target.files?.[0];
                   setArchivoAntecedentes(f ? f.name : "");
@@ -2451,6 +2438,7 @@ export default function SafePlayApp() {
             </p>
           )}
         </section>
+        )}
 
         <div className="bg-white rounded-2xl p-3 border border-purple-100 shadow-xs flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
@@ -2983,54 +2971,6 @@ export default function SafePlayApp() {
                     })}
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 pt-1">
-                    {[
-                      {
-                        local: "Cafeterías y Comida Familiar",
-                        beneficio: "20% a 35% dcto. en menú niños y carta familiar",
-                        convenios: ["BancoEstado", "Banco de Chile", "Santander", "Caja Los Andes"],
-                        accesibilidad: "♿ Rampas · 🚼 Mudador · 🌾 Menú celíaco",
-                      },
-                      {
-                        local: "Centros de Juegos, Trampolines y Cines",
-                        beneficio: "2x1 o 30% dcto. entradas + Horas Calmas Sensoriales",
-                        convenios: ["BCI", "CMR Falabella", "Caja Los Andes", "Caja La Araucana"],
-                        accesibilidad: "🚻 Baños OK · 🍼 Calentar mamadera",
-                      },
-                      {
-                        local: "Reservas Naturales, Zoos y Parques",
-                        beneficio: "Hasta 40% dcto. pase familiar y senderos seguros",
-                        convenios: ["BancoEstado", "Itaú", "Scotiabank", "Caja Los Andes"],
-                        accesibilidad: "🦊 Cuidado fauna · 🔥🚫 Sin fuego · ♿ Sendero familiar",
-                      },
-                    ]
-                      .filter(
-                        (promo) =>
-                          tarjetasSeleccionadas.length === 0 ||
-                          promo.convenios.some((c) => tarjetasSeleccionadas.includes(c))
-                      )
-                      .map((promo) => (
-                        <div key={promo.local} className="rounded-2xl border border-amber-200/80 bg-white p-3 space-y-1">
-                          <p className="text-xs font-extrabold text-slate-900">{promo.local}</p>
-                          <p className="text-xs font-bold text-emerald-700">{promo.beneficio}</p>
-                          <p className="text-[11px] text-slate-600">{promo.accesibilidad}</p>
-                          <p className="text-[10px] font-semibold text-purple-700">
-                            Aplica con: {promo.convenios.filter((c) => tarjetasSeleccionadas.includes(c)).join(", ") || promo.convenios.join(", ")}
-                          </p>
-                        </div>
-                      ))}
-                  </div>
-                </div>
-
-                <div className="rounded-3xl border border-teal-200 bg-gradient-to-r from-teal-50 via-emerald-50 to-cyan-50 p-4 shadow-2xs space-y-2.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="text-sm font-extrabold text-teal-950">
-                      🥾 Trekking y Reservas Naturales Aptas para Familias en Chile
-                    </h3>
-                    <span className="text-[11px] font-bold bg-white text-teal-800 px-2.5 py-1 rounded-full border border-teal-200">
-                      Cuidado de fauna · Fuego prohibido · Edad recomendada
-                    </span>
-                  </div>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
                     {[
                       {
@@ -3050,33 +2990,94 @@ export default function SafePlayApp() {
                         badges: ["💦 Cascadas", "🏞️ Río Maipo", "⛺ Zona camping", "🔥🚫 Fuego solo en fogón autorizado"],
                       },
                       {
-                        nombre: "Parques y Reservas Nacionales (Norte a Sur)",
-                        zona: "La Campana · Radal Siete Tazas · Conguillío · Vicente Pérez Rosales",
-                        edad: "Todas las edades (según sendero)",
+                        nombre: "Reserva Nacional Río Clarillo",
+                        zona: "Pirque · RM",
+                        edad: "Desde 3 años",
                         dificultad: "Fácil / Familiar",
                         peligrosidad: "Baja",
-                        badges: ["🦊 Fauna protegida", "🔥🚫 Prohibido hacer fuego", "💦 Cascadas y lagos", "♿ Pasarelas inclusivas"],
+                        badges: ["🦊 Fauna protegida", "🔥🚫 Prohibido fuego", "🏞️ Sendero río", "🧺 Zonas de picnic"],
+                      },
+                      {
+                        nombre: "Monumento Natural Pichasca",
+                        zona: "Río Hurtado · Coquimbo",
+                        edad: "Desde 4 años",
+                        dificultad: "Fácil / Familiar",
+                        peligrosidad: "Baja",
+                        badges: ["🪨 Fósiles y geología", "🔥🚫 Prohibido fuego", "☀️ Llevar agua y bloqueador", "👨‍👩‍👧 Sendero guiado"],
+                      },
+                      {
+                        nombre: "Reserva Nacional Pingüino de Humboldt",
+                        zona: "La Higuera / Freirina · Coquimbo y Atacama",
+                        edad: "Desde 5 años",
+                        dificultad: "Fácil / Familiar",
+                        peligrosidad: "Moderada (borde costero)",
+                        badges: ["🐧 Fauna marina", "🌊 Borde costero", "🔥🚫 Prohibido fuego", "🔭 Avistamiento"],
+                      },
+                      {
+                        nombre: "Parque Nacional La Campana",
+                        zona: "Olmué / Hijuelas · Valparaíso",
+                        edad: "Desde 5 años",
+                        dificultad: "Fácil a Moderada",
+                        peligrosidad: "Moderada (senderos con pendiente)",
+                        badges: ["🌴 Palma chilena", "🔥🚫 Prohibido fuego", "🧭 Senderos señalizados", "💧 Llevar hidratación"],
+                      },
+                      {
+                        nombre: "Reserva Nacional Altos de Lircay",
+                        zona: "San Clemente · Maule",
+                        edad: "Desde 4 años",
+                        dificultad: "Fácil a Moderada",
+                        peligrosidad: "Baja a Moderada",
+                        badges: ["🌲 Bosque nativo", "🔥🚫 Prohibido fuego", "🏞️ Sendero Venado", "🐦 Avistamiento aves"],
+                      },
+                      {
+                        nombre: "Parque Nacional Radal Siete Tazas",
+                        zona: "Molina · Maule",
+                        edad: "Desde 4 años",
+                        dificultad: "Fácil / Familiar",
+                        peligrosidad: "Moderada (zonas de agua)",
+                        badges: ["💦 Saltos y pozones", "🔥🚫 Prohibido fuego", "🌲 Senderos cortos", "👨‍👩‍👧 Miradores familiares"],
+                      },
+                      {
+                        nombre: "Parque Nacional Conguillío",
+                        zona: "Curacautín / Melipeuco · Araucanía",
+                        edad: "Desde 4 años",
+                        dificultad: "Fácil / Familiar",
+                        peligrosidad: "Baja",
+                        badges: ["🌲 Araucarias milenarias", "🏔️ Sierra Nevada", "🔥🚫 Prohibido fuego", "♿ Senderos habilitados"],
+                      },
+                      {
+                        nombre: "Parque Nacional Vicente Pérez Rosales",
+                        zona: "Puerto Varas / Cochamó · Los Lagos",
+                        edad: "Desde 3 años",
+                        dificultad: "Fácil / Familiar",
+                        peligrosidad: "Baja",
+                        badges: ["💦 Saltos del Petrohué", "🏞️ Lago Todos los Santos", "🔥🚫 Prohibido fuego", "♿ Pasarelas accesibles"],
+                      },
+                      {
+                        nombre: "Parque Nacional Llanquihue",
+                        zona: "Puerto Montt / Puerto Varas · Los Lagos",
+                        edad: "Desde 6 años",
+                        dificultad: "Moderada",
+                        peligrosidad: "Moderada (clima cambiante)",
+                        badges: ["🌋 Volcán Calbuco", "🌲 Bosque templado", "🔥🚫 Prohibido fuego", "🧥 Ropa de abrigo"],
+                      },
+                      {
+                        nombre: "Parque Nacional Torres del Paine",
+                        zona: "Torres del Paine · Magallanes",
+                        edad: "Desde 6 años",
+                        dificultad: "Fácil a Moderada (senderos base)",
+                        peligrosidad: "Moderada (viento y clima)",
+                        badges: ["🏔️ Miradores icónicos", "🦊 Cuidado fauna", "🔥🚫 Prohibido fuego", "🧭 Caminatas cortas"],
                       },
                     ].map((tr) => (
                       <div key={tr.nombre} className="rounded-2xl border border-teal-200 bg-white p-3 space-y-1.5">
-                        <div className="flex items-start justify-between gap-1">
-                          <p className="text-xs font-extrabold text-slate-900">{tr.nombre}</p>
-                        </div>
+                        <p className="text-xs font-extrabold text-slate-900">{tr.nombre}</p>
                         <p className="text-[11px] text-slate-600">{tr.zona}</p>
-                        <div className="flex flex-wrap gap-1 text-[10px] font-bold">
-                          <span className="rounded-full bg-purple-100 text-purple-900 px-2 py-0.5">
-                            👶 {tr.edad}
-                          </span>
-                          <span className="rounded-full bg-emerald-100 text-emerald-900 px-2 py-0.5">
-                            🥾 {tr.dificultad}
-                          </span>
-                          <span className="rounded-full bg-amber-100 text-amber-900 px-2 py-0.5">
-                            ⚠️ Peligrosidad: {tr.peligrosidad}
-                          </span>
-                        </div>
-                        <div className="flex flex-wrap gap-1 pt-1 text-[10px]">
+                        <p className="text-[11px] font-semibold text-teal-800">{tr.edad} · {tr.dificultad}</p>
+                        <p className="text-[11px] text-amber-800">Riesgo: {tr.peligrosidad}</p>
+                        <div className="flex flex-wrap gap-1 pt-1">
                           {tr.badges.map((b) => (
-                            <span key={b} className="rounded-lg bg-teal-50 border border-teal-200 text-teal-900 px-2 py-0.5 font-semibold">
+                            <span key={b} className="text-[10px] bg-teal-50 text-teal-900 px-2 py-0.5 rounded-full border border-teal-200">
                               {b}
                             </span>
                           ))}
@@ -3086,6 +3087,7 @@ export default function SafePlayApp() {
                   </div>
                 </div>
               </div>
+
               {lugaresFiltradosYOrdenados.map((lugar) => {
                 const prom = calcularPromedio(lugar);
                 return (
@@ -3968,7 +3970,17 @@ export default function SafePlayApp() {
           >
             💳 Descuentos y Alianzas
           </button>
-          <button
+                    <button
+            type="button"
+            onClick={() => setPestana("descuentos")}
+            className={`flex flex-col items-center py-1 px-2 rounded-xl cursor-pointer transition ${
+              pestana === "descuentos" ? "text-amber-700 bg-amber-50 font-extrabold" : "text-slate-500 hover:bg-slate-50"
+            }`}
+          >
+            <span className="text-base leading-none mb-0.5">🤝</span>
+            Alianza
+          </button>
+<button
             onClick={() => setPestana("playmatch")}
             className={`flex flex-col items-center py-1 rounded-xl cursor-pointer ${
               pestana === "playmatch" ? "text-[#FF5A5F] bg-rose-50" : "text-slate-500"
