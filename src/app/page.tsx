@@ -1529,13 +1529,34 @@ export default function SafePlayApp() {
                       type="file"
                       accept="image/*,.pdf"
                       className="hidden"
-                      onChange={(e) => {
-                        const f = e.target.files?.[0];
-                        if (f) {
-                          setNombreArchivoFrente(f.name);
-                          setCarnetFrenteOk(true);
-                        }
-                      }}
+                      onChange={async (e) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    const v = await validarSoloImagenSinPdf(f, "frente");
+    if (!v.ok) {
+      e.target.value = "";
+      setNombreArchivoFrente("");
+      setCarnetFrenteOk(false);
+      setCarnetFrentePreviewUrl("");
+      setBiometriaValidada(false);
+      setFotoBiometriaUrl("");
+      const msg = v.motivo || "Subir solo foto frontal de carnet";
+      setErrorDocumento(msg);
+      setErrorVerificacionObligatoria(msg);
+      return;
+    }
+    setNombreArchivoFrente(f.name);
+    setCarnetFrenteOk(true);
+    setBiometriaValidada(false);
+    setFotoBiometriaUrl("");
+    setErrorDocumento("");
+    setErrorVerificacionObligatoria("");
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") setCarnetFrentePreviewUrl(reader.result);
+    };
+    reader.readAsDataURL(f);
+  }}
                     />
                     <button
                       type="button"
@@ -1564,13 +1585,30 @@ export default function SafePlayApp() {
                       type="file"
                       accept="image/*,.pdf"
                       className="hidden"
-                      onChange={(e) => {
-                        const f = e.target.files?.[0];
-                        if (f) {
-                          setNombreArchivoReverso(f.name);
-                          setCarnetReversoOk(true);
-                        }
-                      }}
+                      onChange={async (e) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    const v = await validarSoloImagenSinPdf(f, "reverso");
+    if (!v.ok) {
+      e.target.value = "";
+      setNombreArchivoReverso("");
+      setCarnetReversoOk(false);
+      setCarnetReversoPreviewUrl("");
+      const msg = v.motivo || "Subir solo foto reversa de carnet";
+      setErrorDocumento(msg);
+      setErrorVerificacionObligatoria(msg);
+      return;
+    }
+    setNombreArchivoReverso(f.name);
+    setCarnetReversoOk(true);
+    setErrorDocumento("");
+    setErrorVerificacionObligatoria("");
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") setCarnetReversoPreviewUrl(reader.result);
+    };
+    reader.readAsDataURL(f);
+  }}
                     />
                     <button
                       type="button"
@@ -1599,13 +1637,24 @@ export default function SafePlayApp() {
                       type="file"
                       accept=".pdf,application/pdf,image/*"
                       className="hidden"
-                      onChange={(e) => {
-                        const f = e.target.files?.[0];
-                        if (f) {
-                          setNombreArchivoAntecedentes(f.name);
-                          setAntecedentesOk(true);
-                        }
-                      }}
+                      onChange={async (e) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    const v = await validarSoloAntecedentesSinApv(f);
+    if (!v.ok) {
+      e.target.value = "";
+      setNombreArchivoAntecedentes("");
+      setAntecedentesOk(false);
+      const msg = v.motivo || "Subir solo papel de antecedentes";
+      setErrorDocumento(msg);
+      setErrorVerificacionObligatoria(msg);
+      return;
+    }
+    setNombreArchivoAntecedentes(f.name);
+    setAntecedentesOk(true);
+    setErrorDocumento("");
+    setErrorVerificacionObligatoria("");
+  }}
                     />
                     <button
                       type="button"
