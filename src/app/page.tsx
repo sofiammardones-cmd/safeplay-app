@@ -693,6 +693,39 @@ function AvatarIphoneNino({
   );
 }
 
+
+async function esArchivoPdf(file: File): Promise<boolean> {
+  if (!file) return false;
+  if (file.type === "application/pdf" || (file.name || "").toLowerCase().endsWith(".pdf")) return true;
+  try {
+    const head = new Uint8Array(await file.slice(0, 5).arrayBuffer());
+    return String.fromCharCode(...head) === "%PDF-";
+  } catch {
+    return false;
+  }
+}
+
+async function validarSoloImagenSinPdf(
+  file: File,
+  etiqueta: string
+): Promise<{ ok: boolean; motivo?: string }> {
+  const esPdf = await esArchivoPdf(file);
+  const nombre = (file.name || "").toLowerCase();
+  if (esPdf || nombre.includes("apv") || nombre.includes("cotizacion") || nombre.includes("cotización")) {
+    return {
+      ok: false,
+      motivo: `${etiqueta} rechazado: no se permite subir PDFs ni cotizaciones de APV. Solo se acepta captura/foto real del carnet o biometría.`,
+    };
+  }
+  if (!file.type.startsWith("image/")) {
+    return {
+      ok: false,
+      motivo: `${etiqueta} rechazado: debe ser una imagen (JPG, PNG o WEBP).`,
+    };
+  }
+  return { ok: true };
+}
+
 export default function SafePlayApp() {
   const inputCarnetFrenteRef = React.useRef<HTMLInputElement | null>(null);
   const inputCarnetReversoRef = React.useRef<HTMLInputElement | null>(null);
@@ -1930,9 +1963,26 @@ export default function SafePlayApp() {
                 accept="image/*"
                 capture="user"
                 required
-                onChange={(e) => {
+                onChange={async (e) => {
                   const f = e.target.files?.[0];
-                  setArchivoBiometria(f ? f.name : "");
+                  if (f) {
+                    const v = await validarSoloImagenSinPdf(f, "Biometría");
+      if (!v.ok) {
+        e.target.value = "";
+        setArchivoBiometria("");
+        setBiometriaValidada(false);
+        setErrorVerificacionObligatoria(v.motivo || "Biometría rechazada.");
+        return;
+      }
+      if (!carnetFrentePreviewUrl) {
+        e.target.value = "";
+        setArchivoBiometria("");
+        setBiometriaValidada(false);
+        setErrorVerificacionObligatoria("Primero escanea el frente de tu Carnet para comparar la similitud del rostro.");
+        return;
+      }
+    }
+    setArchivoBiometria(f ? f.name : "");
                   setErrorVerificacionObligatoria("");
                 }}
                 className="mt-2.5 text-xs text-slate-600 file:mr-2 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-2.5 file:py-1 file:text-xs file:font-bold file:text-indigo-700"
