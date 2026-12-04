@@ -2346,7 +2346,49 @@ export default function SafePlayApp() {
                 </select>
                 <select
                   value={tipoIncidente}
-                  onChange={(e) => setTipoIncidente(e.target.value)}
+                  onChange={async (e) => {
+                    const val = e.target.value;
+                    setTipoIncidente(val);
+                    const comunaAct = comunaFiltro === "Todas" ? "Macul" : comunaFiltro;
+                    const regionAct = regionFiltro === "Todas" ? "Metropolitana de Santiago" : regionFiltro;
+                    let lat: number | null = null;
+                    let lng: number | null = null;
+                    if (typeof navigator !== "undefined" && navigator.geolocation) {
+                      await new Promise<void>((resolve) => {
+                        navigator.geolocation.getCurrentPosition(
+                          (pos) => {
+                            lat = pos.coords.latitude;
+                            lng = pos.coords.longitude;
+                            resolve();
+                          },
+                          () => resolve(),
+                          { timeout: 2500 }
+                        );
+                      });
+                    }
+                    try {
+                      const r = await fetch("/api/alertas-seguridad", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                          region: regionAct,
+                          comuna: comunaAct,
+                          tipoAlerta: val,
+                          severidad: val.toLowerCase().includes("robo") || val.toLowerCase().includes("pánico") || val.toLowerCase().includes("panico") ? "emergencia" : "alta",
+                          lugarNombre: "Plaza / espacio público",
+                          detalle: `Reporte en tiempo real en ${comunaAct}: ${val}`,
+                          lat,
+                          lng,
+                        }),
+                      });
+                      const data = await r.json();
+                      if (data?.ok) {
+                        setEstadoAlertaNacional(
+                          `Alerta enviada a ${data.conexion?.canalSeguridad || "Seguridad Ciudadana + Carabineros 133"} (Tel. ${data.conexion?.telefonoSeguridad || "1402"} / ${data.conexion?.telefonoCarabineros || "133"})`
+                        );
+                      }
+                    } catch {}
+                  }}
                   className="border border-slate-300 rounded-xl px-3 py-2 text-xs"
                 >
                   <option value="Personas tomando alcohol / consumo en plaza">
@@ -3218,6 +3260,30 @@ export default function SafePlayApp() {
                 if (!nuevoLugarNombre.trim() || !nuevoLugarComentario.trim()) { setMensajeResena("Ingresa el nombre del lugar y tu comentario."); return; }
                 setEnviandoResena(true); setMensajeResena("");
                 try {
+                  await fetch("/api/lugares-chile", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      nombre: nuevoLugarNombre,
+                      categoria: nuevoLugarCategoria,
+                      region: regionFiltro === "Todas" ? "Metropolitana de Santiago" : regionFiltro,
+                      comuna: nuevoLugarComuna || (comunaFiltro === "Todas" ? "Santiago" : comunaFiltro),
+                      evaluacion: {
+                        estrellas: nuevoLugarPuntaje,
+                        calidadPrecio: evCalidadPrecio,
+                        nivelRuido: evRuido,
+                        ambiente: evAmbiente,
+                        trato: evTrato,
+                        menuNinos: evMenuNinos,
+                        menuCeliaco: evMenuCeliaco,
+                        accesibleRampas: evRampas,
+                        banosBuenEstado: evBanosOk,
+                        tieneMudador: evMudador,
+                        calentarComidaBebe: evCalentarComida,
+                        comentario: nuevoLugarComentario,
+                      },
+                    }),
+                  }).catch(() => null);
                   const res = await fetch("/api/resenas", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ nombreLugar: nuevoLugarNombre, comuna: nuevoLugarComuna || "Santiago", categoria: nuevoLugarCategoria, puntaje: nuevoLugarPuntaje, etiquetas: nuevoLugarEtiquetas, comentario: nuevoLugarComentario, autorNombre: "Familia Verificada SafePlay", rutHash: "familia-verificada-local" }) });
                   const data = await res.json();
                   if (!res.ok) { setMensajeResena(data?.error || "No se pudo guardar."); }
