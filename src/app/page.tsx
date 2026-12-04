@@ -696,7 +696,8 @@ function AvatarIphoneNino({
 
 async function esArchivoPdf(file: File): Promise<boolean> {
   if (!file) return false;
-  if (file.type === "application/pdf" || (file.name || "").toLowerCase().endsWith(".pdf")) return true;
+  const nombre = (file.name || "").toLowerCase();
+  if (file.type === "application/pdf" || nombre.endsWith(".pdf")) return true;
   try {
     const head = new Uint8Array(await file.slice(0, 5).arrayBuffer());
     return String.fromCharCode(...head) === "%PDF-";
@@ -705,24 +706,128 @@ async function esArchivoPdf(file: File): Promise<boolean> {
   }
 }
 
+async function extraerTextoPdfCompleto(file: File): Promise<string> {
+  const buf = await file.arrayBuffer();
+  const bytes = new Uint8Array(buf);
+  const raw = new TextDecoder("latin1").decode(bytes);
+  let extra = "";
+
+  if (typeof DecompressionStream !== "undefined") {
+    const regex = /stream[\r\n]+([\s\S]*?)[\r\n]+endstream/g;
+    let m: RegExpExecArray | null;
+    while ((m = regex.exec(raw)) !== null) {
+      const binStr = m[1];
+      const u8 = new Uint8Array(binStr.length);
+      for (let i = 0; i < binStr.length; i++) {
+        u8[i] = binStr.charCodeAt(i) & 0xff;
+      }
+      for (const fmt of ["deflate", "deflate-raw"] as const) {
+        try {
+          const ds = new DecompressionStream(fmt);
+          const writer = ds.writable.getWriter();
+          writer.write(u8);
+          writer.close();
+          const outBuf = await new Response(ds.readable).arrayBuffer();
+          extra += " " + new TextDecoder("latin1").decode(new Uint8Array(outBuf));
+          break;
+        } catch {}
+      }
+    }
+  }
+
+  return (raw + " " + extra)
+    .replace(/[^\x20-\x7E\xA0-\xFF]/g, " ")
+    .replace(/\s+/g, " ")
+    .toLowerCase();
+}
+
+const TERMINOS_BLOQUEADOS = [
+  "apv",
+  "ahorro previsional",
+  "cotiz",
+  "previs",
+  "afp",
+  "cartola",
+  "liquidac",
+  "poliz",
+  "póliz",
+  "rentabilidad",
+  "prima",
+  "seguro",
+  "metlife",
+  "fondo a",
+  "fondo b",
+  "fondo c",
+  "fondo d",
+  "fondo e",
+];
+
 async function validarSoloImagenSinPdf(
   file: File,
   etiqueta: string
 ): Promise<{ ok: boolean; motivo?: string }> {
-  const esPdf = await esArchivoPdf(file);
   const nombre = (file.name || "").toLowerCase();
-  if (esPdf || nombre.includes("apv") || nombre.includes("cotizacion") || nombre.includes("cotización")) {
-    return {
-      ok: false,
-      motivo: `${etiqueta} rechazado: no se permite subir PDFs ni cotizaciones de APV. Solo se acepta captura/foto real del carnet o biometría.`,
-    };
+  const esPdf = await esArchivoPdf(file);
+  const mensajeRechazo =
+    etiqueta === "reverso"
+      ? "Subir solo foto reversa de carnet"
+      : etiqueta === "biometria"
+      ? "Biometría: captura desde la cámara con similitud al carnet frontal"
+      : "Subir solo foto frontal de carnet";
+
+  if (
+    esPdf ||
+    !file.type.startsWith("image/") ||
+    file.size < 3000 ||
+    TERMINOS_BLOQUEADOS.some((w) => nombre.includes(w))
+  ) {
+    return { ok: false, motivo: mensajeRechazo };
   }
-  if (!file.type.startsWith("image/")) {
-    return {
-      ok: false,
-      motivo: `${etiqueta} rechazado: debe ser una imagen (JPG, PNG o WEBP).`,
-    };
+
+  return { ok: true };
+}
+
+async function validarSoloAntecedentesSinApv(
+  file: File
+): Promise<{ ok: boolean; motivo?: string }> {
+  const nombre = (file.name || "").toLowerCase();
+  if (TERMINOS_BLOQUEADOS.some((w) => nombre.includes(w))) {
+    return { ok: false, motivo: "Subir solo papel de antecedentes" };
   }
+
+  const esPdf = await esArchivoPdf(file);
+  if (esPdf) {
+    if (file.size < 2000) {
+      return { ok: false, motivo: "Subir solo papel de antecedentes" };
+    }
+    const texto = await extraerTextoPdfCompleto(file);
+    if (TERMINOS_BLOQUEADOS.some((w) => texto.includes(w))) {
+      return { ok: false, motivo: "Subir solo papel de antecedentes" };
+    }
+
+    const tieneRegistroCivil =
+      texto.includes("registro civil") ||
+      texto.includes("registrocivil") ||
+      texto.includes("srcei");
+    const tieneAntecedentes =
+      texto.includes("antecedent") ||
+      texto.includes("fines especiales");
+    const tieneDetalleOficial =
+      texto.includes("folio") ||
+      texto.includes("verificacion") ||
+      texto.includes("verificación") ||
+      texto.includes("condenas") ||
+      texto.includes("firma electronica") ||
+      texto.includes("firma electrónica");
+
+    const letrasVisibles = texto.replace(/[^a-z]/g, "").length;
+    if (letrasVisibles > 60 && (!tieneAntecedentes || (!tieneRegistroCivil && !tieneDetalleOficial))) {
+      return { ok: false, motivo: "Subir solo papel de antecedentes" };
+    }
+  } else if (!file.type.startsWith("image/") || file.size < 3000) {
+    return { ok: false, motivo: "Subir solo papel de antecedentes" };
+  }
+
   return { ok: true };
 }
 
