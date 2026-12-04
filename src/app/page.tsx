@@ -1238,6 +1238,8 @@ export default function SafePlayApp() {
   const [evMudador, setEvMudador] = useState<boolean>(false);
   const [evCalentarComida, setEvCalentarComida] = useState<boolean>(false);
   const [estadoAlertaNacional, setEstadoAlertaNacional] = useState<string>("");
+  const [resultadosGoogleMaps, setResultadosGoogleMaps] = useState<Array<{ id: string; nombre: string; categoria: string; comuna: string; region: string; direccion: string; lat: number; lng: number }>>([]);
+  const [buscandoGoogleMaps, setBuscandoGoogleMaps] = useState<boolean>(false);
 
   const [categoria, setCategoria] = useState<string>("todas");
   const [busqueda, setBusqueda] = useState<string>("");
@@ -2539,6 +2541,34 @@ export default function SafePlayApp() {
                 type="text"
                 value={busqueda}
                 onChange={(e) => setBusqueda(e.target.value)}
+                />
+                <button
+                  type="button"
+                  onClick={async () => {
+                    setBuscandoGoogleMaps(true);
+                    try {
+                      const comunaQ = comunaFiltro === "Todas" ? "Macul" : comunaFiltro;
+                      const regionQ = regionFiltro === "Todas" ? "Metropolitana de Santiago" : regionFiltro;
+                      const params = new URLSearchParams({
+                        comuna: comunaQ,
+                        region: regionQ,
+                        categoria: nuevoLugarCategoria || "plaza",
+                        q: busqueda || "",
+                      });
+                      const r = await fetch(`/api/google-places-chile?${params.toString()}`);
+                      const d = await r.json();
+                      if (d?.ok && Array.isArray(d.lugares)) {
+                        setResultadosGoogleMaps(d.lugares);
+                      }
+                    } finally {
+                      setBuscandoGoogleMaps(false);
+                    }
+                  }}
+                  className="rounded-xl bg-[#6D28D9] px-3 py-2 text-xs font-bold text-white hover:bg-[#5B21B6] cursor-pointer shrink-0"
+                >
+                  {buscandoGoogleMaps ? "Buscando..." : "Google Maps"}
+                </button>
+                <input type="hidden" name="googleMapsAncla"
                 placeholder="Buscar plaza, restaurante, local de comida o parque..."
                 className="w-full pl-9 pr-3 py-2.5 text-xs bg-white border border-purple-100 rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#6D28D9]"
               />
@@ -2656,6 +2686,38 @@ export default function SafePlayApp() {
             </div>
 
             <div className="space-y-3">
+              {resultadosGoogleMaps.length > 0 && (
+                <div className="mb-3 rounded-xl border border-purple-200 bg-purple-50/70 p-3 text-xs text-slate-800">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="font-bold text-[#4C1D95]">
+                      Resultados Google Maps ({resultadosGoogleMaps.length})
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setResultadosGoogleMaps([])}
+                      className="text-[11px] font-semibold text-slate-500 hover:text-slate-800 cursor-pointer"
+                    >
+                      Limpiar
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {resultadosGoogleMaps.map((gm) => (
+                      <div key={gm.id} className="rounded-lg border border-purple-100 bg-white p-2.5 flex flex-col gap-1">
+                        <div className="font-bold text-slate-900">{gm.nombre}</div>
+                        <div className="text-[11px] text-slate-600">{gm.direccion}</div>
+                        <div className="flex flex-wrap gap-1 pt-1 text-[10px]">
+                          {evMenuNinos && <span className="rounded bg-teal-50 px-1.5 py-0.5 text-teal-800 font-semibold">Menú niños</span>}
+                          {evMenuCeliaco && <span className="rounded bg-amber-50 px-1.5 py-0.5 text-amber-800 font-semibold">Menú celíaco</span>}
+                          {evRampas && <span className="rounded bg-blue-50 px-1.5 py-0.5 text-blue-800 font-semibold">Rampas</span>}
+                          {evBanosOk && <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-emerald-800 font-semibold">Baños OK</span>}
+                          {evMudador && <span className="rounded bg-purple-50 px-1.5 py-0.5 text-purple-800 font-semibold">Mudador</span>}
+                          {evCalentarComida && <span className="rounded bg-rose-50 px-1.5 py-0.5 text-rose-800 font-semibold">Calentar comida/mamadera</span>}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
               {lugaresFiltradosYOrdenados.map((lugar) => {
                 const prom = calcularPromedio(lugar);
                 return (
