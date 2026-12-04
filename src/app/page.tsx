@@ -1291,13 +1291,31 @@ export default function SafePlayApp() {
                       </span>
                     </button>
 
+                    <input
+                      ref={inputAntecedentesRef}
+                      type="file"
+                      accept=".pdf,application/pdf,image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) {
+                          setNombreArchivoAntecedentes(f.name);
+                          setAntecedentesOk(true);
+                        }
+                      }}
+                    />
                     <button
                       type="button"
-                      onClick={() => setAntecedentesOk(!antecedentesOk)}
+                      onClick={() => {
+                        if (inputAntecedentesRef.current) {
+                          inputAntecedentesRef.current.value = "";
+                          inputAntecedentesRef.current.click();
+                        }
+                      }}
                       className={`p-2.5 rounded-xl border text-left flex flex-col gap-1 cursor-pointer transition ${
                         antecedentesOk
                           ? "bg-teal-50 border-teal-500 text-teal-900"
-                          : "bg-slate-50 border-dashed border-slate-300 text-slate-600"
+                          : "bg-slate-50 border-dashed border-slate-300 text-slate-600 hover:bg-purple-50"
                       }`}
                     >
                       <span className="font-bold flex items-center gap-1">
@@ -1308,8 +1326,8 @@ export default function SafePlayApp() {
                         )}
                         Antecedentes
                       </span>
-                      <span className="text-[11px]">
-                        {antecedentesOk ? "Certificado cargado" : "Subir papel"}
+                      <span className="text-[11px] truncate">
+                        {antecedentesOk ? `Cargado: ${nombreArchivoAntecedentes || "Certificado"}` : "Subir PDF o foto"}
                       </span>
                     </button>
                   </div>
