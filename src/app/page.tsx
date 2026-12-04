@@ -38,7 +38,7 @@ import {
 } from "lucide-react";
 
 type Categoria = "plaza" | "restaurante" | "juegos" | "comida";
-type Pestana = "playmatch" | "explorar" | "mapa" | "tribu";
+type Pestana = "playmatch" | "explorar" | "mapa" | "tribu" | "descuentos";
 type ModoAcceso = "registro" | "login";
 
 interface Resena {
@@ -1335,6 +1335,7 @@ export default function SafePlayApp() {
   const [errorRegistro, setErrorRegistro] = useState<string>("");
 
   const [pestana, setPestana] = useState<Pestana>("mapa");
+  const [modoIngreso, setModoIngreso] = useState<"biometria" | "correo_clave">("correo_clave");
   const [lugares, setLugares] = useState<Lugar[]>(LUGARES_INICIALES);
   const [comunaFiltro, setComunaFiltro] = useState<string>("Todas");
 
@@ -1361,6 +1362,34 @@ export default function SafePlayApp() {
   const [suscripcionB2BActiva, setSuscripcionB2BActiva] = useState<boolean>(true);
   const [estadoInformeEjecutivo, setEstadoInformeEjecutivo] = useState<string>("");
   const [tarjetasSeleccionadas, setTarjetasSeleccionadas] = useState<string[]>(["BancoEstado", "Caja Los Andes"]);
+  const [filtrosNegativosActivos, setFiltrosNegativosActivos] = useState<string[]>([]);
+  const [gruposTribu, setGruposTribu] = useState<Array<{ id: string; nombre: string; tema: string; comuna: string; mensajes: Array<{ autor: string; texto: string; hora: string }> }>>([
+    {
+      id: "grp-alim-0-4",
+      nombre: "Alimentación 0–4 años y recetas",
+      tema: "Recetas saludables, BLW, papillas y snacks sin azúcar",
+      comuna: "Todo Chile",
+      mensajes: [
+        { autor: "Camila · Macul", texto: "Hoy hicimos panqueques de avena y plátano sin azúcar añadida, ¡les encantaron!", hora: "18:10" },
+        { autor: "Rodrigo · La Serena", texto: "¿Alguna idea de colación rápida sin lácteos para llevar a la plaza?", hora: "18:24" },
+      ],
+    },
+    {
+      id: "grp-taller-arte",
+      nombre: "Taller de arte y juego sensorial",
+      tema: "Pintura lavable, manualidades y actividades tranquilas",
+      comuna: "Todo Chile",
+      mensajes: [
+        { autor: "Valentina · Providencia", texto: "Con cartón y témpera lavable armamos un circuito de túneles en casa.", hora: "17:45" },
+      ],
+    },
+  ]);
+  const [grupoActivoId, setGrupoActivoId] = useState<string>("grp-alim-0-4");
+  const [nuevoGrupoNombre, setNuevoGrupoNombre] = useState<string>("");
+  const [nuevoGrupoTema, setNuevoGrupoTema] = useState<string>("");
+  const [mensajeGrupoVivo, setMensajeGrupoVivo] = useState<string>("");
+  const [correoConfirmacionSuscripcion, setCorreoConfirmacionSuscripcion] = useState<string>("");
+  const [mensajeConfirmacionCorreo, setMensajeConfirmacionCorreo] = useState<string>("");
   const [suscripcionesB2BList, setSuscripcionesB2BList] = useState<Array<{ id?: string; tipo_entidad: string; nombre_entidad: string; comuna: string; plan: string; estado_pago: string; contacto_email: string }>>([]);
   const [b2bNombreEntidad, setB2bNombreEntidad] = useState<string>("");
   const [b2bTipoEntidad, setB2bTipoEntidad] = useState<string>("local_comercial");
@@ -1648,7 +1677,42 @@ export default function SafePlayApp() {
         <div className="max-w-lg mx-auto bg-white rounded-3xl shadow-lg border border-purple-100 p-6 space-y-5">
           <div className="flex items-center gap-3.5">
             <img src="/icon-192.png" alt="Logo SafePlay" className="w-16 h-16 rounded-2xl bg-white p-1 shadow-sm shrink-0 object-contain" />
-            <div>
+            
+              <div className="rounded-2xl border border-purple-200 bg-purple-50/70 p-3 space-y-2">
+                <p className="text-xs font-extrabold text-[#4C1D95]">
+                  Elige cómo quieres entrar a SafePlay (cualquiera de las dos opciones):
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setModoIngreso("correo_clave")}
+                    className={`px-3 py-2 rounded-xl text-xs font-extrabold border-b-4 transition-all cursor-pointer ${
+                      modoIngreso === "correo_clave"
+                        ? "bg-[#6D28D9] border-violet-900 text-white"
+                        : "bg-white border-slate-300 text-slate-800 hover:bg-purple-100"
+                    }`}
+                  >
+                    ✉️ Correo y clave
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setModoIngreso("biometria")}
+                    className={`px-3 py-2 rounded-xl text-xs font-extrabold border-b-4 transition-all cursor-pointer ${
+                      modoIngreso === "biometria"
+                        ? "bg-teal-600 border-teal-800 text-white"
+                        : "bg-white border-slate-300 text-slate-800 hover:bg-teal-50"
+                    }`}
+                  >
+                    🤳 Biometría facial
+                  </button>
+                </div>
+                <p className="text-[11px] text-slate-600">
+                  {modoIngreso === "biometria"
+                    ? "Ingreso rápido por biometría activado: entra con tu rostro/selfie sin pedir clave."
+                    : "Ingreso por correo y clave activado: entra con tu correo y contraseña sin repetir biometría."}
+                </p>
+              </div>
+<div>
               <span className="inline-block text-[11px] font-bold uppercase tracking-wider bg-violet-100 text-[#6D28D9] px-2.5 py-0.5 rounded-full">
                 
               </span>
@@ -2696,6 +2760,36 @@ export default function SafePlayApp() {
         {/* EXPLORAR PLAZAS, COMERCIOS, RECLAMO FORMAL Y CELÍACOS */}
         {pestana === "explorar" && (
           <section className="space-y-4">
+            <div className="bg-white border border-rose-100 rounded-2xl p-3 flex flex-wrap items-center gap-1.5 text-[11px]">
+              <span className="font-bold text-rose-700">Filtros negativos (excluir / evitar):</span>
+              {[
+                "Sin ruido excesivo",
+                "Sin escaleras / barreras",
+                "Sin cobro de entrada",
+                "Sin aglomeración",
+                "Sin rejas en mal estado",
+              ].map((neg) => {
+                const sel = filtrosNegativosActivos.includes(neg);
+                return (
+                  <button
+                    key={neg}
+                    type="button"
+                    onClick={() =>
+                      setFiltrosNegativosActivos((prev) =>
+                        prev.includes(neg) ? prev.filter((x) => x !== neg) : [...prev, neg]
+                      )
+                    }
+                    className={`px-2.5 py-1 rounded-xl font-bold border-b-2 cursor-pointer ${
+                      sel
+                        ? "bg-rose-600 border-rose-800 text-white"
+                        : "bg-rose-50 border-rose-200 text-rose-800 hover:bg-rose-100"
+                    }`}
+                  >
+                    {sel ? "✕ " : "+ "}{neg}
+                  </button>
+                );
+              })}
+            </div>
             <div className="relative">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
@@ -3897,6 +3991,17 @@ export default function SafePlayApp() {
           >
             <Search className="w-5 h-5 mb-0.5" />
             Explorar
+          </button>
+          <button
+            type="button"
+            onClick={() => setPestana("descuentos")}
+            className={`px-3.5 py-2 rounded-2xl text-xs font-extrabold border-b-4 transition-all active:translate-y-0.5 active:border-b-0 cursor-pointer ${
+              pestana === "descuentos"
+                ? "bg-amber-500 border-amber-700 text-white"
+                : "bg-white border-slate-200 text-slate-700 hover:bg-amber-50"
+            }`}
+          >
+            💳 Descuentos y Alianzas
           </button>
           <button
             onClick={() => setPestana("playmatch")}
