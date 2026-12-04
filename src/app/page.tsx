@@ -925,6 +925,93 @@ async function validarSoloAntecedentesSinApv(
   return { ok: true };
 }
 
+
+function SelectorEstrellasDualPush({
+  valor,
+  onChange,
+  etiqueta = "Calificación",
+}: {
+  valor: number;
+  onChange: (nuevo: number) => void;
+  etiqueta?: string;
+}) {
+  const esMala = valor < 0;
+  const magnitud = Math.min(5, Math.max(1, Math.abs(valor) || 5));
+
+  return (
+    <div className="rounded-2xl border border-slate-200 bg-white p-3 space-y-2.5 shadow-2xs">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-xs font-extrabold text-slate-800">{etiqueta}</span>
+        <div className="inline-flex gap-1.5">
+          <button
+            type="button"
+            onClick={() => onChange(magnitud)}
+            className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border-b-4 transition-all active:translate-y-0.5 active:border-b-0 cursor-pointer ${
+              !esMala
+                ? "bg-emerald-600 border-emerald-800 text-white shadow-xs"
+                : "bg-slate-100 border-slate-300 text-slate-600 hover:bg-emerald-50"
+            }`}
+          >
+            👍 Buena (+1 a +5★)
+          </button>
+          <button
+            type="button"
+            onClick={() => onChange(-magnitud)}
+            className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border-b-4 transition-all active:translate-y-0.5 active:border-b-0 cursor-pointer ${
+              esMala
+                ? "bg-red-600 border-red-800 text-white shadow-xs"
+                : "bg-slate-100 border-slate-300 text-slate-600 hover:bg-red-50"
+            }`}
+          >
+            👎 Mala (-1 a -5★)
+          </button>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5">
+          {[1, 2, 3, 4, 5].map((n) => {
+            const activo = n <= magnitud;
+            const puntajeBtn = esMala ? -n : n;
+            return (
+              <button
+                key={n}
+                type="button"
+                onClick={() => onChange(puntajeBtn)}
+                aria-label={`${puntajeBtn} estrellas`}
+                className={`px-2.5 py-1.5 rounded-xl text-xs font-extrabold border-b-4 transition-all active:translate-y-0.5 active:border-b-0 cursor-pointer flex items-center gap-1 ${
+                  activo
+                    ? esMala
+                      ? "bg-red-50 border-red-500 text-red-700"
+                      : "bg-emerald-50 border-emerald-500 text-emerald-700"
+                    : "bg-slate-50 border-slate-200 text-slate-400 hover:bg-slate-100"
+                }`}
+              >
+                <span className={`text-base leading-none ${activo ? (esMala ? "text-red-600" : "text-emerald-600") : "text-slate-300"}`}>
+                  ★
+                </span>
+                <span>{puntajeBtn > 0 ? `+${puntajeBtn}` : puntajeBtn}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <span
+          className={`text-xs font-extrabold px-2.5 py-1 rounded-full ${
+            esMala
+              ? "bg-red-100 text-red-800 border border-red-300"
+              : "bg-emerald-100 text-emerald-800 border border-emerald-300"
+          }`}
+        >
+          {esMala
+            ? `${"★".repeat(magnitud)} (${-magnitud}★ Mala)`
+            : `${"★".repeat(magnitud)} (+${magnitud}★ Buena)`}
+        </span>
+      </div>
+    </div>
+  );
+}
+
 export default function SafePlayApp() {
   const inputCarnetFrenteRef = React.useRef<HTMLInputElement | null>(null);
   const inputCarnetReversoRef = React.useRef<HTMLInputElement | null>(null);
@@ -2781,7 +2868,15 @@ export default function SafePlayApp() {
                         <div className="flex items-center justify-between font-semibold text-slate-700">
                           <span>
                             {lugar.resenas[0].autor} · Edad: {lugar.resenas[0].edadNino} ·{" "}
-                            {lugar.resenas[0].estrellas}★
+                            {lugar.resenas[0].estrellas < 0 ? (
+                              <span className="inline-flex items-center gap-0.5 rounded-full bg-red-100 text-red-700 px-2 py-0.5 font-extrabold">
+                                {"★".repeat(Math.abs(lugar.resenas[0].estrellas))} ({lugar.resenas[0].estrellas})
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-100 text-emerald-700 px-2 py-0.5 font-extrabold">
+                                {"★".repeat(Math.max(1, lugar.resenas[0].estrellas))} (+{lugar.resenas[0].estrellas})
+                              </span>
+                            )}
                           </span>
                           {lugar.resenas[0].folioReclamo && (
                             <span className="text-[10px] font-extrabold bg-rose-600 text-white px-2 py-0.5 rounded">
@@ -2964,10 +3059,10 @@ export default function SafePlayApp() {
               />
               <button
                 type="submit"
-                className={`text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer ${
-                  esReclamoFormal
-                    ? "bg-rose-600 hover:bg-rose-700"
-                    : "bg-[#6D28D9] hover:bg-violet-800"
+                className={`text-white text-xs font-extrabold px-4 py-2.5 rounded-xl border-b-4 transition-all active:translate-y-0.5 active:border-b-0 cursor-pointer ${
+                  esReclamoFormal || estrellas < 0
+                    ? "bg-red-600 border-red-800 hover:bg-red-700"
+                    : "bg-emerald-600 border-emerald-800 hover:bg-emerald-700"
                 }`}
               >
                 {esReclamoFormal ? "Emitir reclamo formal con folio" : "Publicar evaluación"}
