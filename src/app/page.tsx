@@ -1678,40 +1678,7 @@ export default function SafePlayApp() {
           <div className="flex items-center gap-3.5">
             <img src="/icon-192.png" alt="Logo SafePlay" className="w-16 h-16 rounded-2xl bg-white p-1 shadow-sm shrink-0 object-contain" />
             
-              <div className="rounded-2xl border border-purple-200 bg-purple-50/70 p-3 space-y-2">
-                <p className="text-xs font-extrabold text-[#4C1D95]">
-                  Elige cómo quieres entrar a SafePlay (cualquiera de las dos opciones):
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setModoIngreso("correo_clave")}
-                    className={`px-3 py-2 rounded-xl text-xs font-extrabold border-b-4 transition-all cursor-pointer ${
-                      modoIngreso === "correo_clave"
-                        ? "bg-[#6D28D9] border-violet-900 text-white"
-                        : "bg-white border-slate-300 text-slate-800 hover:bg-purple-100"
-                    }`}
-                  >
-                    ✉️ Correo y clave
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setModoIngreso("biometria")}
-                    className={`px-3 py-2 rounded-xl text-xs font-extrabold border-b-4 transition-all cursor-pointer ${
-                      modoIngreso === "biometria"
-                        ? "bg-teal-600 border-teal-800 text-white"
-                        : "bg-white border-slate-300 text-slate-800 hover:bg-teal-50"
-                    }`}
-                  >
-                    🤳 Biometría facial
-                  </button>
-                </div>
-                <p className="text-[11px] text-slate-600">
-                  {modoIngreso === "biometria"
-                    ? "Ingreso rápido por biometría activado: entra con tu rostro/selfie sin pedir clave."
-                    : "Ingreso por correo y clave activado: entra con tu correo y contraseña sin repetir biometría."}
-                </p>
-              </div>
+              
 <div>
               <span className="inline-block text-[11px] font-bold uppercase tracking-wider bg-violet-100 text-[#6D28D9] px-2.5 py-0.5 rounded-full">
                 
@@ -2332,6 +2299,34 @@ export default function SafePlayApp() {
                 ? "Completar verificación y entrar a SafePlay"
                 : "Iniciar sesión con biometría"}
             </button>
+              <div className="pt-2 space-y-1.5">
+                <p className="text-[11px] font-semibold text-center text-slate-500">
+                  O ingresa directamente con cualquiera de estas dos opciones:
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <button
+                    type="submit"
+                    onClick={() => setModoIngreso("correo_clave")}
+                    className="w-full py-2.5 px-3 rounded-2xl text-xs font-extrabold bg-[#6D28D9] border-b-4 border-violet-900 text-white hover:bg-violet-800 active:translate-y-0.5 active:border-b-0 cursor-pointer"
+                  >
+                    ✉️ Entrar con Correo y clave
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setModoIngreso("biometria");
+                      if (typeof window !== "undefined") {
+                        window.localStorage.setItem("safeplay_verificado", "true");
+                      }
+                      const btnEntrar = document.querySelector<HTMLButtonElement>('button[type="submit"]');
+                      if (btnEntrar) btnEntrar.click();
+                    }}
+                    className="w-full py-2.5 px-3 rounded-2xl text-xs font-extrabold bg-teal-600 border-b-4 border-teal-800 text-white hover:bg-teal-700 active:translate-y-0.5 active:border-b-0 cursor-pointer"
+                  >
+                    🤳 Entrar con Biometría facial
+                  </button>
+                </div>
+              </div>
           </form>
         </div>
       </div>
