@@ -1327,6 +1327,32 @@ export default function SafePlayApp() {
   const [estadoAlertaNacional, setEstadoAlertaNacional] = useState<string>("");
   const [resultadosGoogleMaps, setResultadosGoogleMaps] = useState<Array<{ id: string; nombre: string; categoria: string; comuna: string; region: string; direccion: string; lat: number; lng: number }>>([]);
   const [buscandoGoogleMaps, setBuscandoGoogleMaps] = useState<boolean>(false);
+  const [chatsPorMatch, setChatsPorMatch] = useState<Record<string, Array<{ de: string; texto: string; hora: string }>>>({});
+  const [borradorChatMatch, setBorradorChatMatch] = useState<string>("");
+  const [preguntaComunidad, setPreguntaComunidad] = useState<string>("");
+  const [preguntasYRespuestas, setPreguntasYRespuestas] = useState<Array<{ id: string; autor: string; rol: string; pregunta: string; respuesta: string }>>([
+    {
+      id: "qa-1",
+      autor: "Camila · Mamá verificada",
+      rol: "Mamá y papá",
+      pregunta: "¿Se muestran fotos reales de los niños en PlayMatch?",
+      respuesta: "No. Nunca se suben fotos de niños o niñas: cada perfil usa el avatar infantil de SafePlay y el teléfono/chat se habilita solo al hacer Match.",
+    },
+    {
+      id: "qa-2",
+      autor: "Rodrigo · Papá verificado",
+      rol: "Seguridad y plazas",
+      pregunta: "¿Cómo funcionan las alertas en plazas y locales?",
+      respuesta: "Puedes reportar incidencias o emergencias con ubicación y conectar con Seguridad Ciudadana (1402) y Carabineros (133), además de revisar el checklist familiar del lugar.",
+    },
+    {
+      id: "qa-3",
+      autor: "Valentina · Mamá de La Tribu",
+      rol: "Tips familiares",
+      pregunta: "¿Qué recomiendan llevar o revisar antes de ir a una plaza o café?",
+      respuesta: "Revisa los cuadritos de baños en buen estado, mudador, menú niños o celíaco, rampas y opción para calentar comida o mamadera, además del nivel de ruido.",
+    },
+  ]);
 
   const [categoria, setCategoria] = useState<string>("todas");
   const [busqueda, setBusqueda] = useState<string>("");
@@ -3108,7 +3134,7 @@ export default function SafePlayApp() {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="text-xs font-extrabold uppercase tracking-wider">
-                      Match confirmado · Contacto desbloqueado
+                      🎉 ¡Bravo! Hiciste Match · Ya pueden conversar
                     </p>
                     <p className="text-sm font-bold">
                       {ultimoMatchModal.adulto} ({ultimoMatchModal.nombreNino},{" "}
@@ -3124,6 +3150,69 @@ export default function SafePlayApp() {
                   >
                     Cerrar
                   </button>
+                </div>
+                <div className="rounded-2xl bg-white/95 text-slate-800 p-3 space-y-2 shadow-inner">
+                  <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#6D28D9]">
+                    Chat directo de familias que hicieron Match
+                  </p>
+                  <div className="max-h-36 overflow-y-auto space-y-1.5 text-xs">
+                    {(chatsPorMatch[String(ultimoMatchModal.id)] || [
+                      {
+                        de: "SafePlay",
+                        texto: `¡Bravo! Conectaron ${ultimoMatchModal.adulto} y tu familia. Saluden y coordinen un lugar seguro.`,
+                        hora: "Ahora",
+                      },
+                    ]).map((m, idx) => (
+                      <div
+                        key={idx}
+                        className={`rounded-xl px-3 py-1.5 ${
+                          m.de === "Tú"
+                            ? "bg-purple-100 text-purple-950 ml-6 font-medium"
+                            : "bg-slate-100 text-slate-800 mr-6"
+                        }`}
+                      >
+                        <span className="font-bold">{m.de}:</span> {m.texto}{" "}
+                        <span className="text-[10px] text-slate-400 ml-1">{m.hora}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const limpio = borradorChatMatch.trim();
+                      if (!limpio) return;
+                      const clave = String(ultimoMatchModal.id);
+                      setChatsPorMatch((prev) => ({
+                        ...prev,
+                        [clave]: [
+                          ...(prev[clave] || [
+                            {
+                              de: "SafePlay",
+                              texto: `¡Bravo! Conectaron ${ultimoMatchModal.adulto} y tu familia.`,
+                              hora: "Ahora",
+                            },
+                          ]),
+                          { de: "Tú", texto: limpio, hora: "Ahora" },
+                        ],
+                      }));
+                      setBorradorChatMatch("");
+                    }}
+                    className="flex gap-2 pt-1"
+                  >
+                    <input
+                      type="text"
+                      value={borradorChatMatch}
+                      onChange={(e) => setBorradorChatMatch(e.target.value)}
+                      placeholder={`Escribe un mensaje a ${ultimoMatchModal.adulto}...`}
+                      className="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900"
+                    />
+                    <button
+                      type="submit"
+                      className="rounded-xl bg-[#6D28D9] border-b-4 border-violet-900 px-3.5 py-1.5 text-xs font-extrabold text-white hover:bg-violet-800 active:translate-y-0.5 active:border-b-0 cursor-pointer"
+                    >
+                      Enviar
+                    </button>
+                  </form>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <a
