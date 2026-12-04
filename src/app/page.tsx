@@ -709,13 +709,14 @@ async function esArchivoPdf(file: File): Promise<boolean> {
 async function extraerTextoPdfCompleto(file: File): Promise<string> {
   const buf = await file.arrayBuffer();
   const bytes = new Uint8Array(buf);
-  const raw = new TextDecoder("latin1").decode(bytes);
+  const latin1 = new TextDecoder("latin1").decode(bytes);
+  const utf8 = new TextDecoder("utf-8", { fatal: false }).decode(bytes);
   let extra = "";
 
   if (typeof DecompressionStream !== "undefined") {
     const regex = /stream[\r\n]+([\s\S]*?)[\r\n]+endstream/g;
     let m: RegExpExecArray | null;
-    while ((m = regex.exec(raw)) !== null) {
+    while ((m = regex.exec(latin1)) !== null) {
       const binStr = m[1];
       const u8 = new Uint8Array(binStr.length);
       for (let i = 0; i < binStr.length; i++) {
@@ -728,14 +729,15 @@ async function extraerTextoPdfCompleto(file: File): Promise<string> {
           writer.write(u8);
           writer.close();
           const outBuf = await new Response(ds.readable).arrayBuffer();
-          extra += " " + new TextDecoder("latin1").decode(new Uint8Array(outBuf));
+          const outU8 = new Uint8Array(outBuf);
+          extra += " " + new TextDecoder("latin1").decode(outU8) + " " + new TextDecoder("utf-16be", { fatal: false }).decode(outU8);
           break;
         } catch {}
       }
     }
   }
 
-  return (raw + " " + extra)
+  return (latin1 + " " + utf8 + " " + extra)
     .replace(/[^\x20-\x7E\xA0-\xFF]/g, " ")
     .replace(/\s+/g, " ")
     .toLowerCase();
@@ -768,48 +770,64 @@ function validarGeometriaYContrasteFotoCarnet(
 ): { ok: boolean; motivo?: string } {
   const msg = lado === "reverso" ? "Subir solo foto reversa de carnet" : "Subir solo foto frontal de carnet";
 
-  if (!img.width || !img.height || img.width < 420 || img.height < 260) {
+  if (!img.width || !img.height || img.width < 450 || img.height < 280) {
     return { ok: false, motivo: msg };
   }
 
   const ratio = img.width / img.height;
-  if (ratio < 1.25 || ratio > 2.15) {
+  // Cédula chilena en horizontal tiene relación cercana a ~1.58 (ancho/alto)
+  if (ratio < 1.38 || ratio > 1.85) {
     return { ok: false, motivo: msg };
   }
 
   try {
     const canvas = document.createElement("canvas");
-    const sampleW = 160;
-    const sampleH = Math.max(80, Math.round(160 / ratio));
-    canvas.width = sampleW;
-    canvas.height = sampleH;
+    const w = 180;
+    const h = Math.max(90, Math.round(180 / ratio));
+    canvas.width = w;
+    canvas.height = h;
     const ctx = canvas.getContext("2d");
-    if (!ctx) return { ok: true };
-    ctx.drawImage(img, 0, 0, sampleW, sampleH);
-    const data = ctx.getImageData(0, 0, sampleW, sampleH).data;
+    if (!ctx) return { ok: false, motivo: msg };
+    ctx.drawImage(img, 0, 0, w, h);
+    const data = ctx.getImageData(0, 0, w, h).data;
 
     let minL = 255;
     let maxL = 0;
     let sumL = 0;
-    let count = 0;
+    let bordesAltos = 0;
+    let totalMuestras = 0;
 
-    for (let i = 0; i < data.length; i += 16) {
-      const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
-      if (lum < minL) minL = lum;
-      if (lum > maxL) maxL = lum;
-      sumL += lum;
-      count++;
+    const lumAt = (x: number, y: number) => {
+      const idx = (y * w + x) * 4;
+      return 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+    };
+
+    for (let y = 1; y < h - 1; y += 2) {
+      for (let x = 1; x < w - 1; x += 2) {
+        const c = lumAt(x, y);
+        if (c < minL) minL = c;
+        if (c > maxL) maxL = c;
+        sumL += c;
+        totalMuestras++;
+
+        const gx = Math.abs(lumAt(x + 1, y) - lumAt(x - 1, y));
+        const gy = Math.abs(lumAt(x, y + 1) - lumAt(x, y - 1));
+        if (gx + gy > 65) {
+          bordesAltos++;
+        }
+      }
     }
 
     const contraste = maxL - minL;
-    const promedio = count > 0 ? sumL / count : 0;
+    const promedio = totalMuestras > 0 ? sumL / totalMuestras : 0;
+    const densidadBordes = totalMuestras > 0 ? bordesAltos / totalMuestras : 0;
 
-    // Rechaza imágenes planas/sin detalle ni textura de cédula o pantallas en negro/blanco puro
-    if (contraste < 45 || promedio < 25 || promedio > 248) {
+    // Una cédula tiene texto, campos, sellos o franjas de alto contraste y bordes definidos
+    if (contraste < 60 || promedio < 30 || promedio > 245 || densidadBordes < 0.08) {
       return { ok: false, motivo: msg };
     }
   } catch {
-    // Si el navegador bloquea lectura de píxeles, mantiene validación de dimensiones y proporción
+    return { ok: false, motivo: msg };
   }
 
   return { ok: true };
@@ -834,7 +852,7 @@ async function validarSoloImagenSinPdf(
   if (
     esPdf ||
     !file.type.startsWith("image/") ||
-    file.size < 8000 ||
+    file.size < 12000 ||
     TERMINOS_BLOQUEADOS.some((w) => nombre.includes(w))
   ) {
     return { ok: false, motivo: mensajeRechazo };
@@ -883,7 +901,9 @@ async function validarSoloAntecedentesSinApv(
       return { ok: false, motivo: "Subir solo papel de antecedentes" };
     }
 
-    const tieneSenalAntecedentes =
+    const esAntecedentesOficial =
+      nombre.startsWith("ant_") ||
+      nombre.includes("antecedent") ||
       texto.includes("antecedent") ||
       texto.includes("registro civil") ||
       texto.includes("registrocivil") ||
@@ -892,8 +912,9 @@ async function validarSoloAntecedentesSinApv(
       texto.includes("condenas") ||
       texto.includes("folio");
 
+    // Solo rechaza si es un PDF no financiero con texto claro que claramente no pertenece a antecedentes
     const letrasVisibles = texto.replace(/[^a-z]/g, "").length;
-    if (letrasVisibles > 80 && !tieneSenalAntecedentes) {
+    if (letrasVisibles > 250 && !esAntecedentesOficial) {
       return { ok: false, motivo: "Subir solo papel de antecedentes" };
     }
   } else if (!file.type.startsWith("image/") || file.size < 5000) {
