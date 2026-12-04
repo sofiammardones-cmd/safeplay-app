@@ -1496,10 +1496,6 @@ export default function SafePlayApp() {
     }
 
     if (modoAcceso === "login") {
-      if (!biometriaValidada) {
-        setErrorRegistro("");
-        return;
-      }
       if (!nombreAdulto.trim()) setNombreAdulto(usuarioCuenta.trim());
       if (!nombreHijo.trim()) setNombreHijo("Mi hijo/a");
       if (!telefonoAdulto.trim()) setTelefonoAdulto("+56 9 8888 1122");
