@@ -2701,6 +2701,7 @@ export default function SafePlayApp() {
   const audioCtxPanicoRef = useRef<AudioContext | null>(null);
   const oscPanicoRef = useRef<OscillatorNode | null>(null);
   const intervaloPanicoRef = useRef<number | null>(null);
+  const audioTagPanicoRef = useRef<HTMLAudioElement | null>(null);
 
   const detenerAlarmaPanico = () => {
     setPanicoActivo(false);
@@ -2712,6 +2713,10 @@ export default function SafePlayApp() {
       try { oscPanicoRef.current.stop(); } catch {}
       try { oscPanicoRef.current.disconnect(); } catch {}
       oscPanicoRef.current = null;
+    }
+    if (audioTagPanicoRef.current) {
+      try { audioTagPanicoRef.current.pause(); audioTagPanicoRef.current.currentTime = 0; } catch {}
+      audioTagPanicoRef.current = null;
     }
     if (audioCtxPanicoRef.current) {
       try { audioCtxPanicoRef.current.close(); } catch {}
@@ -2729,8 +2734,16 @@ export default function SafePlayApp() {
     }
     setPanicoActivo(true);
     try {
+      const a = new Audio("/sirena-panico.wav");
+      a.loop = true;
+      a.volume = 1.0;
+      a.play().catch(() => {});
+      audioTagPanicoRef.current = a;
+    } catch {}
+    try {
       const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       const ctx = new AudioCtx();
+      ctx.resume().catch(() => {});
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = "sawtooth";
@@ -3872,12 +3885,24 @@ export default function SafePlayApp() {
             </div>
           </div>
 
-          <button
-            onClick={() => setCuentaVerificada(false)}
-            className="self-start sm:self-center shrink-0 text-[11px] bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-full font-semibold cursor-pointer"
-          >
-            Cuenta y seguridad
-          </button>
+          <div className="self-start sm:self-center shrink-0 flex items-center gap-2">
+            <button
+              type="button"
+              onClick={activarAlarmaPanico}
+              className={`inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-[11px] font-black text-white shadow-md border border-white cursor-pointer ${
+                panicoActivo ? "bg-slate-900 animate-pulse" : "bg-rose-600 hover:bg-rose-700"
+              }`}
+            >
+              <span>{panicoActivo ? "🔇" : "🚨"}</span>
+              <span>{panicoActivo ? "DETENER" : "PÁNICO"}</span>
+            </button>
+            <button
+              onClick={() => setCuentaVerificada(false)}
+              className="text-[11px] bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-full font-semibold cursor-pointer"
+            >
+              Cuenta y seguridad
+            </button>
+          </div>
         </div>
       </header>
 
@@ -6445,7 +6470,7 @@ export default function SafePlayApp() {
         type="button"
         onClick={activarAlarmaPanico}
         aria-label="Activar botón de pánico con alarma sonora"
-        className={`fixed bottom-20 right-4 z-40 flex items-center gap-1.5 rounded-full px-4 py-3 text-xs font-black tracking-wide text-white shadow-xl border-2 cursor-pointer transition active:scale-95 ${
+        className={`fixed bottom-20 right-4 z-[60] flex items-center gap-1.5 rounded-full px-4 py-3 text-xs font-black tracking-wide text-white shadow-xl border-2 cursor-pointer transition active:scale-95 ${
           panicoActivo
             ? "bg-slate-900 border-rose-400 animate-pulse"
             : "bg-rose-600 hover:bg-rose-700 border-white"
