@@ -2578,7 +2578,7 @@ export default function SafePlayApp() {
               />
               <canvas ref={canvasCamaraRef} className="hidden" />
 
-              {modoAcceso !== "login" && !camaraActiva ? (
+              {!camaraActiva ? (modoAcceso !== "login" ? (
               <button
                   type="button"
                   onClick={iniciarCamaraBiometria}
@@ -2598,7 +2598,7 @@ export default function SafePlayApp() {
                     {biometriaValidada ? "Cambiar foto" : "Activar cámara"}
                   </span>
                 </button>
-              ) : (
+) : null) : (
                 <div className="rounded-xl border border-purple-300 bg-slate-900 p-3 space-y-2">
                   <video
                     ref={videoCamaraRef}
