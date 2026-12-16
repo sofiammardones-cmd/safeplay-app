@@ -2270,6 +2270,8 @@ export default function SafePlayApp() {
   const [errorVerificacionObligatoria, setErrorVerificacionObligatoria] = useState<string>("");
   const [resenasComunidad, setResenasComunidad] = useState<Array<{id:string;nombre_lugar:string;comuna:string;categoria:string;puntaje:number;etiquetas:string[];comentario:string;autor_nombre:string}>>([]);
   const [nuevoLugarNombre, setNuevoLugarNombre] = useState("");
+  const [mostrarSugerenciasRec, setMostrarSugerenciasRec] = useState(false);
+  const [limiteExplorar, setLimiteExplorar] = useState(6);
   const [nuevoLugarComuna, setNuevoLugarComuna] = useState("Macul");
   const [nuevoLugarCategoria, setNuevoLugarCategoria] = useState("Comida / Café Familiar");
   const [nuevoLugarPuntaje, setNuevoLugarPuntaje] = useState(5);
@@ -2563,8 +2565,13 @@ export default function SafePlayApp() {
         if (regObj && !regObj.comunas.includes(l.comuna)) return false;
       }
       if (categoria !== "todas" && l.categoria !== categoria) return false;
-      if (busqueda.trim() && !l.nombre.toLowerCase().includes(busqueda.toLowerCase())) {
-        return false;
+      if (busqueda.trim()) {
+        const q = busqueda.trim().toLowerCase();
+        const coincide =
+          l.nombre.toLowerCase().includes(q) ||
+          l.comuna.toLowerCase().includes(q) ||
+          l.categoria.toLowerCase().includes(q);
+        if (!coincide) return false;
       }
       if (soloRampa && !l.rampa) return false;
       if (soloBanosOk && !l.banosBuenEstado) return false;
@@ -3914,9 +3921,19 @@ export default function SafePlayApp() {
                   type="text"
                   value={busqueda}
                   onChange={(e) => setBusqueda(e.target.value)}
-                  placeholder="Buscar plaza, cerro/trekking, restaurante o tienda de comida..."
-                  className="w-full pl-9 pr-3 py-2.5 text-xs bg-white border border-purple-100 rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#6D28D9]"
+                  placeholder="Buscar plaza, cerro/trekking, comuna, restaurante o café..."
+                  className="w-full pl-9 pr-8 py-2.5 text-xs bg-white border border-purple-100 rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#6D28D9]"
                 />
+                {busqueda.trim() && (
+                  <button
+                    type="button"
+                    onClick={() => { setBusqueda(""); setLimiteExplorar(6); }}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 hover:text-slate-700 cursor-pointer"
+                    aria-label="Limpiar búsqueda"
+                  >
+                    ✕
+                  </button>
+                )}
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 bg-purple-50/70 border border-purple-100 rounded-2xl px-3 py-2 text-[11px]">
                 <span className="font-bold text-[#4C1D95]">
@@ -4092,7 +4109,38 @@ export default function SafePlayApp() {
                   </div>
                 </div>
               )}
-              {lugaresFiltradosYOrdenados.map((lugar) => {
+              <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs">
+                <span className="font-bold text-slate-700">
+                  Mostrando {Math.min(limiteExplorar, lugaresFiltradosYOrdenados.length)} de {lugaresFiltradosYOrdenados.length} lugares
+                </span>
+                {(busqueda.trim() || categoria !== "todas" || soloRampa || soloBanosOk || soloMudador || soloSillaBebe || soloMenuNinos || soloCeliacos || soloBajoEstimulo || soloSombraCierre) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setBusqueda("");
+                      setCategoria("todas");
+                      setSoloRampa(false);
+                      setSoloBanosOk(false);
+                      setSoloMudador(false);
+                      setSoloSillaBebe(false);
+                      setSoloMenuNinos(false);
+                      setSoloCeliacos(false);
+                      setSoloBajoEstimulo(false);
+                      setSoloSombraCierre(false);
+                      setLimiteExplorar(6);
+                    }}
+                    className="text-[11px] font-bold text-[#6D28D9] hover:underline cursor-pointer"
+                  >
+                    Limpiar filtros
+                  </button>
+                )}
+              </div>
+              {lugaresFiltradosYOrdenados.length === 0 && (
+                <div className="rounded-2xl border border-dashed border-purple-200 bg-white p-5 text-center text-xs text-slate-500">
+                  No encontramos lugares con ese filtro. Prueba otra palabra, comuna o limpia los filtros.
+                </div>
+              )}
+              {lugaresFiltradosYOrdenados.slice(0, limiteExplorar).map((lugar) => {
                 const prom = calcularPromedio(lugar);
                 return (
                   <div
@@ -4216,6 +4264,28 @@ export default function SafePlayApp() {
                   </div>
                 );
               })}
+              {lugaresFiltradosYOrdenados.length > 6 && (
+                <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                  {lugaresFiltradosYOrdenados.length > limiteExplorar && (
+                    <button
+                      type="button"
+                      onClick={() => setLimiteExplorar((prev) => prev + 6)}
+                      className="rounded-2xl bg-[#6D28D9] px-4 py-2 text-xs font-bold text-white hover:bg-[#5B21B6] cursor-pointer"
+                    >
+                      Ver más lugares ({lugaresFiltradosYOrdenados.length - limiteExplorar} restantes)
+                    </button>
+                  )}
+                  {limiteExplorar > 6 && (
+                    <button
+                      type="button"
+                      onClick={() => setLimiteExplorar(6)}
+                      className="rounded-2xl border border-purple-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-purple-50 cursor-pointer"
+                    >
+                      Mostrar solo 6
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
 
             <form
@@ -5262,7 +5332,76 @@ export default function SafePlayApp() {
           </div>
           <div className="mt-5 grid gap-4 md:grid-cols-2">
             <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-3">
-              <h3 className="text-sm font-bold text-slate-800">1. Elige comuna para desplegar sus plazas y locales</h3>
+              <h3 className="text-sm font-bold text-slate-800">1. Busca o elige el local o plaza</h3>
+              <div className="relative">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={nuevoLugarNombre}
+                  onFocus={() => setMostrarSugerenciasRec(true)}
+                  onChange={(e) => {
+                    setNuevoLugarNombre(e.target.value);
+                    setMostrarSugerenciasRec(true);
+                  }}
+                  placeholder="Escribe para filtrar local o plaza (ej. Parque Araucano, Café...)"
+                  className="w-full rounded-xl border border-purple-300 bg-white pl-9 pr-8 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#6D28D9]"
+                />
+                {nuevoLugarNombre && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setNuevoLugarNombre("");
+                      setMostrarSugerenciasRec(false);
+                    }}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 hover:text-slate-700 cursor-pointer"
+                    aria-label="Limpiar"
+                  >
+                    ✕
+                  </button>
+                )}
+                {mostrarSugerenciasRec && nuevoLugarNombre.trim().length > 0 && (() => {
+                  const q = nuevoLugarNombre.trim().toLowerCase();
+                  const coincidencias = lugares
+                    .filter((l) =>
+                      l.nombre.toLowerCase().includes(q) ||
+                      l.comuna.toLowerCase().includes(q) ||
+                      l.categoria.toLowerCase().includes(q)
+                    )
+                    .sort((a, b) => {
+                      const aCom = nuevoLugarComuna && a.comuna.toLowerCase() === nuevoLugarComuna.toLowerCase() ? 0 : 1;
+                      const bCom = nuevoLugarComuna && b.comuna.toLowerCase() === nuevoLugarComuna.toLowerCase() ? 0 : 1;
+                      return aCom - bCom;
+                    })
+                    .slice(0, 6);
+                  return (
+                    <div className="mt-1 rounded-xl border border-purple-200 bg-white shadow-md divide-y divide-slate-100 max-h-48 overflow-y-auto">
+                      {coincidencias.length > 0 ? (
+                        coincidencias.map((loc) => (
+                          <button
+                            key={loc.id}
+                            type="button"
+                            onClick={() => {
+                              setNuevoLugarNombre(loc.nombre);
+                              setNuevoLugarComuna(loc.comuna);
+                              setLugarSeleccionadoId(loc.id);
+                              setMostrarSugerenciasRec(false);
+                            }}
+                            className="w-full px-3 py-2 text-left text-xs hover:bg-purple-50 flex items-center justify-between gap-2 cursor-pointer"
+                          >
+                            <span className="font-bold text-slate-900">{loc.nombre}</span>
+                            <span className="text-[11px] text-purple-700 font-semibold whitespace-nowrap">{loc.comuna}</span>
+                          </button>
+                        ))
+                      ) : (
+                        <div className="px-3 py-2 text-[11px] text-slate-500">
+                          No está en la lista aún. Puedes publicarlo como nuevo lugar: <span className="font-bold text-slate-800">{nuevoLugarNombre}</span>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <select
                   value={nuevoLugarComuna}
@@ -5283,17 +5422,17 @@ export default function SafePlayApp() {
                 </select>
               </div>
 
-              {(() => {
+              {!nuevoLugarNombre.trim() && nuevoLugarComuna.trim() && (() => {
                 const localesComuna = lugares.filter(
-                  (l) => !nuevoLugarComuna.trim() || l.comuna.toLowerCase() === nuevoLugarComuna.trim().toLowerCase()
+                  (l) => l.comuna.toLowerCase() === nuevoLugarComuna.trim().toLowerCase()
                 );
                 return localesComuna.length > 0 ? (
                   <div className="space-y-1.5">
                     <p className="text-[11px] font-bold text-purple-900">
-                      Toca un lugar de {nuevoLugarComuna || "Chile"} para evaluarlo altiro ({localesComuna.length}):
+                      Sugeridos en {nuevoLugarComuna} (toca uno o escribe arriba):
                     </p>
-                    <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto p-1">
-                      {localesComuna.map((loc) => (
+                    <div className="flex flex-wrap gap-1.5">
+                      {localesComuna.slice(0, 6).map((loc) => (
                         <button
                           key={loc.id}
                           type="button"
@@ -5301,24 +5440,21 @@ export default function SafePlayApp() {
                             setNuevoLugarNombre(loc.nombre);
                             setNuevoLugarComuna(loc.comuna);
                             setLugarSeleccionadoId(loc.id);
+                            setMostrarSugerenciasRec(false);
                           }}
-                          className={`text-[11px] font-bold px-2.5 py-1 rounded-xl border cursor-pointer ${
-                            nuevoLugarNombre === loc.nombre
-                              ? "bg-[#6D28D9] text-white border-[#6D28D9]"
-                              : "bg-white text-slate-800 border-purple-200 hover:bg-purple-50"
-                          }`}
+                          className="text-[11px] font-bold px-2.5 py-1 rounded-xl border bg-white text-slate-800 border-purple-200 hover:bg-purple-50 cursor-pointer"
                         >
                           {loc.nombre}
                         </button>
                       ))}
                     </div>
                   </div>
-                ) : null;
+                ) : (
+                  <p className="text-[11px] text-slate-500">
+                    No hay lugares precargados en <span className="font-semibold">{nuevoLugarComuna}</span> aún. Escribe su nombre arriba para evaluarlo y agregarlo.
+                  </p>
+                );
               })()}
-
-              <input type="text" value={nuevoLugarNombre} onChange={(e) => setNuevoLugarNombre(e.target.value)} placeholder="O escribe otro local/plaza (ej. Café Quilín)" className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900" />
-              <div className="hidden">
-              </div>
               <div className="flex gap-1.5">
                 {[1, 2, 3, 4, 5].map((n) => (
                   <button key={n} type="button" onClick={() => setNuevoLugarPuntaje(n)} className={"rounded-lg px-3 py-1.5 text-xs font-bold " + (nuevoLugarPuntaje >= n ? "bg-amber-400 text-slate-950" : "bg-white text-slate-500 border border-slate-200")}>
