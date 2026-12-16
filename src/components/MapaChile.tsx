@@ -1,0 +1,310 @@
+"use client";
+
+import React, { useEffect, useRef, useState } from "react";
+import L from "leaflet";
+import { MapPin, RefreshCw, Plus } from "lucide-react";
+
+export interface LugarMapa {
+  id: string;
+  nombre: string;
+  comuna: string;
+  categoria: string;
+  lat?: number;
+  lng?: number;
+  rampa?: boolean;
+  bajoEstimulo?: boolean;
+  sombraCierre?: boolean;
+  banosBuenEstado?: boolean;
+  desdeOSM?: boolean;
+}
+
+interface Props {
+  comunaActiva: string;
+  regionActiva: string;
+  lugaresLocales: LugarMapa[];
+  onAgregarLugarDesdeMapa?: (lugar: { nombre: string; comuna: string; lat: number; lng: number }) => void;
+}
+
+const COORDS_BASE_COMUNAS: Record<string, [number, number]> = {
+  Todas: [-33.4489, -70.6693],
+  Santiago: [-33.4489, -70.6693],
+  Macul: [-33.4892, -70.6012],
+  Providencia: [-33.4289, -70.611],
+  "Las Condes": [-33.4103, -70.5669],
+  "Ñuñoa": [-33.4569, -70.5975],
+  "La Florida": [-33.5227, -70.5982],
+  "Puente Alto": [-33.6117, -70.5758],
+  Maipú: [-33.5106, -70.7573],
+  Huechuraba: [-33.3746, -70.6356],
+  "Colina / Chicureo": [-33.285, -70.658],
+  Colina: [-33.202, -70.675],
+  Arica: [-18.4783, -70.3126],
+  Iquique: [-20.2307, -70.1357],
+  Antofagasta: [-23.6509, -70.3975],
+  Copiapó: [-27.3668, -70.3322],
+  "La Serena": [-29.9027, -71.2519],
+  Coquimbo: [-29.9533, -71.3395],
+  Valparaíso: [-33.0472, -71.6127],
+  "Viña del Mar": [-33.0153, -71.55],
+  Rancagua: [-34.1708, -70.7444],
+  Talca: [-35.4264, -71.6554],
+  Chillán: [-36.6063, -72.1034],
+  Concepción: [-36.8201, -73.0444],
+  Temuco: [-38.7359, -72.5904],
+  Valdivia: [-39.8142, -73.2459],
+  "Puerto Montt": [-41.4693, -72.9424],
+  Coyhaique: [-45.5752, -72.0662],
+  "Punta Arenas": [-53.1638, -70.9171],
+};
+
+export default function MapaChile({
+  comunaActiva,
+  regionActiva,
+  lugaresLocales,
+  onAgregarLugarDesdeMapa,
+}: Props) {
+  const mapContainerRef = useRef<HTMLDivElement | null>(null);
+  const mapInstanceRef = useRef<L.Map | null>(null);
+  const markersLayerRef = useRef<L.LayerGroup | null>(null);
+
+  const [plazasOSM, setPlazasOSM] = useState<LugarMapa[]>([]);
+  const [cargandoOSM, setCargandoOSM] = useState<boolean>(false);
+  const [infoEstado, setInfoEstado] = useState<string>("");
+
+  // Cargar CSS de Leaflet una sola vez
+  useEffect(() => {
+    const id = "leaflet-css-cdn";
+    if (!document.getElementById(id)) {
+      const link = document.createElement("link");
+      link.id = id;
+      link.rel = "stylesheet";
+      link.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+      document.head.appendChild(link);
+    }
+  }, []);
+
+  // Inicializar mapa Leaflet
+  useEffect(() => {
+    if (!mapContainerRef.current || mapInstanceRef.current) return;
+
+    const initialCenter = COORDS_BASE_COMUNAS[comunaActiva] || COORDS_BASE_COMUNAS.Todas;
+    const map = L.map(mapContainerRef.current, {
+      center: initialCenter,
+      zoom: comunaActiva === "Todas" ? 11 : 14,
+      scrollWheelZoom: true,
+    });
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap",
+      maxZoom: 19,
+    }).addTo(map);
+
+    const layer = L.layerGroup().addTo(map);
+    mapInstanceRef.current = map;
+    markersLayerRef.current = layer;
+
+    setTimeout(() => {
+      map.invalidateSize();
+    }, 200);
+
+    return () => {
+      map.remove();
+      mapInstanceRef.current = null;
+      markersLayerRef.current = null;
+    };
+  }, []);
+
+  // Buscar plazas reales de OpenStreetMap para la comuna seleccionada
+  const cargarPlazasChileOSM = async (comuna: string) => {
+    const targetComuna = comuna === "Todas" ? "Macul" : comuna;
+    setCargandoOSM(true);
+    setInfoEstado(`Buscando plazas en ${targetComuna}, Chile...`);
+
+    try {
+      let center = COORDS_BASE_COMUNAS[targetComuna];
+
+      if (!center) {
+        const nomRes = await fetch(
+          `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(
+            `${targetComuna}, ${regionActiva !== "Todas" ? regionActiva + "," : ""} Chile`
+          )}`
+        );
+        const nomData = await nomRes.json();
+        if (Array.isArray(nomData) && nomData.length > 0) {
+          center = [parseFloat(nomData[0].lat), parseFloat(nomData[0].lon)];
+        }
+      }
+
+      if (!center) {
+        center = [-33.4489, -70.6693];
+      }
+
+      if (mapInstanceRef.current) {
+        mapInstanceRef.current.setView(center, comuna === "Todas" ? 12 : 14);
+      }
+
+      const [lat, lng] = center;
+      const overpassQuery = `
+        [out:json][timeout:12];
+        (
+          node["leisure"~"park|playground"](around:3500,${lat},${lng});
+          way["leisure"~"park|playground"](around:3500,${lat},${lng});
+        );
+        out center 40;
+      `;
+
+      const ovRes = await fetch("https://overpass-api.de/api/interpreter", {
+        method: "POST",
+        body: `data=${encodeURIComponent(overpassQuery)}`,
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      });
+
+      if (!ovRes.ok) throw new Error("Overpass no disponible");
+      const ovData = await ovRes.json();
+
+      const nuevos: LugarMapa[] = [];
+      const vistos = new Set<string>();
+
+      for (const el of ovData?.elements || []) {
+        const elLat = el.lat ?? el.center?.lat;
+        const elLng = el.lon ?? el.center?.lon;
+        if (!elLat || !elLng) continue;
+
+        const nombre =
+          el.tags?.name ||
+          (el.tags?.leisure === "playground" ? `Juegos Infantiles (${targetComuna})` : `Plaza / Parque (${targetComuna})`);
+
+        const key = `${nombre.toLowerCase()}-${elLat.toFixed(3)}`;
+        if (vistos.has(key)) continue;
+        vistos.add(key);
+
+        nuevos.push({
+          id: `osm-${el.type}-${el.id}`,
+          nombre,
+          comuna: targetComuna,
+          categoria: "plaza",
+          lat: elLat,
+          lng: elLng,
+          desdeOSM: true,
+        });
+      }
+
+      setPlazasOSM(nuevos);
+      setInfoEstado(
+        nuevos.length > 0
+          ? `${nuevos.length} plazas y parques encontrados en ${targetComuna} (OpenStreetMap).`
+          : `Mostrando puntos guardados en ${targetComuna}.`
+      );
+    } catch {
+      setInfoEstado(`Mostrando plazas guardadas de ${targetComuna}.`);
+    } finally {
+      setCargandoOSM(false);
+    }
+  };
+
+  useEffect(() => {
+    cargarPlazasChileOSM(comunaActiva);
+  }, [comunaActiva, regionActiva]);
+
+  // Dibujar marcadores en Leaflet
+  useEffect(() => {
+    const layer = markersLayerRef.current;
+    if (!layer) return;
+    layer.clearLayers();
+
+    const todos = [
+      ...lugaresLocales.map((l) => {
+        const fallback = COORDS_BASE_COMUNAS[l.comuna] || [-33.4489, -70.6693];
+        return {
+          ...l,
+          lat: l.lat ?? fallback[0] + (Math.random() - 0.5) * 0.012,
+          lng: l.lng ?? fallback[1] + (Math.random() - 0.5) * 0.012,
+        };
+      }),
+      ...plazasOSM,
+    ];
+
+    todos.forEach((lugar) => {
+      if (!lugar.lat || !lugar.lng) return;
+      const color = lugar.desdeOSM ? "#0EA5E9" : "#6D28D9";
+      const marker = L.circleMarker([lugar.lat, lugar.lng], {
+        radius: lugar.desdeOSM ? 7 : 9,
+        fillColor: color,
+        color: "#FFFFFF",
+        weight: 2,
+        opacity: 1,
+        fillOpacity: 0.9,
+      });
+
+      const badge = lugar.desdeOSM
+        ? `<span style="font-size:10px;background:#E0F2FE;color:#0369A1;padding:2px 6px;border-radius:999px;font-weight:700;">Mapa Chile (OSM)</span>`
+        : `<span style="font-size:10px;background:#EDE9FE;color:#5B21B6;padding:2px 6px;border-radius:999px;font-weight:700;">Verificado SafePlay</span>`;
+
+      marker.bindPopup(`
+        <div style="min-width:170px;font-family:sans-serif;">
+          ${badge}
+          <div style="font-weight:800;font-size:13px;margin-top:4px;color:#0F172A;">${lugar.nombre}</div>
+          <div style="font-size:11px;color:#475569;margin-top:2px;">📍 ${lugar.comuna}, Chile</div>
+        </div>
+      `);
+
+      marker.addTo(layer);
+    });
+  }, [lugaresLocales, plazasOSM]);
+
+  return (
+    <div className="bg-white rounded-2xl border border-cyan-200 overflow-hidden shadow-xs">
+      <div className="px-4 py-2.5 bg-gradient-to-r from-cyan-50 to-purple-50 border-b border-cyan-100 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 text-xs font-extrabold text-slate-800">
+          <MapPin className="w-4 h-4 text-[#06B6D4]" />
+          <span>Mapa Interactivo de Plazas en Todo Chile</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="text-[11px] font-semibold text-slate-600">{infoEstado}</span>
+          <button
+            type="button"
+            onClick={() => cargarPlazasChileOSM(comunaActiva)}
+            disabled={cargandoOSM}
+            className="inline-flex items-center gap-1 rounded-lg bg-white border border-cyan-200 px-2.5 py-1 text-[11px] font-bold text-cyan-800 hover:bg-cyan-50 cursor-pointer disabled:opacity-50"
+          >
+            <RefreshCw className={`w-3 h-3 ${cargandoOSM ? "animate-spin" : ""}`} />
+            {cargandoOSM ? "Buscando..." : "Actualizar mapa"}
+          </button>
+        </div>
+      </div>
+
+      <div
+        ref={mapContainerRef}
+        className="w-full h-[320px] sm:h-[380px] bg-slate-100 z-0"
+      />
+
+      {plazasOSM.length > 0 && (
+        <div className="p-3 bg-slate-50 border-t border-slate-200 space-y-2">
+          <p className="text-[11px] font-extrabold text-slate-700">
+            Plazas detectadas en {comunaActiva === "Todas" ? "Macul" : comunaActiva} (toca para agregar y evaluar en SafePlay):
+          </p>
+          <div className="flex gap-2 overflow-x-auto pb-1">
+            {plazasOSM.slice(0, 12).map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() =>
+                  onAgregarLugarDesdeMapa?.({
+                    nombre: p.nombre,
+                    comuna: p.comuna,
+                    lat: p.lat || -33.45,
+                    lng: p.lng || -70.66,
+                  })
+                }
+                className="shrink-0 inline-flex items-center gap-1 rounded-xl bg-white border border-cyan-200 px-2.5 py-1.5 text-[11px] font-bold text-slate-800 hover:bg-cyan-50 cursor-pointer"
+              >
+                <Plus className="w-3 h-3 text-cyan-600" />
+                {p.nombre}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

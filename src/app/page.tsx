@@ -1,7 +1,17 @@
 "use client";
 import { REGIONES_Y_COMUNAS_CHILE, obtenerConexionSeguridadYCarabineros } from "@/data/chileRegionesComunas";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
+
+const MapaChile = dynamic(() => import("@/components/MapaChile"), {
+  ssr: false,
+  loading: () => (
+    <div className="h-[320px] rounded-2xl bg-slate-100 animate-pulse flex items-center justify-center text-xs font-bold text-slate-500">
+      Cargando mapa de Chile...
+    </div>
+  ),
+});
 import {
   MapPin,
   Search,
@@ -470,6 +480,132 @@ const LUGARES_INICIALES: Lugar[] = [
       },
     ],
   },
+  {
+    id: "11",
+    nombre: "Parque Brasil",
+    comuna: "Antofagasta",
+    categoria: "plaza",
+    rangoEdad: "0-3, 4-7, 8+",
+    esAlianzaMunicipal: true,
+    seguridadMunicipal: "Patrullaje municipal · Central 1402",
+    rampa: true,
+    banosBuenEstado: true,
+    mudador: false,
+    sillaBebe: false,
+    menuNinos: false,
+    aptoCeliacos: false,
+    bajoEstimulo: true,
+    sombraCierre: true,
+    resenas: [{ id: "r11", autor: "Loreto C. (Verificada)", edadNino: "4-7 años", estrellas: 5, positivo: "Áreas verdes amplias, juegos inclusivos y buena iluminación.", negativo: "Viento en la tarde.", alertasEntorno: [] }],
+  },
+  {
+    id: "12",
+    nombre: "Parque Pedro de Valdivia",
+    comuna: "La Serena",
+    categoria: "plaza",
+    rangoEdad: "0-3, 4-7, 8+",
+    esAlianzaMunicipal: true,
+    seguridadMunicipal: "Seguridad Ciudadana La Serena · Central 1402",
+    rampa: true,
+    banosBuenEstado: true,
+    mudador: true,
+    sillaBebe: false,
+    menuNinos: false,
+    aptoCeliacos: false,
+    bajoEstimulo: true,
+    sombraCierre: true,
+    resenas: [{ id: "r12", autor: "Matías G. (Verificado)", edadNino: "0-3 años", estrellas: 5, positivo: "Muy tranquilo para niños TEA, mucha sombra y senderos planos.", negativo: "Estacionamiento lleno los domingos.", alertasEntorno: [] }],
+  },
+  {
+    id: "13",
+    nombre: "Quinta Vergara",
+    comuna: "Viña del Mar",
+    categoria: "plaza",
+    rangoEdad: "0-3, 4-7, 8+",
+    esAlianzaMunicipal: true,
+    seguridadMunicipal: "Seguridad Viña del Mar · Central 1402",
+    rampa: true,
+    banosBuenEstado: true,
+    mudador: true,
+    sillaBebe: false,
+    menuNinos: false,
+    aptoCeliacos: false,
+    bajoEstimulo: true,
+    sombraCierre: true,
+    resenas: [{ id: "r13", autor: "Daniela F. (Verificada)", edadNino: "4-7 años", estrellas: 5, positivo: "Entorno seguro, sombra abundante y zonas tranquilas.", negativo: "Cierres por eventos puntuales.", alertasEntorno: [] }],
+  },
+  {
+    id: "14",
+    nombre: "Parque Ecuador",
+    comuna: "Concepción",
+    categoria: "plaza",
+    rangoEdad: "0-3, 4-7, 8+",
+    esAlianzaMunicipal: true,
+    seguridadMunicipal: "Seguridad Concepción · Central 1402",
+    rampa: true,
+    banosBuenEstado: true,
+    mudador: false,
+    sillaBebe: false,
+    menuNinos: false,
+    aptoCeliacos: false,
+    bajoEstimulo: false,
+    sombraCierre: true,
+    resenas: [{ id: "r14", autor: "Felipe A. (Verificado)", edadNino: "4-7 años", estrellas: 5, positivo: "Juegos inclusivos, senderos accesibles y ambiente familiar.", negativo: "Mucha gente en días soleados.", alertasEntorno: [] }],
+  },
+  {
+    id: "15",
+    nombre: "Parque Estadio Germán Becker",
+    comuna: "Temuco",
+    categoria: "plaza",
+    rangoEdad: "0-3, 4-7, 8+",
+    esAlianzaMunicipal: true,
+    seguridadMunicipal: "Seguridad Temuco · Central 1402",
+    rampa: true,
+    banosBuenEstado: true,
+    mudador: true,
+    sillaBebe: false,
+    menuNinos: false,
+    aptoCeliacos: false,
+    bajoEstimulo: true,
+    sombraCierre: true,
+    resenas: [{ id: "r15", autor: "Constanza R. (Verificada)", edadNino: "0-3 años", estrellas: 5, positivo: "Recinto cerrado, seguro para TDAH y súper limpio.", negativo: "Frío en invierno.", alertasEntorno: [] }],
+  },
+  {
+    id: "16",
+    nombre: "Parque Saval",
+    comuna: "Valdivia",
+    categoria: "plaza",
+    rangoEdad: "0-3, 4-7, 8+",
+    esAlianzaMunicipal: true,
+    seguridadMunicipal: "Control de acceso + Seguridad Valdivia",
+    rampa: true,
+    banosBuenEstado: true,
+    mudador: true,
+    sillaBebe: false,
+    menuNinos: false,
+    aptoCeliacos: false,
+    bajoEstimulo: true,
+    sombraCierre: true,
+    resenas: [{ id: "r16", autor: "Ignacio V. (Verificado)", edadNino: "4-7 años", estrellas: 5, positivo: "Naturaleza pura, acceso controlado y juegos muy seguros.", negativo: "Lluvia frecuente, llevar impermeable.", alertasEntorno: [] }],
+  },
+  {
+    id: "17",
+    nombre: "Parque Costanera Puerto Montt",
+    comuna: "Puerto Montt",
+    categoria: "plaza",
+    rangoEdad: "0-3, 4-7, 8+",
+    esAlianzaMunicipal: true,
+    seguridadMunicipal: "Seguridad Puerto Montt · Central 1402",
+    rampa: true,
+    banosBuenEstado: true,
+    mudador: false,
+    sillaBebe: false,
+    menuNinos: false,
+    aptoCeliacos: false,
+    bajoEstimulo: false,
+    sombraCierre: true,
+    resenas: [{ id: "r17", autor: "Bárbara M. (Verificada)", edadNino: "8+ años", estrellas: 4, positivo: "Juegos modernos frente al mar y buen acceso para coches.", negativo: "Viento costero.", alertasEntorno: [] }],
+  },
 ];
 
 const PERFILES_INICIALES: PerfilTinderFamiliar[] = [
@@ -538,6 +674,48 @@ const PERFILES_INICIALES: PerfilTinderFamiliar[] = [
       accesorio: "corona",
       fondo: "from-teal-400 to-violet-500",
     },
+  },
+  {
+    id: "p4",
+    adulto: "Carolina (Mamá)",
+    telefonoAdulto: "+56 9 8234 1102",
+    adultoIniciales: "CM",
+    comuna: "Viña del Mar",
+    nombreNino: "Tomás",
+    edadNino: "5 años",
+    condicion: "TDAH · Alta energía",
+    resenaNino: "A Tomás le encantan las bicis 🚲 y correr en parques cerrados. Buscamos familias en Viña o Valparaíso para tardes activas.",
+    gustos: ["Bicicleta 🚲", "Pelota", "Plazas con reja"],
+    valores: ["Empatía", "Juego activo", "Sin juicios"],
+    avatarConfig: { piel: "#F3C6A5", peloColor: "#3B2314", peinado: "corto", expresion: "feliz", accesorio: "ninguno", fondo: "from-emerald-500 to-cyan-500" },
+  },
+  {
+    id: "p5",
+    adulto: "Sebastián (Papá)",
+    telefonoAdulto: "+56 9 9455 7710",
+    adultoIniciales: "SP",
+    comuna: "Concepción",
+    nombreNino: "Lucía",
+    edadNino: "4 años",
+    condicion: "TEA · Comunicación visual",
+    resenaNino: "Lucía disfruta pintar 🎨, armar torres y pasear por el Parque Ecuador en horarios tranquilos.",
+    gustos: ["Arte 🎨", "Bloques 🧩", "Paseos tranquilos"],
+    valores: ["Paciencia", "Inclusión", "Crianza respetuosa"],
+    avatarConfig: { piel: "#F7D5B8", peloColor: "#1E1B4B", peinado: "rizos", expresion: "tranquilo", accesorio: "audifonos", fondo: "from-violet-500 to-pink-500" },
+  },
+  {
+    id: "p6",
+    adulto: "Andrea (Mamá)",
+    telefonoAdulto: "+56 9 7811 2234",
+    adultoIniciales: "AM",
+    comuna: "La Serena",
+    nombreNino: "Benjamín",
+    edadNino: "6 años",
+    condicion: "Neurotípico/a · Inclusivo",
+    resenaNino: "Nos encanta compartir picnics saludables 🍎 y juegos colaborativos en el Parque Pedro de Valdivia.",
+    gustos: ["Dinosaurios 🦖", "Picnics 🍎", "Naturaleza"],
+    valores: ["Amistad", "Inclusión real", "Respeto"],
+    avatarConfig: { piel: "#D99B72", peloColor: "#92400E", peinado: "corto", expresion: "curioso", accesorio: "lentes", fondo: "from-amber-400 to-orange-500" },
   },
 ];
 
@@ -1683,7 +1861,7 @@ export default function SafePlayApp() {
               
 <div>
               <span className="inline-block text-[11px] font-bold uppercase tracking-wider bg-violet-100 text-[#6D28D9] px-2.5 py-0.5 rounded-full">
-                
+                Todo Chile · Inclusión & Seguridad
               </span>
               <h1 className="text-2xl font-extrabold text-[#6D28D9]">SafePlay</h1>
               <p className="text-xs text-slate-500">
@@ -1692,11 +1870,26 @@ export default function SafePlayApp() {
             </div>
           </div>
 
+          <button
+            type="button"
+            onClick={() => {
+              setNombreAdulto((prev) => prev || "Familia Invitada");
+              setNombreHijo((prev) => prev || "Mi hijo/a");
+              setCuentaVerificada(true);
+            }}
+            className="w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-[#06B6D4] to-[#6D28D9] text-white text-xs font-extrabold shadow-sm hover:opacity-95 cursor-pointer transition"
+          >
+            🗺️ Explorar Mapa de Chile, La Tribu y PlayMatch ahora
+          </button>
+
           {/* Selector Iniciar sesión / Crear cuenta */}
           <div className="grid grid-cols-2 gap-2 bg-purple-50 p-1.5 rounded-2xl">
             <button
               type="button"
-              onClick={() => setModoAcceso("registro")}
+              onClick={() => {
+                setModoAcceso("registro");
+                detenerCamaraBiometria();
+              }}
               className={`py-2 rounded-xl text-xs font-extrabold cursor-pointer transition ${
                 modoAcceso === "registro"
                   ? "bg-[#6D28D9] text-white shadow-xs"
@@ -1707,7 +1900,7 @@ export default function SafePlayApp() {
             </button>
             <button
               type="button"
-              onClick={() => setModoAcceso("login")}
+              onClick={() => { setModoAcceso("login"); detenerCamaraBiometria(); }}
               className={`py-2 rounded-xl text-xs font-extrabold cursor-pointer transition ${
                 modoAcceso === "login"
                   ? "bg-[#6D28D9] text-white shadow-xs"
@@ -2521,6 +2714,39 @@ export default function SafePlayApp() {
         {/* PLAZAS, RANKING Y ALERTA EN TIEMPO REAL A SEGURIDAD CIUDADANA */}
         {pestana === "mapa" && (
           <section className="space-y-3">
+            <MapaChile
+              comunaActiva={comunaFiltro}
+              regionActiva={regionFiltro}
+              lugaresLocales={lugaresFiltradosYOrdenados}
+              onAgregarLugarDesdeMapa={(nuevo) => {
+                setLugares((prev) => {
+                  if (prev.some((l) => l.nombre.toLowerCase() === nuevo.nombre.toLowerCase() && l.comuna === nuevo.comuna)) {
+                    return prev;
+                  }
+                  const seg = obtenerConexionSeguridadYCarabineros(nuevo.comuna);
+                  return [
+                    {
+                      id: `osm-${Date.now()}`,
+                      nombre: nuevo.nombre,
+                      comuna: nuevo.comuna,
+                      categoria: "plaza",
+                      rangoEdad: "0-3, 4-7, 8+",
+                      seguridadMunicipal: `${seg.canalSeguridad} · Central ${seg.telefonoSeguridad}`,
+                      rampa: true,
+                      banosBuenEstado: false,
+                      mudador: false,
+                      sillaBebe: false,
+                      menuNinos: false,
+                      aptoCeliacos: false,
+                      bajoEstimulo: true,
+                      sombraCierre: true,
+                      resenas: [],
+                    },
+                    ...prev,
+                  ];
+                });
+              }}
+            />
             <div className="bg-white rounded-2xl p-4 border-2 border-rose-200 space-y-3 shadow-xs">
               <div className="flex items-center gap-2 text-[#FF5A5F] font-extrabold text-sm">
                 <Siren className="w-5 h-5" />
@@ -3404,22 +3630,6 @@ export default function SafePlayApp() {
               </span>
             </div>
 
-            {ultimoMatchModal && (
-              <div className="bg-gradient-to-r from-[#FF5A5F] to-[#F59E0B] text-white rounded-2xl p-4 shadow-md space-y-2.5">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="text-xs font-extrabold uppercase tracking-wider">
-                      🎉 ¡Bravo! Hiciste Match · Ya pueden conversar
-                    </p>
-                    <p className="text-sm font-bold">
-                      {ultimoMatchModal.adulto} ({ultimoMatchModal.nombreNino},{" "}
-                      {ultimoMatchModal.edadNino} · {ultimoMatchModal.comuna})
-                    </p>
-                    <p className="text-xs font-bold mt-1 bg-black/20 inline-block px-2.5 py-1 rounded-lg">
-                      Teléfono verificado: {ultimoMatchModal.telefonoAdulto}
-                    </p>
-                  </div>
-
             {matchesConfirmados.length > 0 && (
               <div className="bg-white border border-rose-100 rounded-2xl p-3 space-y-2">
                 <p className="text-xs font-extrabold text-[#FF5A5F]">
@@ -3439,6 +3649,22 @@ export default function SafePlayApp() {
                 </div>
               </div>
             )}
+
+            {ultimoMatchModal && (
+              <div className="bg-gradient-to-r from-[#FF5A5F] to-[#F59E0B] text-white rounded-2xl p-4 shadow-md space-y-2.5">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-extrabold uppercase tracking-wider">
+                      🎉 ¡Bravo! Hiciste Match · Ya pueden conversar
+                    </p>
+                    <p className="text-sm font-bold">
+                      {ultimoMatchModal.adulto} ({ultimoMatchModal.nombreNino},{" "}
+                      {ultimoMatchModal.edadNino} · {ultimoMatchModal.comuna})
+                    </p>
+                    <p className="text-xs font-bold mt-1 bg-black/20 inline-block px-2.5 py-1 rounded-lg">
+                      Teléfono verificado: {ultimoMatchModal.telefonoAdulto}
+                    </p>
+                  </div>
                   <button
                     onClick={() => setUltimoMatchModal(null)}
                     className="bg-white text-slate-900 text-xs font-bold px-3 py-1.5 rounded-xl cursor-pointer shrink-0"
@@ -3712,8 +3938,21 @@ export default function SafePlayApp() {
                 </div>
               </div>
             ) : (
-              <div className="bg-white rounded-2xl p-6 text-center text-xs text-slate-500">
-                No hay perfiles en esta comuna todavía. Selecciona "Todas" para ver más.
+              <div className="bg-white rounded-2xl p-6 text-center space-y-3 border border-purple-100">
+                <p className="text-xs text-slate-600 font-semibold">
+                  Aún no hay familias publicadas exactamente en <strong>{comunaFiltro}</strong>.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setComunaFiltro("Todas");
+                    setRegionFiltro("Todas");
+                    setIndiceTarjeta(0);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#6D28D9] text-white text-xs font-extrabold px-4 py-2 cursor-pointer hover:bg-violet-800"
+                >
+                  🌎 Ver familias en todo Chile
+                </button>
               </div>
             )}
 
@@ -3757,79 +3996,217 @@ export default function SafePlayApp() {
           </section>
         )}
 
-        {/* LA TRIBU */}
+        {/* LA TRIBU: GRUPOS, TIPS COMUNITARIOS Y CHAT EN VIVO */}
         {pestana === "tribu" && (
-          <section className="space-y-3">
+          <section className="space-y-4">
             <div className="bg-white rounded-2xl p-4 border border-purple-100 space-y-1.5">
               <div className="flex items-center gap-2 text-[#FF5A5F] font-bold text-sm">
                 <HeartHandshake className="w-5 h-5" />
-                Red de Apoyo / SOS Empatía
+                La Tribu SafePlay · Todo Chile
               </div>
               <p className="text-xs text-slate-600">
-                Apoyo y compañía entre familias verificadas en todas las comunas de Santiago,
-                especialmente para quienes crían sin red cercana o buscan espacios inclusivos.
+                Crea grupos por intereses o comuna, comparte tips prácticos de inclusión TEA/TDAH, alimentación y plazas seguras, y conversa en tiempo real con otras familias.
               </p>
             </div>
-            <div className="bg-white rounded-2xl p-4 border border-purple-100 space-y-1.5">
-              <div className="flex items-center gap-2 text-[#6D28D9] font-bold text-sm">
-                <Building2 className="w-5 h-5 text-[#FACC15]" />
-                Modelo de Alianzas con Municipios y Comercios
-              </div>
-              <p className="text-xs text-slate-600">
-                Integración en tiempo real con centrales municipales de seguridad y planes
-                comerciales con Sello SafePlay Pro para locales de comida y entretención.
-              </p>
-            </div>
-          
-            <div className="bg-white rounded-2xl p-4 border border-amber-200 space-y-3 shadow-2xs">
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="font-extrabold text-sm text-amber-900">
-                  💬 Chat de La Tribu en línea
-                </h3>
-                <span className="text-[11px] font-bold bg-amber-50 text-amber-800 px-2.5 py-1 rounded-full border border-amber-200">
-                  {mensajesTribu.length} mensajes
-                </span>
-              </div>
-              <div className="max-h-56 overflow-y-auto space-y-2 text-xs">
-                {mensajesTribu.map((m, i) => (
-                  <div key={i} className="rounded-xl bg-amber-50/70 border border-amber-100 p-2.5">
-                    <div className="flex items-center justify-between text-[11px] font-bold text-slate-700 mb-0.5">
-                      <span>{m.autor} · {m.comuna}</span>
-                      <span className="text-slate-400">{m.hora}</span>
-                    </div>
-                    <p className="text-slate-800">{m.texto}</p>
-                  </div>
-                ))}
-              </div>
+
+            {/* CREAR NUEVO GRUPO DE TRIBU */}
+            <div className="bg-white rounded-2xl p-4 border border-violet-200 space-y-3 shadow-2xs">
+              <h3 className="font-extrabold text-sm text-[#6D28D9]">
+                ➕ Crear nuevo grupo de Tribu
+              </h3>
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
-                  const textoLimpio = borradorTribu.trim();
-                  if (!textoLimpio) return;
-                  const quienEscribe = nombreAdulto?.trim() || usuarioCuenta?.trim() || "Tú";
-                  const comunaActual = comunaFiltro && comunaFiltro !== "Todas" ? comunaFiltro : "Santiago";
-                  setMensajesTribu((prev) => [
+                  if (!nuevoGrupoNombre.trim()) return;
+                  const nuevoId = `grp-${Date.now()}`;
+                  const comunaGrupo = comunaFiltro !== "Todas" ? comunaFiltro : "Todo Chile";
+                  setGruposTribu((prev) => [
+                    {
+                      id: nuevoId,
+                      nombre: nuevoGrupoNombre.trim(),
+                      tema: nuevoGrupoTema.trim() || "Comunidad de apoyo y datos familiares",
+                      comuna: comunaGrupo,
+                      mensajes: [
+                        {
+                          autor: nombreAdulto?.trim() || "Tú",
+                          texto: `¡Grupo "${nuevoGrupoNombre.trim()}" creado para ${comunaGrupo}! Bienvenidas todas las familias.`,
+                          hora: "Ahora",
+                        },
+                      ],
+                    },
                     ...prev,
-                    { autor: quienEscribe, comuna: comunaActual, texto: textoLimpio, hora: "Ahora" },
                   ]);
-                  setBorradorTribu("");
+                  setGrupoActivoId(nuevoId);
+                  setNuevoGrupoNombre("");
+                  setNuevoGrupoTema("");
                 }}
-                className="flex gap-2 pt-1"
+                className="grid grid-cols-1 sm:grid-cols-3 gap-2"
               >
                 <input
                   type="text"
-                  value={borradorTribu}
-                  onChange={(e) => setBorradorTribu(e.target.value)}
-                  placeholder="Escribe un mensaje para La Tribu..."
-                  className="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-amber-500"
+                  value={nuevoGrupoNombre}
+                  onChange={(e) => setNuevoGrupoNombre(e.target.value)}
+                  placeholder="Nombre del grupo (ej. Tribu TEA Macul)"
+                  className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900"
+                />
+                <input
+                  type="text"
+                  value={nuevoGrupoTema}
+                  onChange={(e) => setNuevoGrupoTema(e.target.value)}
+                  placeholder="Tema o propósito del grupo"
+                  className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900"
                 />
                 <button
                   type="submit"
-                  className="rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs px-4 py-2 cursor-pointer transition"
+                  className="rounded-xl bg-[#6D28D9] hover:bg-violet-800 text-white font-extrabold text-xs px-4 py-2 cursor-pointer transition"
                 >
-                  Enviar
+                  Crear grupo
                 </button>
               </form>
+            </div>
+
+            {/* GRUPOS ACTIVOS Y CHAT DEL GRUPO SELECCIONADO */}
+            <div className="bg-white rounded-2xl p-4 border border-amber-200 space-y-3 shadow-2xs">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-extrabold text-sm text-amber-900">
+                  👥 Grupos de La Tribu ({gruposTribu.length})
+                </h3>
+                <span className="text-[11px] font-bold bg-amber-50 text-amber-800 px-2.5 py-1 rounded-full border border-amber-200">
+                  Elige un grupo para conversar
+                </span>
+              </div>
+
+              <div className="flex gap-2 overflow-x-auto pb-1">
+                {gruposTribu.map((g) => {
+                  const activo = g.id === grupoActivoId;
+                  return (
+                    <button
+                      key={g.id}
+                      type="button"
+                      onClick={() => setGrupoActivoId(g.id)}
+                      className={`shrink-0 text-left rounded-xl px-3 py-2 border text-xs cursor-pointer transition ${
+                        activo
+                          ? "bg-amber-500 text-white border-amber-600 font-extrabold"
+                          : "bg-amber-50/60 text-slate-800 border-amber-200 hover:bg-amber-100"
+                      }`}
+                    >
+                      <div>{g.nombre}</div>
+                      <div className={`text-[10px] ${activo ? "text-amber-100" : "text-slate-500"}`}>
+                        {g.comuna} · {g.mensajes.length} msgs
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {(() => {
+                const grupoActual = gruposTribu.find((g) => g.id === grupoActivoId) || gruposTribu[0];
+                if (!grupoActual) return null;
+                return (
+                  <div className="space-y-2.5 pt-1 border-t border-amber-100">
+                    <p className="text-xs text-slate-600">
+                      <strong className="text-slate-900">{grupoActual.nombre}:</strong> {grupoActual.tema}
+                    </p>
+                    <div className="max-h-52 overflow-y-auto space-y-2 text-xs">
+                      {grupoActual.mensajes.map((m, idx) => (
+                        <div key={idx} className="rounded-xl bg-amber-50/70 border border-amber-100 p-2.5">
+                          <div className="flex items-center justify-between text-[11px] font-bold text-slate-700 mb-0.5">
+                            <span>{m.autor}</span>
+                            <span className="text-slate-400">{m.hora}</span>
+                          </div>
+                          <p className="text-slate-800">{m.texto}</p>
+                        </div>
+                      ))}
+                    </div>
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        const limpio = mensajeGrupoVivo.trim();
+                        if (!limpio) return;
+                        const autor = `${nombreAdulto?.trim() || "Familia"} · ${comunaFiltro !== "Todas" ? comunaFiltro : "Chile"}`;
+                        setGruposTribu((prev) =>
+                          prev.map((g) =>
+                            g.id === grupoActual.id
+                              ? { ...g, mensajes: [...g.mensajes, { autor, texto: limpio, hora: "Ahora" }] }
+                              : g
+                          )
+                        );
+                        setMensajeGrupoVivo("");
+                      }}
+                      className="flex gap-2"
+                    >
+                      <input
+                        type="text"
+                        value={mensajeGrupoVivo}
+                        onChange={(e) => setMensajeGrupoVivo(e.target.value)}
+                        placeholder={`Escribe en "${grupoActual.nombre}"...`}
+                        className="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900"
+                      />
+                      <button
+                        type="submit"
+                        className="rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs px-4 py-2 cursor-pointer"
+                      >
+                        Enviar
+                      </button>
+                    </form>
+                  </div>
+                );
+              })()}
+            </div>
+
+            {/* TIPS Y PREGUNTAS DE LA COMUNIDAD */}
+            <div className="bg-white rounded-2xl p-4 border border-teal-200 space-y-3 shadow-2xs">
+              <h3 className="font-extrabold text-sm text-teal-900">
+                💡 Dar un Tip o Hacer una Pregunta a La Tribu
+              </h3>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const txt = preguntaComunidad.trim();
+                  if (!txt) return;
+                  setPreguntasYRespuestas((prev) => [
+                    {
+                      id: `qa-${Date.now()}`,
+                      autor: `${nombreAdulto?.trim() || "Familia Verificada"} · ${comunaFiltro !== "Todas" ? comunaFiltro : "Chile"}`,
+                      rol: "Tip de La Tribu",
+                      pregunta: txt,
+                      respuesta: "Compartido con toda la comunidad SafePlay.",
+                    },
+                    ...prev,
+                  ]);
+                  setPreguntaComunidad("");
+                }}
+                className="flex gap-2"
+              >
+                <input
+                  type="text"
+                  value={preguntaComunidad}
+                  onChange={(e) => setPreguntaComunidad(e.target.value)}
+                  placeholder="Comparte un tip de plaza, dato inclusivo o pregunta..."
+                  className="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900"
+                />
+                <button
+                  type="submit"
+                  className="rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs px-4 py-2 cursor-pointer"
+                >
+                  Publicar Tip
+                </button>
+              </form>
+
+              <div className="space-y-2">
+                {preguntasYRespuestas.map((qa) => (
+                  <div key={qa.id} className="rounded-xl bg-teal-50/50 border border-teal-100 p-3 text-xs space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-teal-900">{qa.autor}</span>
+                      <span className="text-[10px] font-bold bg-teal-100 text-teal-800 px-2 py-0.5 rounded-full">
+                        {qa.rol}
+                      </span>
+                    </div>
+                    <p className="font-bold text-slate-900">{qa.pregunta}</p>
+                    <p className="text-slate-600">{qa.respuesta}</p>
+                  </div>
+                ))}
+              </div>
             </div>
           </section>
         )}
@@ -4028,8 +4405,8 @@ export default function SafePlayApp() {
 
 </main>
 
-      <nav className="fixed bottom-0 inset-x-0 bg-white border-t border-purple-100 px-2 py-2 shadow-sm">
-        <div className="max-w-3xl mx-auto grid grid-cols-4 gap-1 text-center text-[11px] font-bold">
+      <nav className="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-purple-100 px-2 py-2 shadow-sm">
+        <div className="max-w-3xl mx-auto grid grid-cols-5 gap-1 text-center text-[11px] font-bold">
           <button
             onClick={() => setPestana("mapa")}
             className={`flex flex-col items-center py-1 rounded-xl cursor-pointer ${
@@ -4051,25 +4428,14 @@ export default function SafePlayApp() {
           <button
             type="button"
             onClick={() => setPestana("descuentos")}
-            className={`px-3.5 py-2 rounded-2xl text-xs font-extrabold border-b-4 transition-all active:translate-y-0.5 active:border-b-0 cursor-pointer ${
-              pestana === "descuentos"
-                ? "bg-amber-500 border-amber-700 text-white"
-                : "bg-white border-slate-200 text-slate-700 hover:bg-amber-50"
-            }`}
-          >
-            💳 Descuentos y Alianzas
-          </button>
-                    <button
-            type="button"
-            onClick={() => setPestana("descuentos")}
-            className={`flex flex-col items-center py-1 px-2 rounded-xl cursor-pointer transition ${
+            className={`flex flex-col items-center py-1 rounded-xl cursor-pointer transition ${
               pestana === "descuentos" ? "text-amber-700 bg-amber-50 font-extrabold" : "text-slate-500 hover:bg-slate-50"
             }`}
           >
             <span className="text-base leading-none mb-0.5">🤝</span>
-            Alianza
+            Alianzas
           </button>
-<button
+          <button
             onClick={() => setPestana("playmatch")}
             className={`flex flex-col items-center py-1 rounded-xl cursor-pointer ${
               pestana === "playmatch" ? "text-[#FF5A5F] bg-rose-50" : "text-slate-500"
