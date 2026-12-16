@@ -4709,16 +4709,81 @@ export default function SafePlayApp() {
                   </div>
                 </div>
               )}
+              {(() => {
+                const hayFiltrosAcc =
+                  soloRampa || soloBanosOk || soloMudador || soloSillaBebe || soloMenuNinos || soloCeliacos || soloBajoEstimulo || soloSombraCierre;
+                const puntajeCoincidencia = (l: Lugar) =>
+                  (soloRampa && l.rampa ? 1 : 0) +
+                  (soloBanosOk && l.banosBuenEstado ? 1 : 0) +
+                  (soloMudador && l.mudador ? 1 : 0) +
+                  (soloSillaBebe && l.sillaBebe ? 1 : 0) +
+                  (soloMenuNinos && l.menuNinos ? 1 : 0) +
+                  (soloCeliacos && l.aptoCeliacos ? 1 : 0) +
+                  (soloBajoEstimulo && l.bajoEstimulo ? 1 : 0) +
+                  (soloSombraCierre && l.sombraCierre ? 1 : 0);
+
+                let listaMostrar = lugaresFiltradosYOrdenados;
+                let modoRespaldo: "" | "nacional_exacto" | "nacional_parcial" = "";
+
+                if (listaMostrar.length === 0) {
+                  const baseNacional = lugares.filter((l) => {
+                    if (categoria !== "todas" && l.categoria !== categoria) return false;
+                    if (busqueda.trim()) {
+                      const q = busqueda.trim().toLowerCase();
+                      if (
+                        !l.nombre.toLowerCase().includes(q) &&
+                        !l.comuna.toLowerCase().includes(q) &&
+                        !l.categoria.toLowerCase().includes(q)
+                      ) return false;
+                    }
+                    return true;
+                  });
+                  const exactoNac = baseNacional.filter((l) => {
+                    if (soloRampa && !l.rampa) return false;
+                    if (soloBanosOk && !l.banosBuenEstado) return false;
+                    if (soloMudador && !l.mudador) return false;
+                    if (soloSillaBebe && !l.sillaBebe) return false;
+                    if (soloMenuNinos && !l.menuNinos) return false;
+                    if (soloCeliacos && !l.aptoCeliacos) return false;
+                    if (soloBajoEstimulo && !l.bajoEstimulo) return false;
+                    if (soloSombraCierre && !l.sombraCierre) return false;
+                    return true;
+                  });
+                  if (exactoNac.length > 0) {
+                    listaMostrar = exactoNac;
+                    modoRespaldo = "nacional_exacto";
+                  } else if (hayFiltrosAcc && baseNacional.length > 0) {
+                    listaMostrar = [...baseNacional]
+                      .filter((l) => puntajeCoincidencia(l) > 0)
+                      .sort((a, b) => puntajeCoincidencia(b) - puntajeCoincidencia(a));
+                    if (listaMostrar.length === 0) listaMostrar = baseNacional;
+                    modoRespaldo = "nacional_parcial";
+                  } else if (hayFiltrosAcc) {
+                    listaMostrar = [...lugares]
+                      .filter((l) => puntajeCoincidencia(l) > 0)
+                      .sort((a, b) => puntajeCoincidencia(b) - puntajeCoincidencia(a));
+                    modoRespaldo = "nacional_parcial";
+                  } else {
+                    listaMostrar = lugares;
+                    modoRespaldo = "nacional_parcial";
+                  }
+                }
+
+                return (
+                  <>
               <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs">
                 <span className="font-bold text-slate-700">
-                  Mostrando {Math.min(limiteExplorar, lugaresFiltradosYOrdenados.length)} de {lugaresFiltradosYOrdenados.length} lugares
+                  Mostrando {Math.min(limiteExplorar, listaMostrar.length)} de {listaMostrar.length} lugares
+                  {modoRespaldo ? " (en todo Chile)" : ""}
                 </span>
-                {(busqueda.trim() || categoria !== "todas" || soloRampa || soloBanosOk || soloMudador || soloSillaBebe || soloMenuNinos || soloCeliacos || soloBajoEstimulo || soloSombraCierre) && (
+                {(busqueda.trim() || categoria !== "todas" || comunaFiltro !== "Todas" || hayFiltrosAcc) && (
                   <button
                     type="button"
                     onClick={() => {
                       setBusqueda("");
                       setCategoria("todas");
+                      setComunaFiltro("Todas");
+                      setRegionFiltro("Todas");
                       setSoloRampa(false);
                       setSoloBanosOk(false);
                       setSoloMudador(false);
@@ -4735,12 +4800,28 @@ export default function SafePlayApp() {
                   </button>
                 )}
               </div>
-              {lugaresFiltradosYOrdenados.length === 0 && (
-                <div className="rounded-2xl border border-dashed border-purple-200 bg-white p-5 text-center text-xs text-slate-500">
-                  No encontramos lugares con ese filtro. Prueba otra palabra, comuna o limpia los filtros.
+              {modoRespaldo !== "" && (
+                <div className="rounded-2xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950 flex flex-wrap items-center justify-between gap-2">
+                  <span>
+                    {modoRespaldo === "nacional_exacto"
+                      ? `No hubo coincidencia en ${comunaFiltro === "Todas" ? "esa región" : comunaFiltro}, así que te mostramos las opciones exactas en todo Chile:`
+                      : `No hubo un lugar que cumpliera TODOS los filtros a la vez en ${comunaFiltro === "Todas" ? "esa zona" : comunaFiltro}. Te mostramos las mejores coincidencias en todo Chile:`}
+                  </span>
+                  {comunaFiltro !== "Todas" && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setComunaFiltro("Todas");
+                        setRegionFiltro("Todas");
+                      }}
+                      className="rounded-xl bg-amber-600 text-white font-bold px-2.5 py-1 text-[11px] cursor-pointer"
+                    >
+                      Cambiar a todo Chile
+                    </button>
+                  )}
                 </div>
               )}
-              {lugaresFiltradosYOrdenados.slice(0, limiteExplorar).map((lugar) => {
+              {listaMostrar.slice(0, limiteExplorar).map((lugar) => {
                 const prom = calcularPromedio(lugar);
                 return (
                   <div
@@ -4869,15 +4950,15 @@ export default function SafePlayApp() {
                   </div>
                 );
               })}
-              {lugaresFiltradosYOrdenados.length > 6 && (
+              {listaMostrar.length > 6 && (
                 <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-                  {lugaresFiltradosYOrdenados.length > limiteExplorar && (
+                  {listaMostrar.length > limiteExplorar && (
                     <button
                       type="button"
                       onClick={() => setLimiteExplorar((prev) => prev + 6)}
                       className="rounded-2xl bg-[#6D28D9] px-4 py-2 text-xs font-bold text-white hover:bg-[#5B21B6] cursor-pointer"
                     >
-                      Ver más lugares ({lugaresFiltradosYOrdenados.length - limiteExplorar} restantes)
+                      Ver más lugares ({listaMostrar.length - limiteExplorar} restantes)
                     </button>
                   )}
                   {limiteExplorar > 6 && (
@@ -4891,6 +4972,9 @@ export default function SafePlayApp() {
                   )}
                 </div>
               )}
+                  </>
+                );
+              })()}
             </div>
 
             <form
