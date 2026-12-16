@@ -61,6 +61,7 @@ interface Resena {
   alertasEntorno: string[];
   esReclamoFormal?: boolean;
   folioReclamo?: string;
+  fotos?: string[];
 }
 
 interface Lugar {
@@ -2693,6 +2694,9 @@ export default function SafePlayApp() {
   const [nuevoLugarNombre, setNuevoLugarNombre] = useState("");
   const [mostrarSugerenciasRec, setMostrarSugerenciasRec] = useState(false);
   const [limiteExplorar, setLimiteExplorar] = useState(6);
+  const [mostrarListaPlazas, setMostrarListaPlazas] = useState(false);
+  const [limitePlazas, setLimitePlazas] = useState(6);
+  const [fotosReclamo, setFotosReclamo] = useState<string[]>([]);
   const [nuevoLugarComuna, setNuevoLugarComuna] = useState("Macul");
   const [nuevoLugarCategoria, setNuevoLugarCategoria] = useState("Comida / Café Familiar");
   const [nuevoLugarPuntaje, setNuevoLugarPuntaje] = useState(5);
@@ -3027,6 +3031,20 @@ export default function SafePlayApp() {
     soloSombraCierre,
   ]);
 
+  const handleAdjuntarFotosReclamo = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []).slice(0, Math.max(0, 4 - fotosReclamo.length));
+    files.forEach((file) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === "string") {
+          setFotosReclamo((prev) => (prev.length < 4 ? [...prev, reader.result as string] : prev));
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+    e.target.value = "";
+  };
+
   const agregarResenaOReclamo = (e: React.FormEvent) => {
     e.preventDefault();
     const folio = esReclamoFormal ? `REC-${Math.floor(100000 + Math.random() * 900000)}` : undefined;
@@ -3049,6 +3067,7 @@ export default function SafePlayApp() {
               alertasEntorno: alertasMarcadas,
               esReclamoFormal,
               folioReclamo: folio,
+              fotos: fotosReclamo.length > 0 ? fotosReclamo : undefined,
             },
             ...l.resenas,
           ],
@@ -3063,6 +3082,7 @@ export default function SafePlayApp() {
     setNegativo("");
     setAlertasMarcadas([]);
     setEsReclamoFormal(false);
+    setFotosReclamo([]);
   };
 
   const dispararAlertaMunicipal = () => {
@@ -4177,14 +4197,26 @@ export default function SafePlayApp() {
                   </button>
                 ))}
               </div>
-              <span className="text-[11px] font-bold text-slate-600">
-                {lugaresFiltradosYOrdenados.filter((l) => l.categoria === "plaza" || l.categoria === "trekking").length} espacios visibles
-              </span>
+              <button
+                type="button"
+                onClick={() => setMostrarListaPlazas((prev) => !prev)}
+                className="text-xs font-extrabold px-3.5 py-1.5 rounded-xl bg-[#6D28D9] hover:bg-violet-800 text-white cursor-pointer flex items-center gap-1.5"
+              >
+                {mostrarListaPlazas ? "▲ Ocultar lista" : `▼ Desplegar plazas y trekking (${lugaresFiltradosYOrdenados.filter((l) => l.categoria === "plaza" || l.categoria === "trekking").length})`}
+              </button>
             </div>
 
+            {!mostrarListaPlazas && (
+              <div className="rounded-2xl border border-dashed border-purple-200 bg-white/80 p-3.5 text-center text-xs text-slate-600">
+                La lista está oculta para que la pantalla no se haga larga. Toca <strong>Desplegar plazas y trekking</strong> arriba o usa el mapa.
+              </div>
+            )}
+
+            {mostrarListaPlazas && (
             <div className="space-y-3">
               {lugaresFiltradosYOrdenados
                 .filter((l) => l.categoria === "plaza" || l.categoria === "trekking")
+                .slice(0, limitePlazas)
                 .map((plaza, index) => {
                   const prom = calcularPromedio(plaza);
                   const seg = SEGURIDAD_COMUNAL[plaza.comuna];
@@ -4291,6 +4323,19 @@ export default function SafePlayApp() {
                                   ))}
                                 </div>
                               )}
+                              {resItem.fotos && resItem.fotos.length > 0 && (
+                                <div className="flex flex-wrap gap-1.5 pt-1">
+                                  {resItem.fotos.map((fotoUrl, fIdx) => (
+                                    <a key={fIdx} href={fotoUrl} target="_blank" rel="noreferrer">
+                                      <img
+                                        src={fotoUrl}
+                                        alt={`Evidencia ${fIdx + 1}`}
+                                        className="w-16 h-16 rounded-lg object-cover border border-slate-200 hover:opacity-90"
+                                      />
+                                    </a>
+                                  ))}
+                                </div>
+                              )}
                             </div>
                           ))}
                         </div>
@@ -4298,7 +4343,40 @@ export default function SafePlayApp() {
                     </div>
                   );
                 })}
+              {(() => {
+                const totalPlazas = lugaresFiltradosYOrdenados.filter((l) => l.categoria === "plaza" || l.categoria === "trekking").length;
+                return totalPlazas > 6 ? (
+                  <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                    {totalPlazas > limitePlazas && (
+                      <button
+                        type="button"
+                        onClick={() => setLimitePlazas((prev) => prev + 6)}
+                        className="rounded-2xl bg-[#6D28D9] px-4 py-2 text-xs font-bold text-white hover:bg-violet-800 cursor-pointer"
+                      >
+                        Ver más plazas ({totalPlazas - limitePlazas} restantes)
+                      </button>
+                    )}
+                    {limitePlazas > 6 && (
+                      <button
+                        type="button"
+                        onClick={() => setLimitePlazas(6)}
+                        className="rounded-2xl border border-purple-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-purple-50 cursor-pointer"
+                      >
+                        Mostrar solo 6
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setMostrarListaPlazas(false)}
+                      className="rounded-2xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                    >
+                      ▲ Ocultar lista
+                    </button>
+                  </div>
+                ) : null;
+              })()}
             </div>
+            )}
           </section>
         )}
 
@@ -6222,6 +6300,40 @@ export default function SafePlayApp() {
               placeholder="Algo a mejorar o precaución para otras familias (opcional)"
               className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-900"
             />
+
+            <div className="space-y-1.5">
+              <label className="inline-flex items-center gap-1.5 rounded-xl border border-purple-200 bg-purple-50 hover:bg-purple-100 px-3 py-1.5 text-xs font-bold text-[#6D28D9] cursor-pointer">
+                📷 Adjuntar foto de evidencia ({fotosReclamo.length}/4)
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  onChange={handleAdjuntarFotosReclamo}
+                  className="hidden"
+                />
+              </label>
+              {fotosReclamo.length > 0 && (
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {fotosReclamo.map((src, idx) => (
+                    <div key={idx} className="relative">
+                      <img
+                        src={src}
+                        alt={`Foto ${idx + 1}`}
+                        className="w-14 h-14 rounded-lg object-cover border border-slate-200"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setFotosReclamo((prev) => prev.filter((_, i) => i !== idx))}
+                        className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center cursor-pointer"
+                        aria-label="Quitar foto"
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
 
             {mensajeResenaModal && (
               <p className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">
