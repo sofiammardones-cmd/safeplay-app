@@ -4073,6 +4073,9 @@ export default function SafePlayApp() {
         {/* PLAZAS, RANKING Y ALERTA EN TIEMPO REAL A SEGURIDAD CIUDADANA */}
         {pestana === "mapa" && (
           <section className="space-y-3">
+            <div className="rounded-xl bg-cyan-50/90 border border-cyan-200 px-3 py-1.5 text-[11px] font-medium text-cyan-950">
+              💡 <strong>Guía rápida:</strong> Explora el mapa, despliega la lista para puntuar plazas o subir reclamos con foto, y usa <strong>🚨 PÁNICO</strong> en emergencias.
+            </div>
             <MapaChile
               comunaActiva={comunaFiltro}
               regionActiva={regionFiltro}
@@ -4478,6 +4481,9 @@ export default function SafePlayApp() {
         {/* EXPLORAR PLAZAS, COMERCIOS, RECLAMO FORMAL Y CELÍACOS */}
         {pestana === "explorar" && (
           <section className="space-y-4">
+            <div className="rounded-xl bg-purple-50/90 border border-purple-200 px-3 py-1.5 text-[11px] font-medium text-purple-950">
+              💡 <strong>Guía rápida:</strong> Busca locales sin gluten, restaurantes o juegos por nombre o comuna y abre la dirección exacta en Google Maps.
+            </div>
             <div className="bg-white border border-rose-100 rounded-2xl p-3 flex flex-wrap items-center gap-1.5 text-[11px]">
               <span className="font-bold text-rose-700">Filtros negativos (excluir / evitar):</span>
               {[
@@ -5125,6 +5131,9 @@ export default function SafePlayApp() {
 
           return (
             <section className="space-y-4">
+              <div className="rounded-xl bg-amber-50/90 border border-amber-200 px-3 py-1.5 text-[11px] font-medium text-amber-950">
+                💡 <strong>Guía rápida:</strong> Elige tu banco o caja, filtra por categoría, día y mes, y toca <strong>Ver cómo aplicar en caja</strong> en cada local.
+              </div>
               <div className="rounded-3xl border border-amber-200 bg-gradient-to-r from-amber-50 via-rose-50 to-purple-50 p-4 shadow-xs space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
@@ -5302,6 +5311,9 @@ export default function SafePlayApp() {
         {/* PLAYMATCH CON AVATAR TIPO IPHONE Y TELÉFONO AL HACER MATCH */}
         {pestana === "playmatch" && (
           <section className="space-y-4">
+            <div className="rounded-xl bg-rose-50/90 border border-rose-200 px-3 py-1.5 text-[11px] font-medium text-rose-950">
+              💡 <strong>Guía rápida:</strong> Conecta con familias verificadas de tu comuna o todo Chile para coordinar salidas seguras.
+            </div>
             <div className="bg-white border border-purple-100 rounded-2xl p-3 text-xs text-slate-700 flex flex-wrap items-center justify-between gap-2">
               <div className="space-y-0.5">
                 <p className="font-bold text-[#4C1D95]">
@@ -5700,6 +5712,9 @@ export default function SafePlayApp() {
         {/* LA TRIBU: GRUPOS, TIPS COMUNITARIOS Y CHAT EN VIVO */}
         {pestana === "tribu" && (
           <section className="space-y-4">
+            <div className="rounded-xl bg-emerald-50/90 border border-emerald-200 px-3 py-1.5 text-[11px] font-medium text-emerald-950">
+              💡 <strong>Guía rápida:</strong> Únete o crea grupos para compartir datos, resolver dudas y organizar panoramas en familia.
+            </div>
             <div className="bg-white rounded-2xl p-4 border border-purple-100 space-y-1.5">
               <div className="flex items-center gap-2 text-[#FF5A5F] font-bold text-sm">
                 <HeartHandshake className="w-5 h-5" />
