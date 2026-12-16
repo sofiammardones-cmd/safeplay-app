@@ -47,7 +47,7 @@ import {
   KeyRound,
 } from "lucide-react";
 
-type Categoria = "plaza" | "restaurante" | "juegos" | "comida";
+type Categoria = "plaza" | "trekking" | "restaurante" | "juegos" | "comida";
 type Pestana = "playmatch" | "explorar" | "mapa" | "tribu" | "descuentos";
 type ModoAcceso = "registro" | "login";
 
@@ -605,6 +605,222 @@ const LUGARES_INICIALES: Lugar[] = [
     bajoEstimulo: false,
     sombraCierre: true,
     resenas: [{ id: "r17", autor: "Bárbara M. (Verificada)", edadNino: "8+ años", estrellas: 4, positivo: "Juegos modernos frente al mar y buen acceso para coches.", negativo: "Viento costero.", alertasEntorno: [] }],
+  },
+  {
+    id: "tk1",
+    nombre: "Parque Natural Quebrada de Macul",
+    comuna: "Peñalolén",
+    categoria: "trekking",
+    rangoEdad: "0-3, 4-7, 8+",
+    esAlianzaMunicipal: true,
+    seguridadMunicipal: "Guardaparques municipales + Central 1461",
+    rampa: true,
+    banosBuenEstado: true,
+    mudador: false,
+    sillaBebe: false,
+    menuNinos: false,
+    aptoCeliacos: false,
+    bajoEstimulo: true,
+    sombraCierre: true,
+    resenas: [{ id: "rtk1", autor: "Camila V. (Verificada)", edadNino: "4-7 años", estrellas: 5, positivo: "Sendero inicial accesible, esteros seguros y contacto real con naturaleza.", negativo: "Llegar temprano en fin de semana por estacionamiento.", alertasEntorno: [] }],
+  },
+  {
+    id: "tk2",
+    nombre: "Parque Metropolitano · Cerro San Cristóbal",
+    comuna: "Providencia",
+    categoria: "trekking",
+    rangoEdad: "0-3, 4-7, 8+",
+    esAlianzaMunicipal: true,
+    seguridadMunicipal: "Seguridad Parquemet + Carabineros 133",
+    rampa: true,
+    banosBuenEstado: true,
+    mudador: true,
+    sillaBebe: false,
+    menuNinos: true,
+    aptoCeliacos: false,
+    bajoEstimulo: true,
+    sombraCierre: true,
+    resenas: [{ id: "rtk2", autor: "Rodrigo M. (Verificado)", edadNino: "4-7 años", estrellas: 5, positivo: "Rutas pavimentadas para coche, teleférico, plazas infantiles y miradores.", negativo: "Ciclistas rápidos en algunos tramos.", alertasEntorno: [] }],
+  },
+  {
+    id: "tk3",
+    nombre: "Parque Mahuida (Trekking Familiar)",
+    comuna: "La Reina",
+    categoria: "trekking",
+    rangoEdad: "0-3, 4-7, 8+",
+    esAlianzaMunicipal: true,
+    seguridadMunicipal: "Control de acceso municipal · Central La Reina",
+    rampa: true,
+    banosBuenEstado: true,
+    mudador: true,
+    sillaBebe: false,
+    menuNinos: true,
+    aptoCeliacos: false,
+    bajoEstimulo: true,
+    sombraCierre: true,
+    resenas: [{ id: "rtk3", autor: "Paula S. (Verificada)", edadNino: "4-7 años", estrellas: 5, positivo: "Ideal para subir cerro con niños, granja educativa y zonas de picnic.", negativo: "Cobro de entrada vehicular.", alertasEntorno: [] }],
+  },
+  {
+    id: "tk4",
+    nombre: "Parque Natural Aguas de Ramón",
+    comuna: "La Reina",
+    categoria: "trekking",
+    rangoEdad: "4-7, 8+",
+    esAlianzaMunicipal: true,
+    seguridadMunicipal: "Red Parque Cordillera · Registro de ingreso",
+    rampa: false,
+    banosBuenEstado: true,
+    mudador: false,
+    sillaBebe: false,
+    menuNinos: false,
+    aptoCeliacos: false,
+    bajoEstimulo: true,
+    sombraCierre: true,
+    resenas: [{ id: "rtk4", autor: "Tomás E. (Verificado)", edadNino: "4-7 años", estrellas: 5, positivo: "Sendero Canto del Agua perfecto para niños, puentes colgantes y sombra.", negativo: "Exige calzado con agarre.", alertasEntorno: [] }],
+  },
+  {
+    id: "tk5",
+    nombre: "Cerro Santa Lucía",
+    comuna: "Santiago",
+    categoria: "trekking",
+    rangoEdad: "4-7, 8+",
+    esAlianzaMunicipal: true,
+    seguridadMunicipal: "Vigilancia interna + Central 1406",
+    rampa: false,
+    banosBuenEstado: true,
+    mudador: false,
+    sillaBebe: false,
+    menuNinos: false,
+    aptoCeliacos: false,
+    bajoEstimulo: true,
+    sombraCierre: true,
+    resenas: [{ id: "rtk5", autor: "Valentina R. (Verificada)", edadNino: "8+ años", estrellas: 4, positivo: "Caminata corta en el centro con castillos y miradores.", negativo: "Muchas escaleras, no apto para coche.", alertasEntorno: [] }],
+  },
+  {
+    id: "tk6",
+    nombre: "Reserva Nacional Río Clarillo",
+    comuna: "Pirque",
+    categoria: "trekking",
+    rangoEdad: "0-3, 4-7, 8+",
+    esAlianzaMunicipal: true,
+    seguridadMunicipal: "CONAF · Guardaparques permanentes",
+    rampa: true,
+    banosBuenEstado: true,
+    mudador: false,
+    sillaBebe: false,
+    menuNinos: false,
+    aptoCeliacos: false,
+    bajoEstimulo: true,
+    sombraCierre: true,
+    resenas: [{ id: "rtk6", autor: "Marcela D. (Verificada)", edadNino: "0-3 años", estrellas: 5, positivo: "Sendero inclusivo junto al río, sombra y zonas tranquilas TEA.", negativo: "Requiere reserva previa en pasesparques.cl.", alertasEntorno: [] }],
+  },
+  {
+    id: "tk7",
+    nombre: "Parque Nacional La Campana",
+    comuna: "Olmué",
+    categoria: "trekking",
+    rangoEdad: "4-7, 8+",
+    esAlianzaMunicipal: true,
+    seguridadMunicipal: "CONAF · Control de senderos",
+    rampa: false,
+    banosBuenEstado: true,
+    mudador: false,
+    sillaBebe: false,
+    menuNinos: false,
+    aptoCeliacos: false,
+    bajoEstimulo: true,
+    sombraCierre: true,
+    resenas: [{ id: "rtk7", autor: "Andrés L. (Verificado)", edadNino: "8+ años", estrellas: 5, positivo: "Palma chilena y rutas familiares bien señalizadas.", negativo: "Llevar bastante agua en verano.", alertasEntorno: [] }],
+  },
+  {
+    id: "tk8",
+    nombre: "Parque Nacional Radal Siete Tazas",
+    comuna: "Molina",
+    categoria: "trekking",
+    rangoEdad: "0-3, 4-7, 8+",
+    esAlianzaMunicipal: true,
+    seguridadMunicipal: "CONAF · Miradores con barandas",
+    rampa: true,
+    banosBuenEstado: true,
+    mudador: false,
+    sillaBebe: false,
+    menuNinos: false,
+    aptoCeliacos: false,
+    bajoEstimulo: true,
+    sombraCierre: true,
+    resenas: [{ id: "rtk8", autor: "Javiera T. (Verificada)", edadNino: "4-7 años", estrellas: 5, positivo: "Pasarelas accesibles para ver los saltos de agua con niños.", negativo: "Supervisar cerca de los miradores.", alertasEntorno: [] }],
+  },
+  {
+    id: "tk9",
+    nombre: "Monumento Natural Cerro Ñielol",
+    comuna: "Temuco",
+    categoria: "trekking",
+    rangoEdad: "0-3, 4-7, 8+",
+    esAlianzaMunicipal: true,
+    seguridadMunicipal: "CONAF · Central Temuco 1402",
+    rampa: true,
+    banosBuenEstado: true,
+    mudador: false,
+    sillaBebe: false,
+    menuNinos: false,
+    aptoCeliacos: false,
+    bajoEstimulo: true,
+    sombraCierre: true,
+    resenas: [{ id: "rtk9", autor: "Constanza R. (Verificada)", edadNino: "4-7 años", estrellas: 5, positivo: "Bosque nativo dentro de la ciudad, muy tranquilo para niños.", negativo: "Barro tras días de lluvia.", alertasEntorno: [] }],
+  },
+  {
+    id: "tk10",
+    nombre: "Parque Nacional Vicente Pérez Rosales",
+    comuna: "Puerto Varas",
+    categoria: "trekking",
+    rangoEdad: "0-3, 4-7, 8+",
+    esAlianzaMunicipal: true,
+    seguridadMunicipal: "CONAF · Pasarelas universales",
+    rampa: true,
+    banosBuenEstado: true,
+    mudador: true,
+    sillaBebe: false,
+    menuNinos: false,
+    aptoCeliacos: false,
+    bajoEstimulo: true,
+    sombraCierre: true,
+    resenas: [{ id: "rtk10", autor: "Ignacio V. (Verificado)", edadNino: "0-3 años", estrellas: 5, positivo: "Pasarelas adaptadas para coche y silla de ruedas en Saltos del Petrohué.", negativo: "Alta afluencia en enero y febrero.", alertasEntorno: [] }],
+  },
+  {
+    id: "tk11",
+    nombre: "Parque Oncol (Selva Valdiviana)",
+    comuna: "Valdivia",
+    categoria: "trekking",
+    rangoEdad: "4-7, 8+",
+    esAlianzaMunicipal: true,
+    seguridadMunicipal: "Administración Parque Oncol · Registro ingreso",
+    rampa: false,
+    banosBuenEstado: true,
+    mudador: false,
+    sillaBebe: false,
+    menuNinos: false,
+    aptoCeliacos: false,
+    bajoEstimulo: true,
+    sombraCierre: true,
+    resenas: [{ id: "rtk11", autor: "Daniela P. (Verificada)", edadNino: "8+ años", estrellas: 5, positivo: "Senderos educativos y miradores increíbles entre árboles nativos.", negativo: "Llevar abrigo por altura.", alertasEntorno: [] }],
+  },
+  {
+    id: "tk12",
+    nombre: "Parque Nacional Torres del Paine (Senderos Base)",
+    comuna: "Puerto Natales",
+    categoria: "trekking",
+    rangoEdad: "4-7, 8+",
+    esAlianzaMunicipal: true,
+    seguridadMunicipal: "CONAF · Guardaparques permanentes",
+    rampa: true,
+    banosBuenEstado: true,
+    mudador: false,
+    sillaBebe: false,
+    menuNinos: false,
+    aptoCeliacos: false,
+    bajoEstimulo: true,
+    sombraCierre: true,
+    resenas: [{ id: "rtk12", autor: "Bárbara M. (Verificada)", edadNino: "8+ años", estrellas: 5, positivo: "Miradores cortos accesibles en vehículo y senderos familiares.", negativo: "Viento fuerte, ir bien abrigados.", alertasEntorno: [] }],
   },
 ];
 
@@ -2718,6 +2934,36 @@ export default function SafePlayApp() {
               comunaActiva={comunaFiltro}
               regionActiva={regionFiltro}
               lugaresLocales={lugaresFiltradosYOrdenados}
+              onLugaresOSMDetectados={(detectados) => {
+                setLugares((prev) => {
+                  const existentes = new Set(prev.map((x) => `${x.nombre.toLowerCase()}-${x.comuna.toLowerCase()}`));
+                  const nuevosAgregar: Lugar[] = [];
+                  for (const d of detectados) {
+                    const k = `${d.nombre.toLowerCase()}-${d.comuna.toLowerCase()}`;
+                    if (existentes.has(k)) continue;
+                    existentes.add(k);
+                    const seg = obtenerConexionSeguridadYCarabineros(d.comuna);
+                    nuevosAgregar.push({
+                      id: d.id,
+                      nombre: d.nombre,
+                      comuna: d.comuna,
+                      categoria: d.categoria,
+                      rangoEdad: "0-3, 4-7, 8+",
+                      seguridadMunicipal: `${seg.canalSeguridad} · Central ${seg.telefonoSeguridad}`,
+                      rampa: true,
+                      banosBuenEstado: false,
+                      mudador: false,
+                      sillaBebe: false,
+                      menuNinos: false,
+                      aptoCeliacos: false,
+                      bajoEstimulo: d.categoria === "trekking",
+                      sombraCierre: true,
+                      resenas: [],
+                    });
+                  }
+                  return nuevosAgregar.length > 0 ? [...prev, ...nuevosAgregar] : prev;
+                });
+              }}
               onAgregarLugarDesdeMapa={(nuevo) => {
                 setLugares((prev) => {
                   if (prev.some((l) => l.nombre.toLowerCase() === nuevo.nombre.toLowerCase() && l.comuna === nuevo.comuna)) {
@@ -2882,9 +3128,35 @@ export default function SafePlayApp() {
               )}
             </div>
 
+            <div className="flex flex-wrap items-center justify-between gap-2 bg-white rounded-2xl p-3 border border-purple-100">
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  { id: "todas", label: "Plazas y Trekking" },
+                  { id: "plaza", label: "🌳 Solo Plazas" },
+                  { id: "trekking", label: "⛰️ Trekking y Naturaleza" },
+                ].map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setCategoria(opt.id)}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
+                      categoria === opt.id
+                        ? "bg-[#06B6D4] text-white"
+                        : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+              <span className="text-[11px] font-bold text-slate-600">
+                {lugaresFiltradosYOrdenados.filter((l) => l.categoria === "plaza" || l.categoria === "trekking").length} espacios visibles
+              </span>
+            </div>
+
             <div className="space-y-3">
               {lugaresFiltradosYOrdenados
-                .filter((l) => l.categoria === "plaza")
+                .filter((l) => l.categoria === "plaza" || l.categoria === "trekking")
                 .map((plaza, index) => {
                   const prom = calcularPromedio(plaza);
                   const seg = SEGURIDAD_COMUNAL[plaza.comuna];
@@ -2993,35 +3265,7 @@ export default function SafePlayApp() {
                 type="text"
                 value={busqueda}
                 onChange={(e) => setBusqueda(e.target.value)}
-                />
-                <button
-                  type="button"
-                  onClick={async () => {
-                    setBuscandoGoogleMaps(true);
-                    try {
-                      const comunaQ = comunaFiltro === "Todas" ? "Macul" : comunaFiltro;
-                      const regionQ = regionFiltro === "Todas" ? "Metropolitana de Santiago" : regionFiltro;
-                      const params = new URLSearchParams({
-                        comuna: comunaQ,
-                        region: regionQ,
-                        categoria: nuevoLugarCategoria || "plaza",
-                        q: busqueda || "",
-                      });
-                      const r = await fetch(`/api/google-places-chile?${params.toString()}`);
-                      const d = await r.json();
-                      if (d?.ok && Array.isArray(d.lugares)) {
-                        setResultadosGoogleMaps(d.lugares);
-                      }
-                    } finally {
-                      setBuscandoGoogleMaps(false);
-                    }
-                  }}
-                  className="rounded-xl bg-[#6D28D9] px-3 py-2 text-xs font-bold text-white hover:bg-[#5B21B6] cursor-pointer shrink-0"
-                >
-                  {buscandoGoogleMaps ? "Buscando..." : "Google Maps"}
-                </button>
-                <input type="hidden" name="googleMapsAncla"
-                placeholder="Buscar plaza, restaurante, local de comida o parque..."
+                placeholder="Buscar plaza, cerro/trekking, restaurante o tienda de comida..."
                 className="w-full pl-9 pr-3 py-2.5 text-xs bg-white border border-purple-100 rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#6D28D9]"
               />
             </div>
@@ -3029,10 +3273,11 @@ export default function SafePlayApp() {
             <div className="flex gap-2 overflow-x-auto pb-1">
               {[
                 { id: "todas", label: "Todo" },
-                { id: "plaza", label: "Plazas" },
-                { id: "restaurante", label: "Restaurantes" },
-                { id: "comida", label: "Tiendas comida" },
-                { id: "juegos", label: "Juegos y parques" },
+                { id: "plaza", label: "🌳 Plazas y Parques" },
+                { id: "trekking", label: "⛰️ Trekking y Naturaleza" },
+                { id: "restaurante", label: "🍽️ Restaurantes" },
+                { id: "comida", label: "🥐 Tiendas comida" },
+                { id: "juegos", label: "🎠 Juegos infantiles" },
               ].map((cat) => (
                 <button
                   key={cat.id}
@@ -3170,168 +3415,6 @@ export default function SafePlayApp() {
                   </div>
                 </div>
               )}
-              <div className="mb-4 space-y-3">
-                <div className="rounded-3xl border border-amber-200 bg-gradient-to-r from-amber-50 via-rose-50 to-purple-50 p-4 shadow-2xs space-y-2.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="text-sm font-extrabold text-slate-900">
-                      💳 Radar de Descuentos Familiares (Bancos, Cajas y Locales en Chile)
-                    </h3>
-                    <span className="text-[11px] font-bold bg-white text-purple-800 px-2.5 py-1 rounded-full border border-purple-200">
-                      Sin pedir datos de tarjeta · Solo marca tus convenios
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {[
-                      "BancoEstado",
-                      "Banco de Chile",
-                      "Santander",
-                      "BCI",
-                      "CMR Falabella",
-                      "Itaú",
-                      "Scotiabank",
-                      "Caja Los Andes",
-                      "Caja La Araucana",
-                    ].map((banco) => {
-                      const activo = tarjetasSeleccionadas.includes(banco);
-                      return (
-                        <button
-                          key={banco}
-                          type="button"
-                          onClick={() =>
-                            setTarjetasSeleccionadas((prev) =>
-                              prev.includes(banco) ? prev.filter((b) => b !== banco) : [...prev, banco]
-                            )
-                          }
-                          className={`px-2.5 py-1.5 rounded-xl text-xs font-extrabold border-b-4 transition-all active:translate-y-0.5 active:border-b-0 cursor-pointer flex items-center gap-1.5 ${
-                            activo
-                              ? "bg-amber-500 border-amber-700 text-white shadow-2xs"
-                              : "bg-white border-slate-300 text-slate-700 hover:bg-amber-50"
-                          }`}
-                        >
-                          <span>{activo ? "☑" : "☐"}</span>
-                          <span>{banco}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
-                    {[
-                      {
-                        nombre: "Parque Natural Quebrada de Macul",
-                        zona: "Peñalolén / Macul · RM",
-                        edad: "Desde 3 años",
-                        dificultad: "Fácil / Familiar",
-                        peligrosidad: "Baja",
-                        badges: ["🦊 Cuidado fauna", "🔥🚫 Prohibido fuego", "🏞️ Esteros", "♿ Tramo inicial accesible"],
-                      },
-                      {
-                        nombre: "Santuario Cascada de las Ánimas",
-                        zona: "San José de Maipo · RM",
-                        edad: "Desde 4 años",
-                        dificultad: "Fácil a Moderada",
-                        peligrosidad: "Moderada (supervisión río)",
-                        badges: ["💦 Cascadas", "🏞️ Río Maipo", "⛺ Zona camping", "🔥🚫 Fuego solo en fogón autorizado"],
-                      },
-                      {
-                        nombre: "Reserva Nacional Río Clarillo",
-                        zona: "Pirque · RM",
-                        edad: "Desde 3 años",
-                        dificultad: "Fácil / Familiar",
-                        peligrosidad: "Baja",
-                        badges: ["🦊 Fauna protegida", "🔥🚫 Prohibido fuego", "🏞️ Sendero río", "🧺 Zonas de picnic"],
-                      },
-                      {
-                        nombre: "Monumento Natural Pichasca",
-                        zona: "Río Hurtado · Coquimbo",
-                        edad: "Desde 4 años",
-                        dificultad: "Fácil / Familiar",
-                        peligrosidad: "Baja",
-                        badges: ["🪨 Fósiles y geología", "🔥🚫 Prohibido fuego", "☀️ Llevar agua y bloqueador", "👨‍👩‍👧 Sendero guiado"],
-                      },
-                      {
-                        nombre: "Reserva Nacional Pingüino de Humboldt",
-                        zona: "La Higuera / Freirina · Coquimbo y Atacama",
-                        edad: "Desde 5 años",
-                        dificultad: "Fácil / Familiar",
-                        peligrosidad: "Moderada (borde costero)",
-                        badges: ["🐧 Fauna marina", "🌊 Borde costero", "🔥🚫 Prohibido fuego", "🔭 Avistamiento"],
-                      },
-                      {
-                        nombre: "Parque Nacional La Campana",
-                        zona: "Olmué / Hijuelas · Valparaíso",
-                        edad: "Desde 5 años",
-                        dificultad: "Fácil a Moderada",
-                        peligrosidad: "Moderada (senderos con pendiente)",
-                        badges: ["🌴 Palma chilena", "🔥🚫 Prohibido fuego", "🧭 Senderos señalizados", "💧 Llevar hidratación"],
-                      },
-                      {
-                        nombre: "Reserva Nacional Altos de Lircay",
-                        zona: "San Clemente · Maule",
-                        edad: "Desde 4 años",
-                        dificultad: "Fácil a Moderada",
-                        peligrosidad: "Baja a Moderada",
-                        badges: ["🌲 Bosque nativo", "🔥🚫 Prohibido fuego", "🏞️ Sendero Venado", "🐦 Avistamiento aves"],
-                      },
-                      {
-                        nombre: "Parque Nacional Radal Siete Tazas",
-                        zona: "Molina · Maule",
-                        edad: "Desde 4 años",
-                        dificultad: "Fácil / Familiar",
-                        peligrosidad: "Moderada (zonas de agua)",
-                        badges: ["💦 Saltos y pozones", "🔥🚫 Prohibido fuego", "🌲 Senderos cortos", "👨‍👩‍👧 Miradores familiares"],
-                      },
-                      {
-                        nombre: "Parque Nacional Conguillío",
-                        zona: "Curacautín / Melipeuco · Araucanía",
-                        edad: "Desde 4 años",
-                        dificultad: "Fácil / Familiar",
-                        peligrosidad: "Baja",
-                        badges: ["🌲 Araucarias milenarias", "🏔️ Sierra Nevada", "🔥🚫 Prohibido fuego", "♿ Senderos habilitados"],
-                      },
-                      {
-                        nombre: "Parque Nacional Vicente Pérez Rosales",
-                        zona: "Puerto Varas / Cochamó · Los Lagos",
-                        edad: "Desde 3 años",
-                        dificultad: "Fácil / Familiar",
-                        peligrosidad: "Baja",
-                        badges: ["💦 Saltos del Petrohué", "🏞️ Lago Todos los Santos", "🔥🚫 Prohibido fuego", "♿ Pasarelas accesibles"],
-                      },
-                      {
-                        nombre: "Parque Nacional Llanquihue",
-                        zona: "Puerto Montt / Puerto Varas · Los Lagos",
-                        edad: "Desde 6 años",
-                        dificultad: "Moderada",
-                        peligrosidad: "Moderada (clima cambiante)",
-                        badges: ["🌋 Volcán Calbuco", "🌲 Bosque templado", "🔥🚫 Prohibido fuego", "🧥 Ropa de abrigo"],
-                      },
-                      {
-                        nombre: "Parque Nacional Torres del Paine",
-                        zona: "Torres del Paine · Magallanes",
-                        edad: "Desde 6 años",
-                        dificultad: "Fácil a Moderada (senderos base)",
-                        peligrosidad: "Moderada (viento y clima)",
-                        badges: ["🏔️ Miradores icónicos", "🦊 Cuidado fauna", "🔥🚫 Prohibido fuego", "🧭 Caminatas cortas"],
-                      },
-                    ].map((tr) => (
-                      <div key={tr.nombre} className="rounded-2xl border border-teal-200 bg-white p-3 space-y-1.5">
-                        <p className="text-xs font-extrabold text-slate-900">{tr.nombre}</p>
-                        <p className="text-[11px] text-slate-600">{tr.zona}</p>
-                        <p className="text-[11px] font-semibold text-teal-800">{tr.edad} · {tr.dificultad}</p>
-                        <p className="text-[11px] text-amber-800">Riesgo: {tr.peligrosidad}</p>
-                        <div className="flex flex-wrap gap-1 pt-1">
-                          {tr.badges.map((b) => (
-                            <span key={b} className="text-[10px] bg-teal-50 text-teal-900 px-2 py-0.5 rounded-full border border-teal-200">
-                              {b}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
               {lugaresFiltradosYOrdenados.map((lugar) => {
                 const prom = calcularPromedio(lugar);
                 return (
@@ -3595,6 +3678,179 @@ export default function SafePlayApp() {
                 {esReclamoFormal ? "Emitir reclamo formal con folio" : "Publicar evaluación"}
               </button>
             </form>
+          </section>
+        )}
+
+        {/* DESCUENTOS BANCARIOS, CAJAS Y ALIANZAS EN LÍNEA */}
+        {pestana === "descuentos" && (
+          <section className="space-y-4">
+            <div className="rounded-3xl border border-amber-200 bg-gradient-to-r from-amber-50 via-rose-50 to-purple-50 p-4 shadow-xs space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-base font-extrabold text-slate-900">
+                    💳 Descuentos Familiares en Línea (Bancos y Cajas de Chile)
+                  </h2>
+                  <p className="text-xs text-slate-600 mt-0.5">
+                    Marca tus tarjetas o cajas de compensación para ver tus beneficios vigentes y abrir los portales oficiales en línea (sin ingresar claves ni números de tarjeta).
+                  </p>
+                </div>
+                <span className="text-[11px] font-bold bg-white text-purple-800 px-2.5 py-1 rounded-full border border-purple-200">
+                  {tarjetasSeleccionadas.length} seleccionadas
+                </span>
+              </div>
+
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  "BancoEstado",
+                  "Banco de Chile",
+                  "Santander",
+                  "BCI",
+                  "CMR Falabella",
+                  "Itaú",
+                  "Scotiabank",
+                  "Caja Los Andes",
+                  "Caja La Araucana",
+                ].map((banco) => {
+                  const activo = tarjetasSeleccionadas.includes(banco);
+                  return (
+                    <button
+                      key={banco}
+                      type="button"
+                      onClick={() =>
+                        setTarjetasSeleccionadas((prev) =>
+                          prev.includes(banco) ? prev.filter((b) => b !== banco) : [...prev, banco]
+                        )
+                      }
+                      className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border-b-4 transition-all active:translate-y-0.5 active:border-b-0 cursor-pointer flex items-center gap-1.5 ${
+                        activo
+                          ? "bg-amber-500 border-amber-700 text-white shadow-2xs"
+                          : "bg-white border-slate-300 text-slate-700 hover:bg-amber-50"
+                      }`}
+                    >
+                      <span>{activo ? "☑" : "☐"}</span>
+                      <span>{banco}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {[
+                {
+                  entidad: "BancoEstado",
+                  resumen: "Descuentos con CuentaRUT y tarjetas BancoEstado en comida familiar, farmacias, cines y panoramas.",
+                  beneficios: ["Hasta 30% dcto. en restaurantes seleccionados", "2x1 o rebaja en entradas de cine y parques", "Descuentos en farmacias y colaciones"],
+                  url: "https://www.bancoestado.cl/content/bancoestado-public/cl/es/home/personas/beneficios.html",
+                  color: "border-orange-200 bg-orange-50/40",
+                },
+                {
+                  entidad: "Banco de Chile",
+                  resumen: "Programa Beneficios Chile: días de descuento en gastronomía, entretención infantil y viajes.",
+                  beneficios: ["20% a 40% dcto. en restaurantes por día de semana", "Descuentos en parques y centros familiares", "Cuotas sin interés en equipamiento infantil"],
+                  url: "https://portales.bancochile.cl/personas/beneficios",
+                  color: "border-blue-200 bg-blue-50/40",
+                },
+                {
+                  entidad: "Santander",
+                  resumen: "Beneficios Santander en gastronomía, cafés familiares, cines y panoramas en todo Chile.",
+                  beneficios: ["Hasta 40% dcto. en locales adheridos", "Beneficios en cadenas de cine y juegos", "Descuentos en supermercados y farmacias"],
+                  url: "https://banco.santander.cl/beneficios",
+                  color: "border-rose-200 bg-rose-50/40",
+                },
+                {
+                  entidad: "BCI",
+                  resumen: "BciPlus+ y Vivir con Beneficios: cashback y rebajas en restaurantes, parques y comercios.",
+                  beneficios: ["Cashback en restaurantes y cafés", "Descuentos en actividades recreativas", "Promociones semanales en BciPlus+"],
+                  url: "https://www.bci.cl/personas/beneficios",
+                  color: "border-emerald-200 bg-emerald-50/40",
+                },
+                {
+                  entidad: "CMR Falabella",
+                  resumen: "Oportunidades Únicas CMR en cines, comida rápida/familiar, vestuario infantil y parques.",
+                  beneficios: ["Descuentos exclusivos en cine y comida", "Canje CMR Puntos en panoramas", "Rebajas en tiendas de niños y deportes"],
+                  url: "https://www.bancofalabella.cl/descuentos",
+                  color: "border-lime-200 bg-lime-50/40",
+                },
+                {
+                  entidad: "Itaú",
+                  resumen: "Beneficios Itaú en restaurantes familiares, cafeterías, cultura y panoramas al aire libre.",
+                  beneficios: ["Hasta 30% dcto. en gastronomía", "Beneficios en teatros y museos", "Promociones en cafeterías adheridas"],
+                  url: "https://www.itau.cl/personas/beneficios",
+                  color: "border-amber-200 bg-amber-50/40",
+                },
+                {
+                  entidad: "Scotiabank",
+                  resumen: "Scotia Club y descuentos por día en restaurantes, entretenimiento y compras familiares.",
+                  beneficios: ["Días de descuento en restaurantes", "Beneficios en entretención y cine", "Pesos Scotia canjeables en panoramas"],
+                  url: "https://www.scotiabankchile.cl/Personas/Beneficios",
+                  color: "border-red-200 bg-red-50/40",
+                },
+                {
+                  entidad: "Caja Los Andes",
+                  resumen: "Convenios en parques recreativos, centros turísticos, farmacias, cine y actividades infantiles.",
+                  beneficios: ["Entradas rebajadas a parques y piscinas", "Descuentos en cines y centros de juegos", "Convenios en salud y farmacias"],
+                  url: "https://www.cajalosandes.cl/beneficios",
+                  color: "border-cyan-200 bg-cyan-50/40",
+                },
+                {
+                  entidad: "Caja La Araucana",
+                  resumen: "Red de beneficios familiares en recreación, parques, restaurantes y panoramas en todo Chile.",
+                  beneficios: ["Descuentos en parques y trekking", "Convenios en cines y entretención", "Rebajas en comercios familiares"],
+                  url: "https://www.laaraucana.cl/beneficios/",
+                  color: "border-purple-200 bg-purple-50/40",
+                },
+              ]
+                .filter((b) => tarjetasSeleccionadas.length === 0 || tarjetasSeleccionadas.includes(b.entidad))
+                .map((b) => (
+                  <div key={b.entidad} className={`rounded-2xl border p-4 space-y-2.5 bg-white shadow-2xs ${b.color}`}>
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="font-extrabold text-sm text-slate-900">{b.entidad}</h3>
+                      <span className="text-[10px] font-bold bg-white px-2 py-0.5 rounded-full border border-slate-200 text-slate-700">
+                        Vigente en línea
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-600">{b.resumen}</p>
+                    <ul className="space-y-1 text-[11px] text-slate-700">
+                      {b.beneficios.map((item) => (
+                        <li key={item}>✓ {item}</li>
+                      ))}
+                    </ul>
+                    <a
+                      href={b.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center justify-center w-full rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold py-2 px-3 transition"
+                    >
+                      Ver descuentos en línea de {b.entidad} ↗
+                    </a>
+                  </div>
+                ))}
+            </div>
+
+            <div className="bg-white rounded-2xl p-4 border border-teal-200 space-y-2.5">
+              <h3 className="font-extrabold text-sm text-teal-900">
+                🏪 Locales y Comercios con Sello SafePlay Pro
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {lugares
+                  .filter((l) => l.selloSafePlayPro || l.esAlianzaMunicipal)
+                  .slice(0, 6)
+                  .map((l) => (
+                    <div key={l.id} className="rounded-xl border border-slate-200 p-3 text-xs space-y-1 bg-slate-50/70">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-bold text-slate-900">{l.nombre}</span>
+                        <span className="text-[10px] font-bold bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full">
+                          {l.comuna}
+                        </span>
+                      </div>
+                      <p className="text-slate-600">
+                        {l.beneficioComercio || l.seguridadMunicipal}
+                      </p>
+                    </div>
+                  ))}
+              </div>
+            </div>
           </section>
         )}
 

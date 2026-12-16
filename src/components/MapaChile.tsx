@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import L from "leaflet";
-import { MapPin, RefreshCw, Plus } from "lucide-react";
+import { MapPin, RefreshCw, Plus, Mountain } from "lucide-react";
 
 export interface LugarMapa {
   id: string;
@@ -22,7 +22,8 @@ interface Props {
   comunaActiva: string;
   regionActiva: string;
   lugaresLocales: LugarMapa[];
-  onAgregarLugarDesdeMapa?: (lugar: { nombre: string; comuna: string; lat: number; lng: number }) => void;
+  onLugaresOSMDetectados?: (lugares: Array<{ id: string; nombre: string; comuna: string; categoria: "plaza" | "trekking"; lat: number; lng: number }>) => void;
+  onAgregarLugarDesdeMapa?: (lugar: { nombre: string; comuna: string; categoria: "plaza" | "trekking"; lat: number; lng: number }) => void;
 }
 
 const COORDS_BASE_COMUNAS: Record<string, [number, number]> = {
@@ -38,6 +39,10 @@ const COORDS_BASE_COMUNAS: Record<string, [number, number]> = {
   Huechuraba: [-33.3746, -70.6356],
   "Colina / Chicureo": [-33.285, -70.658],
   Colina: [-33.202, -70.675],
+  Pirque: [-33.6333, -70.55],
+  "San José de Maipo": [-33.6417, -70.3522],
+  "La Reina": [-33.444, -70.543],
+  "Lo Barnechea": [-33.352, -70.517],
   Arica: [-18.4783, -70.3126],
   Iquique: [-20.2307, -70.1357],
   Antofagasta: [-23.6509, -70.3975],
@@ -53,6 +58,7 @@ const COORDS_BASE_COMUNAS: Record<string, [number, number]> = {
   Temuco: [-38.7359, -72.5904],
   Valdivia: [-39.8142, -73.2459],
   "Puerto Montt": [-41.4693, -72.9424],
+  "Puerto Varas": [-41.3167, -72.9833],
   Coyhaique: [-45.5752, -72.0662],
   "Punta Arenas": [-53.1638, -70.9171],
 };
@@ -61,6 +67,7 @@ export default function MapaChile({
   comunaActiva,
   regionActiva,
   lugaresLocales,
+  onLugaresOSMDetectados,
   onAgregarLugarDesdeMapa,
 }: Props) {
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
@@ -71,7 +78,6 @@ export default function MapaChile({
   const [cargandoOSM, setCargandoOSM] = useState<boolean>(false);
   const [infoEstado, setInfoEstado] = useState<string>("");
 
-  // Cargar CSS de Leaflet una sola vez
   useEffect(() => {
     const id = "leaflet-css-cdn";
     if (!document.getElementById(id)) {
@@ -83,14 +89,13 @@ export default function MapaChile({
     }
   }, []);
 
-  // Inicializar mapa Leaflet
   useEffect(() => {
     if (!mapContainerRef.current || mapInstanceRef.current) return;
 
     const initialCenter = COORDS_BASE_COMUNAS[comunaActiva] || COORDS_BASE_COMUNAS.Todas;
     const map = L.map(mapContainerRef.current, {
       center: initialCenter,
-      zoom: comunaActiva === "Todas" ? 11 : 14,
+      zoom: comunaActiva === "Todas" ? 11 : 13,
       scrollWheelZoom: true,
     });
 
@@ -114,11 +119,10 @@ export default function MapaChile({
     };
   }, []);
 
-  // Buscar plazas reales de OpenStreetMap para la comuna seleccionada
-  const cargarPlazasChileOSM = async (comuna: string) => {
+  const cargarPlazasYTrekkingOSM = async (comuna: string) => {
     const targetComuna = comuna === "Todas" ? "Macul" : comuna;
     setCargandoOSM(true);
-    setInfoEstado(`Buscando plazas en ${targetComuna}, Chile...`);
+    setInfoEstado(`Buscando plazas, parques y trekking en ${targetComuna}...`);
 
     try {
       let center = COORDS_BASE_COMUNAS[targetComuna];
@@ -135,22 +139,23 @@ export default function MapaChile({
         }
       }
 
-      if (!center) {
-        center = [-33.4489, -70.6693];
-      }
+      if (!center) center = [-33.4489, -70.6693];
 
       if (mapInstanceRef.current) {
-        mapInstanceRef.current.setView(center, comuna === "Todas" ? 12 : 14);
+        mapInstanceRef.current.setView(center, comuna === "Todas" ? 12 : 13);
       }
 
       const [lat, lng] = center;
       const overpassQuery = `
-        [out:json][timeout:12];
+        [out:json][timeout:14];
         (
-          node["leisure"~"park|playground"](around:3500,${lat},${lng});
-          way["leisure"~"park|playground"](around:3500,${lat},${lng});
+          node["leisure"~"park|playground|nature_reserve"](around:5000,${lat},${lng});
+          way["leisure"~"park|playground|nature_reserve"](around:5000,${lat},${lng});
+          node["natural"="peak"](around:9000,${lat},${lng});
+          node["tourism"="viewpoint"](around:7000,${lat},${lng});
+          way["highway"="path"]["sac_scale"](around:8000,${lat},${lng});
         );
-        out center 40;
+        out center 60;
       `;
 
       const ovRes = await fetch("https://overpass-api.de/api/interpreter", {
@@ -163,6 +168,7 @@ export default function MapaChile({
       const ovData = await ovRes.json();
 
       const nuevos: LugarMapa[] = [];
+      const paraLista: Array<{ id: string; nombre: string; comuna: string; categoria: "plaza" | "trekking"; lat: number; lng: number }> = [];
       const vistos = new Set<string>();
 
       for (const el of ovData?.elements || []) {
@@ -170,43 +176,71 @@ export default function MapaChile({
         const elLng = el.lon ?? el.center?.lon;
         if (!elLat || !elLng) continue;
 
+        const tags = el.tags || {};
+        const esTrekking =
+          tags.natural === "peak" ||
+          tags.leisure === "nature_reserve" ||
+          tags.tourism === "viewpoint" ||
+          Boolean(tags.sac_scale);
+
         const nombre =
-          el.tags?.name ||
-          (el.tags?.leisure === "playground" ? `Juegos Infantiles (${targetComuna})` : `Plaza / Parque (${targetComuna})`);
+          tags.name ||
+          (esTrekking
+            ? `Sendero / Mirador (${targetComuna})`
+            : tags.leisure === "playground"
+            ? `Juegos Infantiles (${targetComuna})`
+            : `Plaza / Parque (${targetComuna})`);
 
         const key = `${nombre.toLowerCase()}-${elLat.toFixed(3)}`;
         if (vistos.has(key)) continue;
         vistos.add(key);
 
+        const cat: "plaza" | "trekking" = esTrekking ? "trekking" : "plaza";
+        const id = `osm-${el.type}-${el.id}`;
+
         nuevos.push({
-          id: `osm-${el.type}-${el.id}`,
+          id,
           nombre,
           comuna: targetComuna,
-          categoria: "plaza",
+          categoria: cat,
           lat: elLat,
           lng: elLng,
           desdeOSM: true,
         });
+
+        if (tags.name) {
+          paraLista.push({
+            id,
+            nombre,
+            comuna: targetComuna,
+            categoria: cat,
+            lat: elLat,
+            lng: elLng,
+          });
+        }
       }
 
       setPlazasOSM(nuevos);
+      if (paraLista.length > 0 && onLugaresOSMDetectados) {
+        onLugaresOSMDetectados(paraLista);
+      }
+
       setInfoEstado(
         nuevos.length > 0
-          ? `${nuevos.length} plazas y parques encontrados en ${targetComuna} (OpenStreetMap).`
-          : `Mostrando puntos guardados en ${targetComuna}.`
+          ? `${nuevos.length} plazas, parques y cerros en ${targetComuna}`
+          : `Mostrando puntos guardados en ${targetComuna}`
       );
     } catch {
-      setInfoEstado(`Mostrando plazas guardadas de ${targetComuna}.`);
+      setInfoEstado(`Mostrando plazas y parques guardados de ${targetComuna}`);
     } finally {
       setCargandoOSM(false);
     }
   };
 
   useEffect(() => {
-    cargarPlazasChileOSM(comunaActiva);
+    cargarPlazasYTrekkingOSM(comunaActiva);
   }, [comunaActiva, regionActiva]);
 
-  // Dibujar marcadores en Leaflet
   useEffect(() => {
     const layer = markersLayerRef.current;
     if (!layer) return;
@@ -217,8 +251,8 @@ export default function MapaChile({
         const fallback = COORDS_BASE_COMUNAS[l.comuna] || [-33.4489, -70.6693];
         return {
           ...l,
-          lat: l.lat ?? fallback[0] + (Math.random() - 0.5) * 0.012,
-          lng: l.lng ?? fallback[1] + (Math.random() - 0.5) * 0.012,
+          lat: l.lat ?? fallback[0],
+          lng: l.lng ?? fallback[1],
         };
       }),
       ...plazasOSM,
@@ -226,22 +260,26 @@ export default function MapaChile({
 
     todos.forEach((lugar) => {
       if (!lugar.lat || !lugar.lng) return;
-      const color = lugar.desdeOSM ? "#0EA5E9" : "#6D28D9";
+      const esTrek = lugar.categoria === "trekking";
+      const color = esTrek ? "#059669" : lugar.desdeOSM ? "#0EA5E9" : "#6D28D9";
+
       const marker = L.circleMarker([lugar.lat, lugar.lng], {
         radius: lugar.desdeOSM ? 7 : 9,
         fillColor: color,
         color: "#FFFFFF",
         weight: 2,
         opacity: 1,
-        fillOpacity: 0.9,
+        fillOpacity: 0.92,
       });
 
-      const badge = lugar.desdeOSM
-        ? `<span style="font-size:10px;background:#E0F2FE;color:#0369A1;padding:2px 6px;border-radius:999px;font-weight:700;">Mapa Chile (OSM)</span>`
-        : `<span style="font-size:10px;background:#EDE9FE;color:#5B21B6;padding:2px 6px;border-radius:999px;font-weight:700;">Verificado SafePlay</span>`;
+      const badge = esTrek
+        ? `<span style="font-size:10px;background:#D1FAE5;color:#065F46;padding:2px 6px;border-radius:999px;font-weight:700;">⛰️ Zona Trekking / Naturaleza</span>`
+        : lugar.desdeOSM
+        ? `<span style="font-size:10px;background:#E0F2FE;color:#0369A1;padding:2px 6px;border-radius:999px;font-weight:700;">🌳 Plaza Chile (OSM)</span>`
+        : `<span style="font-size:10px;background:#EDE9FE;color:#5B21B6;padding:2px 6px;border-radius:999px;font-weight:700;">🛡️ Verificado SafePlay</span>`;
 
       marker.bindPopup(`
-        <div style="min-width:170px;font-family:sans-serif;">
+        <div style="min-width:180px;font-family:sans-serif;">
           ${badge}
           <div style="font-weight:800;font-size:13px;margin-top:4px;color:#0F172A;">${lugar.nombre}</div>
           <div style="font-size:11px;color:#475569;margin-top:2px;">📍 ${lugar.comuna}, Chile</div>
@@ -254,37 +292,40 @@ export default function MapaChile({
 
   return (
     <div className="bg-white rounded-2xl border border-cyan-200 overflow-hidden shadow-xs">
-      <div className="px-4 py-2.5 bg-gradient-to-r from-cyan-50 to-purple-50 border-b border-cyan-100 flex flex-wrap items-center justify-between gap-2">
+      <div className="px-4 py-2.5 bg-gradient-to-r from-cyan-50 via-emerald-50 to-purple-50 border-b border-cyan-100 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs font-extrabold text-slate-800">
           <MapPin className="w-4 h-4 text-[#06B6D4]" />
-          <span>Mapa Interactivo de Plazas en Todo Chile</span>
+          <span>Mapa de Plazas, Parques y Zonas de Trekking en Chile</span>
         </div>
         <div className="flex items-center gap-2">
           <span className="text-[11px] font-semibold text-slate-600">{infoEstado}</span>
           <button
             type="button"
-            onClick={() => cargarPlazasChileOSM(comunaActiva)}
+            onClick={() => cargarPlazasYTrekkingOSM(comunaActiva)}
             disabled={cargandoOSM}
             className="inline-flex items-center gap-1 rounded-lg bg-white border border-cyan-200 px-2.5 py-1 text-[11px] font-bold text-cyan-800 hover:bg-cyan-50 cursor-pointer disabled:opacity-50"
           >
             <RefreshCw className={`w-3 h-3 ${cargandoOSM ? "animate-spin" : ""}`} />
-            {cargandoOSM ? "Buscando..." : "Actualizar mapa"}
+            {cargandoOSM ? "Buscando..." : "Actualizar"}
           </button>
         </div>
       </div>
 
-      <div
-        ref={mapContainerRef}
-        className="w-full h-[320px] sm:h-[380px] bg-slate-100 z-0"
-      />
+      <div ref={mapContainerRef} className="w-full h-[300px] sm:h-[360px] bg-slate-100 z-0" />
+
+      <div className="px-3 py-2 bg-white border-t border-slate-100 flex flex-wrap items-center gap-3 text-[11px] font-semibold text-slate-600">
+        <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-[#6D28D9]" /> Verificados SafePlay</span>
+        <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-[#0EA5E9]" /> Plazas y parques (Chile)</span>
+        <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-[#059669]" /> Cerros, trekking y naturaleza</span>
+      </div>
 
       {plazasOSM.length > 0 && (
         <div className="p-3 bg-slate-50 border-t border-slate-200 space-y-2">
           <p className="text-[11px] font-extrabold text-slate-700">
-            Plazas detectadas en {comunaActiva === "Todas" ? "Macul" : comunaActiva} (toca para agregar y evaluar en SafePlay):
+            Lugares detectados en {comunaActiva === "Todas" ? "Macul" : comunaActiva} (toca uno para fijarlo o evaluarlo):
           </p>
           <div className="flex gap-2 overflow-x-auto pb-1">
-            {plazasOSM.slice(0, 12).map((p) => (
+            {plazasOSM.slice(0, 15).map((p) => (
               <button
                 key={p.id}
                 type="button"
@@ -292,13 +333,22 @@ export default function MapaChile({
                   onAgregarLugarDesdeMapa?.({
                     nombre: p.nombre,
                     comuna: p.comuna,
+                    categoria: p.categoria === "trekking" ? "trekking" : "plaza",
                     lat: p.lat || -33.45,
                     lng: p.lng || -70.66,
                   })
                 }
-                className="shrink-0 inline-flex items-center gap-1 rounded-xl bg-white border border-cyan-200 px-2.5 py-1.5 text-[11px] font-bold text-slate-800 hover:bg-cyan-50 cursor-pointer"
+                className={`shrink-0 inline-flex items-center gap-1 rounded-xl bg-white border px-2.5 py-1.5 text-[11px] font-bold text-slate-800 cursor-pointer ${
+                  p.categoria === "trekking"
+                    ? "border-emerald-300 hover:bg-emerald-50"
+                    : "border-cyan-200 hover:bg-cyan-50"
+                }`}
               >
-                <Plus className="w-3 h-3 text-cyan-600" />
+                {p.categoria === "trekking" ? (
+                  <Mountain className="w-3 h-3 text-emerald-600" />
+                ) : (
+                  <Plus className="w-3 h-3 text-cyan-600" />
+                )}
                 {p.nombre}
               </button>
             ))}
