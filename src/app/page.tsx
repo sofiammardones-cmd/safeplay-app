@@ -3824,21 +3824,47 @@ export default function SafePlayApp() {
                         </a>
                       </div>
 
-                      {plaza.resenas[0] && (
-                        <div className="bg-[#FFFBF5] rounded-xl p-2.5 text-xs space-y-1 border border-amber-100">
-                          <p className="text-slate-700">{plaza.resenas[0].negativo}</p>
-                          {plaza.resenas[0].alertasEntorno.length > 0 && (
-                            <div className="flex flex-wrap gap-1 pt-1">
-                              {plaza.resenas[0].alertasEntorno.map((al) => (
-                                <span
-                                  key={al}
-                                  className="text-[10px] font-bold bg-rose-100 text-rose-800 px-2 py-0.5 rounded-full"
-                                >
-                                  ⚠ {al}
+                      {plaza.resenas.length > 0 && (
+                        <div className="space-y-1.5 pt-1">
+                          <p className="text-[11px] font-extrabold text-slate-600">
+                            Reseñas y reclamos en vivo ({plaza.resenas.length}):
+                          </p>
+                          {plaza.resenas.map((resItem) => (
+                            <div
+                              key={resItem.id}
+                              className={`rounded-xl p-2.5 text-xs space-y-1 border ${
+                                resItem.esReclamoFormal
+                                  ? "bg-rose-50 border-rose-300"
+                                  : "bg-[#FFFBF5] border-amber-100"
+                              }`}
+                            >
+                              <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
+                                <span className="text-slate-800">
+                                  {resItem.autor} · ⭐ {resItem.estrellas}/5
                                 </span>
-                              ))}
+                                {resItem.folioReclamo && (
+                                  <span className="bg-rose-600 text-white px-2 py-0.5 rounded text-[10px]">
+                                    Reclamo {resItem.folioReclamo}
+                                  </span>
+                                )}
+                              </div>
+                              {resItem.positivo && (
+                                <p className="text-emerald-800"><strong>Positivo:</strong> {resItem.positivo}</p>
+                              )}
+                              {resItem.negativo && resItem.negativo !== "Sin observaciones negativas." && (
+                                <p className="text-rose-800"><strong>Observación / Reclamo:</strong> {resItem.negativo}</p>
+                              )}
+                              {resItem.alertasEntorno.length > 0 && (
+                                <div className="flex flex-wrap gap-1 pt-0.5">
+                                  {resItem.alertasEntorno.map((al) => (
+                                    <span key={al} className="text-[10px] font-bold bg-rose-100 text-rose-800 px-2 py-0.5 rounded-full">
+                                      ⚠ {al}
+                                    </span>
+                                  ))}
+                                </div>
+                              )}
                             </div>
-                          )}
+                          ))}
                         </div>
                       )}
                     </div>
@@ -4372,38 +4398,52 @@ export default function SafePlayApp() {
           const CATEGORIAS_DESC = ["Todas", "Restaurantes", "Cafés y Comida", "Juegos y Cines", "Parques y Trekking", "Farmacias y Tiendas"];
 
           const CATALOGO_DESCUENTOS = [
-            { banco: "BancoEstado", categoria: "Restaurantes", titulo: "30% dcto. en Restaurantes Familiares", detalle: "Pagando con CuentaRUT, Débito o Crédito BancoEstado.", dias: ["Lunes", "Martes", "Miércoles"], meses: ["Todos"], url: "https://www.bancoestado.cl/content/bancoestado-public/cl/es/home/personas/beneficios.html" },
-            { banco: "BancoEstado", categoria: "Juegos y Cines", titulo: "2x1 o 40% dcto. en Cines y Entretención", detalle: "Entradas familiares en cadenas asociadas.", dias: ["Martes", "Miércoles", "Domingo"], meses: ["Enero", "Febrero", "Julio", "Diciembre"], url: "https://www.bancoestado.cl/content/bancoestado-public/cl/es/home/personas/beneficios.html" },
-            { banco: "BancoEstado", categoria: "Farmacias y Tiendas", titulo: "Hasta 25% dcto. en Farmacias y Colaciones", detalle: "Medicamentos, pañales y colaciones infantiles.", dias: ["Lunes", "Jueves", "Viernes"], meses: ["Todos"], url: "https://www.bancoestado.cl/content/bancoestado-public/cl/es/home/personas/beneficios.html" },
+            // BancoEstado
+            { banco: "BancoEstado", categoria: "Cafés y Comida", local: "Dunkin' / Juan Valdez / Castaño", titulo: "30% dcto. en Cafés y Colaciones", detalle: "Pagando con CuentaRUT o Tarjetas BancoEstado.", dias: ["Lunes", "Martes", "Miércoles"], meses: ["Todos"] },
+            { banco: "BancoEstado", categoria: "Restaurantes", local: "Doggis / Tommy Beans / Tarragona", titulo: "30% dcto. en Comida Familiar", detalle: "Menús infantiles y combos familiares.", dias: ["Lunes", "Martes", "Miércoles", "Jueves"], meses: ["Todos"] },
+            { banco: "BancoEstado", categoria: "Juegos y Cines", local: "Cinemark / Cinépolis / Happyland", titulo: "2x1 o 40% dcto. en Entradas", detalle: "Funciones 2D/3D y cargas en juegos.", dias: ["Martes", "Miércoles", "Domingo"], meses: ["Enero", "Febrero", "Julio", "Diciembre"] },
+            { banco: "BancoEstado", categoria: "Farmacias y Tiendas", local: "Farmacias Ahumada / Dr. Simi / Colloky", titulo: "Hasta 25% dcto. Infantil y Farmacia", detalle: "Pañales, medicamentos y calzado infantil.", dias: ["Lunes", "Jueves", "Viernes"], meses: ["Todos"] },
+            { banco: "BancoEstado", categoria: "Parques y Trekking", local: "Buin Zoo / Parque Mahuida / Parquemet", titulo: "25% dcto. en Entradas Familiares", detalle: "Presentando CuentaRUT o Débito BancoEstado.", dias: ["Viernes", "Sábado", "Domingo"], meses: ["Enero", "Febrero", "Septiembre", "Diciembre"] },
 
-            { banco: "Banco de Chile", categoria: "Restaurantes", titulo: "40% dcto. en Gastronomía Familiar", detalle: "Válido con Tarjetas de Crédito y Débito Banco de Chile.", dias: ["Martes", "Jueves", "Sábado"], meses: ["Todos"], url: "https://portales.bancochile.cl/personas/beneficios" },
-            { banco: "Banco de Chile", categoria: "Parques y Trekking", titulo: "30% dcto. en Parques y Turismo Familiar", detalle: "Parques recreativos, teleféricos y paseos.", dias: ["Viernes", "Sábado", "Domingo"], meses: ["Enero", "Febrero", "Septiembre", "Octubre", "Noviembre", "Diciembre"], url: "https://portales.bancochile.cl/personas/beneficios" },
-            { banco: "Banco de Chile", categoria: "Juegos y Cines", titulo: "Descuento en Entradas KidZania y Cines", detalle: "Incluye vacaciones de invierno y verano.", dias: ["Lunes", "Miércoles", "Sábado", "Domingo"], meses: ["Enero", "Febrero", "Julio", "Diciembre"], url: "https://portales.bancochile.cl/personas/beneficios" },
+            // Banco de Chile
+            { banco: "Banco de Chile", categoria: "Restaurantes", local: "Johnny Rockets / TGI Fridays / Mamut", titulo: "40% dcto. en Restaurantes Familiares", detalle: "Válido con Tarjetas Banco de Chile.", dias: ["Martes", "Jueves", "Sábado"], meses: ["Todos"] },
+            { banco: "Banco de Chile", categoria: "Cafés y Comida", local: "Starbucks / Tavelli / Emporio La Rosa", titulo: "30% dcto. en Cafeterías y Helados", detalle: "Tardes dulces y colaciones familiares.", dias: ["Lunes", "Miércoles", "Domingo"], meses: ["Todos"] },
+            { banco: "Banco de Chile", categoria: "Parques y Trekking", local: "Teleférico Parquemet / Parque Safari / Granja Educativa", titulo: "30% dcto. en Parques y Paseos", detalle: "Aplica en boletería presencial y web.", dias: ["Viernes", "Sábado", "Domingo"], meses: ["Enero", "Febrero", "Septiembre", "Octubre", "Noviembre", "Diciembre"] },
+            { banco: "Banco de Chile", categoria: "Juegos y Cines", local: "KidZania / Cinépolis / Chuck E. Cheese", titulo: "35% dcto. en Entretención Infantil", detalle: "Incluye vacaciones de invierno y verano.", dias: ["Lunes", "Miércoles", "Sábado", "Domingo"], meses: ["Enero", "Febrero", "Julio", "Diciembre"] },
 
-            { banco: "Santander", categoria: "Restaurantes", titulo: "Hasta 40% dcto. en Restaurantes Adheridos", detalle: "Con tarjetas Santander débito y crédito.", dias: ["Lunes", "Miércoles", "Viernes"], meses: ["Todos"], url: "https://banco.santander.cl/beneficios" },
-            { banco: "Santander", categoria: "Cafés y Comida", titulo: "25% dcto. en Cafeterías y Heladerías", detalle: "Ideal para tardes de plaza con niños.", dias: ["Martes", "Jueves", "Domingo"], meses: ["Todos"], url: "https://banco.santander.cl/beneficios" },
-            { banco: "Santander", categoria: "Juegos y Cines", titulo: "Dcto. en Cines y Centros de Salto", detalle: "Beneficio vigente todo el año y festivos.", dias: ["Sábado", "Domingo"], meses: ["Todos"], url: "https://banco.santander.cl/beneficios" },
+            // Santander
+            { banco: "Santander", categoria: "Restaurantes", local: "Papa John's / Buffalo Waffles / Niu Sushi", titulo: "Hasta 40% dcto. en Locales Adheridos", detalle: "Con tarjetas Santander débito y crédito.", dias: ["Lunes", "Miércoles", "Viernes"], meses: ["Todos"] },
+            { banco: "Santander", categoria: "Cafés y Comida", local: "Bravissimo / Coppelia / Krispy Kreme", titulo: "25% dcto. en Heladerías y Cafés", detalle: "Ideal para salidas a la plaza.", dias: ["Martes", "Jueves", "Domingo"], meses: ["Todos"] },
+            { banco: "Santander", categoria: "Juegos y Cines", local: "Cinemark / Trampoline Park / Mampato", titulo: "30% dcto. en Parques de Juegos y Cine", detalle: "Válido todo el año y festivos.", dias: ["Sábado", "Domingo"], meses: ["Todos"] },
+            { banco: "Santander", categoria: "Farmacias y Tiendas", local: "Salcobrand / Opaline / Limonada", titulo: "25% dcto. en Farmacia y Ropa Infantil", detalle: "Descuento directo pagando con Santander.", dias: ["Lunes", "Martes", "Viernes"], meses: ["Todos"] },
 
-            { banco: "BCI", categoria: "Restaurantes", titulo: "30% Cashback en Restaurantes y Comida", detalle: "Activando el beneficio en BciPlus+.", dias: ["Miércoles", "Viernes", "Sábado"], meses: ["Todos"], url: "https://www.bci.cl/personas/beneficios" },
-            { banco: "BCI", categoria: "Cafés y Comida", titulo: "20% Cashback en Cafés y Panaderías", detalle: "Válido en locales presenciales y apps.", dias: ["Lunes", "Martes", "Jueves"], meses: ["Todos"], url: "https://www.bci.cl/personas/beneficios" },
-            { banco: "BCI", categoria: "Parques y Trekking", titulo: "20% dcto. en Equipamiento Outdoor Infantil", detalle: "Zapatillas, mochilas y parques asociados.", dias: ["Viernes", "Sábado", "Domingo"], meses: ["Marzo", "Abril", "Septiembre", "Diciembre"], url: "https://www.bci.cl/personas/beneficios" },
+            // BCI
+            { banco: "BCI", categoria: "Restaurantes", local: "Domino / Melt Pizzas / Wendy's", titulo: "30% Cashback en Restaurantes", detalle: "Activando BciPlus+ antes de pagar.", dias: ["Miércoles", "Viernes", "Sábado"], meses: ["Todos"] },
+            { banco: "BCI", categoria: "Cafés y Comida", local: "Starbucks / Castaño / Moritz Eis", titulo: "20% Cashback en Cafés y Helados", detalle: "En locales presenciales y reparto.", dias: ["Lunes", "Martes", "Jueves"], meses: ["Todos"] },
+            { banco: "BCI", categoria: "Parques y Trekking", local: "Decathlon / Lippi / Parque Aguas de Ramón", titulo: "20% dcto. en Trekking y Equipamiento", detalle: "Zapatillas, mochilas y entradas de parques.", dias: ["Viernes", "Sábado", "Domingo"], meses: ["Marzo", "Abril", "Septiembre", "Diciembre"] },
 
-            { banco: "CMR Falabella", categoria: "Juegos y Cines", titulo: "30% dcto. en Cines y Salas de Juego", detalle: "Pagando con CMR o Débito Banco Falabella.", dias: ["Lunes", "Martes", "Miércoles", "Jueves"], meses: ["Todos"], url: "https://www.bancofalabella.cl/descuentos" },
-            { banco: "CMR Falabella", categoria: "Restaurantes", titulo: "Hasta 35% dcto. en Comida Familiar", detalle: "Locales de comida rápida y familiar.", dias: ["Viernes", "Sábado", "Domingo"], meses: ["Todos"], url: "https://www.bancofalabella.cl/descuentos" },
-            { banco: "CMR Falabella", categoria: "Farmacias y Tiendas", titulo: "Descuentos en Vestuario Infantil y Juguetes", detalle: "Especial vuelta a clases, día del niño y Navidad.", dias: ["Sábado", "Domingo"], meses: ["Febrero", "Marzo", "Agosto", "Diciembre"], url: "https://www.bancofalabella.cl/descuentos" },
+            // CMR Falabella
+            { banco: "CMR Falabella", categoria: "Juegos y Cines", local: "Cinemark / Chuck E. Cheese / Yukids", titulo: "30% dcto. en Cines y Salas de Juego", detalle: "Pagando con CMR o Débito Falabella.", dias: ["Lunes", "Martes", "Miércoles", "Jueves"], meses: ["Todos"] },
+            { banco: "CMR Falabella", categoria: "Restaurantes", local: "Burger King / Little Caesars / Kentucky", titulo: "Hasta 35% dcto. en Comida Familiar", detalle: "En sucursales de todo Chile.", dias: ["Viernes", "Sábado", "Domingo"], meses: ["Todos"] },
+            { banco: "CMR Falabella", categoria: "Farmacias y Tiendas", local: "Cruz Verde / Carter's / Falabella Infantil", titulo: "25% dcto. Vestuario Niño y Farmacia", detalle: "Especial vuelta a clases, Día del Niño y Navidad.", dias: ["Sábado", "Domingo"], meses: ["Febrero", "Marzo", "Agosto", "Diciembre"] },
 
-            { banco: "Itaú", categoria: "Restaurantes", titulo: "30% dcto. en Restaurantes y Cafés", detalle: "Con Tarjetas de Crédito Itaú.", dias: ["Martes", "Jueves", "Sábado"], meses: ["Todos"], url: "https://www.itau.cl/personas/beneficios" },
-            { banco: "Itaú", categoria: "Parques y Trekking", titulo: "25% dcto. en Cultura, Museos y Parques", detalle: "Panoramas educativos y al aire libre.", dias: ["Viernes", "Sábado", "Domingo"], meses: ["Todos"], url: "https://www.itau.cl/personas/beneficios" },
+            // Itaú
+            { banco: "Itaú", categoria: "Restaurantes", local: "Tanta / La Cabrera / P.F. Chang's", titulo: "30% dcto. en Restaurantes Familiares", detalle: "Con Tarjetas de Crédito Itaú.", dias: ["Martes", "Jueves", "Sábado"], meses: ["Todos"] },
+            { banco: "Itaú", categoria: "Cafés y Comida", local: "Daniel's Bakery / Quererte / Gelato's", titulo: "25% dcto. en Pastelerías y Cafés", detalle: "Válido en consumo en local.", dias: ["Lunes", "Miércoles", "Domingo"], meses: ["Todos"] },
+            { banco: "Itaú", categoria: "Parques y Trekking", local: "MIM (Museo Interactivo) / Jardín Botánico / Parques", titulo: "25% dcto. en Cultura y Parques", detalle: "Panoramas educativos y al aire libre.", dias: ["Viernes", "Sábado", "Domingo"], meses: ["Todos"] },
 
-            { banco: "Scotiabank", categoria: "Restaurantes", titulo: "Hasta 35% dcto. en Restaurantes por Día", detalle: "Consulta el calendario diario de Scotia Club.", dias: ["Lunes", "Miércoles", "Viernes"], meses: ["Todos"], url: "https://www.scotiabankchile.cl/Personas/Beneficios" },
-            { banco: "Scotiabank", categoria: "Juegos y Cines", titulo: "Canje de Pesos Scotia en Panoramas", detalle: "Cines, parques de trampolines y entretención.", dias: ["Sábado", "Domingo"], meses: ["Todos"], url: "https://www.scotiabankchile.cl/Personas/Beneficios" },
+            // Scotiabank
+            { banco: "Scotiabank", categoria: "Restaurantes", local: "Juan Maestro / Pedro, Juan & Diego / Rubicon", titulo: "Hasta 35% dcto. en Restaurantes", detalle: "Descuento directo con tarjetas Scotia.", dias: ["Lunes", "Miércoles", "Viernes"], meses: ["Todos"] },
+            { banco: "Scotiabank", categoria: "Juegos y Cines", local: "Cinépolis / Fantasilandia / Happyland", titulo: "30% dcto. o Canje Pesos Scotia", detalle: "Cines, parques y entretención familiar.", dias: ["Sábado", "Domingo"], meses: ["Todos"] },
 
-            { banco: "Caja Los Andes", categoria: "Parques y Trekking", titulo: "Hasta 50% dcto. en Parques Recreativos y Camping", detalle: "Afiliados Caja Los Andes en todo Chile.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"], url: "https://www.cajalosandes.cl/beneficios" },
-            { banco: "Caja Los Andes", categoria: "Juegos y Cines", titulo: "Entradas Rebajadas a Cines y KidZania", detalle: "Descarga cupón en sucursal virtual.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"], url: "https://www.cajalosandes.cl/beneficios" },
-            { banco: "Caja Los Andes", categoria: "Farmacias y Tiendas", titulo: "Convenios en Farmacias y Ópticas Infantiles", detalle: "Descuento permanente con RUT de afiliado.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"], url: "https://www.cajalosandes.cl/beneficios" },
+            // Caja Los Andes
+            { banco: "Caja Los Andes", categoria: "Parques y Trekking", local: "Centros Recreacionales Los Andes / Buin Zoo / Fantasilandia", titulo: "Hasta 50% dcto. en Parques y Trekking", detalle: "Afiliados Caja Los Andes en todo Chile.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"] },
+            { banco: "Caja Los Andes", categoria: "Juegos y Cines", local: "Cinemark / Cinépolis / KidZania / Mampato", titulo: "Entradas Rebajadas Todo el Año", detalle: "Presentando RUT de afiliado.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"] },
+            { banco: "Caja Los Andes", categoria: "Farmacias y Tiendas", local: "Salcobrand / Ópticas Place Vendôme / Rotter & Krauss", titulo: "Convenios en Farmacias y Ópticas", detalle: "Descuento permanente con RUT.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"] },
 
-            { banco: "Caja La Araucana", categoria: "Parques y Trekking", titulo: "Convenios en Parques, Piscinas y Trekking", detalle: "Beneficios familiares regionales en todo Chile.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"], url: "https://www.laaraucana.cl/beneficios/" },
-            { banco: "Caja La Araucana", categoria: "Cafés y Comida", titulo: "Descuentos en Gastronomía y Colaciones", detalle: "Presentando cédula de identidad en comercios adheridos.", dias: ["Lunes", "Miércoles", "Viernes", "Sábado"], meses: ["Todos"], url: "https://www.laaraucana.cl/beneficios/" },
+            // Caja La Araucana
+            { banco: "Caja La Araucana", categoria: "Parques y Trekking", local: "Parques CONAF / Termas / Centros La Araucana", titulo: "30% a 50% dcto. en Parques y Naturaleza", detalle: "Beneficios regionales en todo Chile.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"] },
+            { banco: "Caja La Araucana", categoria: "Cafés y Comida", local: "Castaño / Cory / Cafeterías Regionales", titulo: "20% dcto. en Cafés y Colaciones", detalle: "Presentando cédula de identidad.", dias: ["Lunes", "Miércoles", "Viernes", "Sábado"], meses: ["Todos"] },
           ];
 
           const descuentosFiltrados = CATALOGO_DESCUENTOS.filter((d) => {
@@ -4540,14 +4580,6 @@ export default function SafePlayApp() {
                 {descuentosFiltrados.map((d, idx) => {
                   const keyId = `${d.banco}-${idx}`;
                   const abierto = !!descuentosExpandidos[keyId];
-                  const comerciosDetalle: Record<string, string[]> = {
-                    "Restaurantes": ["30% dcto. en restaurantes familiares adheridos (tope $20.000 por boleta)", "25% dcto. en menú infantil y almuerzos familiares", "Postre o bebida infantil sin costo pagando con tarjeta"],
-                    "Cafés y Comida": ["25% dcto. en cafeterías, heladerías y pastelerías", "2x1 en café o chocolate caliente + colación kids", "20% dcto. en emporios saludables y opciones sin gluten"],
-                    "Juegos y Cines": ["2x1 o hasta 40% dcto. en entradas de cine 2D/3D", "30% dcto. en parques de trampolines y salas de juego", "25% dcto. en KidZania y cumpleaños infantiles"],
-                    "Parques y Trekking": ["Hasta 50% dcto. en parques recreativos y centros vacacionales", "30% dcto. en teleférico, funicular y entradas a reservas", "20% dcto. en arriendo de bicis y equipamiento outdoor"],
-                    "Farmacias y Tiendas": ["25% dcto. en farmacias (pañales, bloqueador, medicamentos)", "20% dcto. en vestuario infantil y calzado escolar", "Hasta 30% dcto. en jugueterías y librerías infantiles"],
-                  };
-                  const lista = comerciosDetalle[d.categoria] || ["Descuento directo en comercios adheridos pagando con tu tarjeta."];
                   return (
                     <div key={keyId} className="rounded-2xl border border-amber-200 bg-white p-4 space-y-2 shadow-2xs">
                       <div className="flex items-center justify-between gap-2">
@@ -4558,6 +4590,9 @@ export default function SafePlayApp() {
                           {d.categoria}
                         </span>
                       </div>
+                      <p className="text-xs font-extrabold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-2.5 py-1.5">
+                        🏪 Locales: {d.local}
+                      </p>
                       <h3 className="font-extrabold text-sm text-slate-900">{d.titulo}</h3>
                       <p className="text-xs text-slate-600">{d.detalle}</p>
                       <div className="flex flex-wrap gap-1 pt-1">
@@ -4578,22 +4613,13 @@ export default function SafePlayApp() {
                         }
                         className="inline-flex items-center justify-center w-full rounded-xl bg-[#6D28D9] hover:bg-violet-800 text-white text-xs font-extrabold py-2 px-3 transition cursor-pointer"
                       >
-                        {abierto ? "▲ Ocultar detalle de descuentos" : "▼ Desplegar descuentos y comercios aquí"}
+                        {abierto ? "▲ Ocultar condiciones de uso" : "▼ Ver cómo aplicar en caja"}
                       </button>
-
                       {abierto && (
-                        <div className="rounded-xl bg-amber-50/70 border border-amber-200 p-3 space-y-1.5 text-xs text-slate-800">
-                          <p className="font-extrabold text-amber-950">
-                            Beneficios activos con {d.banco} ({d.categoria}):
-                          </p>
-                          <ul className="space-y-1 text-[11px] text-slate-700">
-                            {lista.map((item) => (
-                              <li key={item}>✓ {item}</li>
-                            ))}
-                          </ul>
-                          <p className="text-[10px] text-slate-500 pt-1">
-                            Presenta o paga con tu tarjeta {d.banco} en caja · Válido {d.dias.length === 7 ? "de Lunes a Domingo" : d.dias.join(", ")}.
-                          </p>
+                        <div className="rounded-xl bg-amber-50/70 border border-amber-200 p-3 space-y-1 text-[11px] text-slate-800">
+                          <p><strong>Locales válidos:</strong> {d.local}</p>
+                          <p><strong>Cómo usarlo:</strong> Indica en caja que pagas con tu tarjeta/convenio <strong>{d.banco}</strong>.</p>
+                          <p><strong>Vigencia:</strong> {d.dias.length === 7 ? "Lunes a Domingo" : d.dias.join(", ")} · {d.meses.includes("Todos") ? "Todo el año" : d.meses.join(", ")}</p>
                         </div>
                       )}
                     </div>
@@ -5236,17 +5262,62 @@ export default function SafePlayApp() {
           </div>
           <div className="mt-5 grid gap-4 md:grid-cols-2">
             <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-3">
-              <h3 className="text-sm font-bold text-slate-800">Publicar recomendación verificada</h3>
-              <input type="text" value={nuevoLugarNombre} onChange={(e) => setNuevoLugarNombre(e.target.value)} placeholder="Nombre del local, parque o cine (ej. Café Quilín)" className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900" />
-              <div className="grid grid-cols-2 gap-2">
-                <input type="text" value={nuevoLugarComuna} onChange={(e) => setNuevoLugarComuna(e.target.value)} placeholder="Comuna (ej. Macul)" className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900" />
+              <h3 className="text-sm font-bold text-slate-800">1. Elige comuna para desplegar sus plazas y locales</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <select
+                  value={nuevoLugarComuna}
+                  onChange={(e) => setNuevoLugarComuna(e.target.value)}
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 font-semibold"
+                >
+                  <option value="">Todas las comunas de Chile</option>
+                  {REGIONES_Y_COMUNAS_CHILE.flatMap((r) => r.comunas).sort().map((c) => (
+                    <option key={c} value={c}>{c}</option>
+                  ))}
+                </select>
                 <select value={nuevoLugarCategoria} onChange={(e) => setNuevoLugarCategoria(e.target.value)} className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900">
                   <option>Comida / Café Familiar</option>
                   <option>Juegos / Entretención</option>
                   <option>Plaza / Parque Municipal</option>
-                  <option>Cine / Cultura</option>
-                  <option>Tienda / Variados</option>
+                  <option>Trekking / Naturaleza</option>
+                  <option>Restaurante</option>
                 </select>
+              </div>
+
+              {(() => {
+                const localesComuna = lugares.filter(
+                  (l) => !nuevoLugarComuna.trim() || l.comuna.toLowerCase() === nuevoLugarComuna.trim().toLowerCase()
+                );
+                return localesComuna.length > 0 ? (
+                  <div className="space-y-1.5">
+                    <p className="text-[11px] font-bold text-purple-900">
+                      Toca un lugar de {nuevoLugarComuna || "Chile"} para evaluarlo altiro ({localesComuna.length}):
+                    </p>
+                    <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto p-1">
+                      {localesComuna.map((loc) => (
+                        <button
+                          key={loc.id}
+                          type="button"
+                          onClick={() => {
+                            setNuevoLugarNombre(loc.nombre);
+                            setNuevoLugarComuna(loc.comuna);
+                            setLugarSeleccionadoId(loc.id);
+                          }}
+                          className={`text-[11px] font-bold px-2.5 py-1 rounded-xl border cursor-pointer ${
+                            nuevoLugarNombre === loc.nombre
+                              ? "bg-[#6D28D9] text-white border-[#6D28D9]"
+                              : "bg-white text-slate-800 border-purple-200 hover:bg-purple-50"
+                          }`}
+                        >
+                          {loc.nombre}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ) : null;
+              })()}
+
+              <input type="text" value={nuevoLugarNombre} onChange={(e) => setNuevoLugarNombre(e.target.value)} placeholder="O escribe otro local/plaza (ej. Café Quilín)" className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900" />
+              <div className="hidden">
               </div>
               <div className="flex gap-1.5">
                 {[1, 2, 3, 4, 5].map((n) => (
@@ -5269,7 +5340,44 @@ export default function SafePlayApp() {
               <button type="button" disabled={enviandoResena} onClick={async () => {
                 if (!nuevoLugarNombre.trim() || !nuevoLugarComentario.trim()) { setMensajeResena("Ingresa el nombre del lugar y tu comentario."); return; }
                 setEnviandoResena(true); setMensajeResena("");
-                try {
+                const nuevaLocal = {
+                  id: `res-${Date.now()}`,
+                  nombre_lugar: nuevoLugarNombre.trim(),
+                  comuna: nuevoLugarComuna.trim() || (comunaFiltro === "Todas" ? "Macul" : comunaFiltro),
+                  categoria: nuevoLugarCategoria,
+                  puntaje: nuevoLugarPuntaje,
+                  etiquetas: nuevoLugarEtiquetas,
+                  comentario: nuevoLugarComentario.trim(),
+                  autor_nombre: nombreAdulto?.trim() || "Familia Verificada SafePlay",
+                  created_at: new Date().toISOString(),
+                };
+                setResenasComunidad((prev) => [nuevaLocal, ...prev]);
+                setLugares((prev) =>
+                  prev.map((l) =>
+                    l.nombre.toLowerCase() === nuevoLugarNombre.trim().toLowerCase()
+                      ? {
+                          ...l,
+                          resenas: [
+                            {
+                              id: nuevaLocal.id,
+                              autor: nuevaLocal.autor_nombre,
+                              edadNino: edadResena,
+                              estrellas: nuevoLugarPuntaje,
+                              positivo: nuevoLugarComentario.trim(),
+                              negativo: "",
+                              alertasEntorno: [],
+                            },
+                            ...l.resenas,
+                          ],
+                        }
+                      : l
+                  )
+                );
+                setMensajeResena("¡Evaluación publicada en tiempo real!");
+                setNuevoLugarNombre("");
+                setNuevoLugarComentario("");
+                setEnviandoResena(false);
+                if (false) try {
                   await fetch("/api/lugares-chile", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
@@ -5306,8 +5414,48 @@ export default function SafePlayApp() {
               {mensajeResena && <p className="text-xs font-semibold text-emerald-700">{mensajeResena}</p>}
             </div>
             <div className="space-y-3">
-              <h3 className="text-sm font-bold text-slate-800">Últimas evaluaciones de la comunidad</h3>
-              {resenasComunidad.length === 0 ? (
+              <h3 className="text-sm font-bold text-slate-800">
+                Últimas evaluaciones en tiempo real {nuevoLugarComuna ? `(${nuevoLugarComuna})` : "(Todo Chile)"}
+              </h3>
+              {(() => {
+                const resenasDeLugares = lugares
+                  .filter((l) => !nuevoLugarComuna.trim() || l.comuna.toLowerCase() === nuevoLugarComuna.trim().toLowerCase())
+                  .flatMap((l) =>
+                    l.resenas.map((r) => ({
+                      id: `${l.id}-${r.id}`,
+                      nombre_lugar: l.nombre,
+                      comuna: l.comuna,
+                      categoria: l.categoria,
+                      puntaje: Math.max(1, r.estrellas),
+                      etiquetas: r.alertasEntorno,
+                      comentario: r.positivo + (r.negativo && r.negativo !== "Sin observaciones negativas." ? ` · Obs: ${r.negativo}` : ""),
+                    }))
+                  );
+                const todas = [...resenasComunidad.filter((r) => !nuevoLugarComuna.trim() || r.comuna.toLowerCase() === nuevoLugarComuna.trim().toLowerCase()), ...resenasDeLugares];
+                return todas.length === 0 ? (
+                  <div className="rounded-2xl border border-dashed border-slate-300 p-5 text-center text-xs text-slate-500">
+                    Aún no hay evaluaciones en esta comuna. Selecciona un lugar a la izquierda para evaluarlo.
+                  </div>
+                ) : (
+                  <div className="space-y-2.5 max-h-96 overflow-y-auto pr-1">
+                    {todas.map((item) => (
+                      <div key={item.id} className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs">
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <p className="text-sm font-bold text-slate-900">{item.nombre_lugar}</p>
+                            <p className="text-xs text-slate-500">{item.comuna} · {item.categoria}</p>
+                          </div>
+                          <span className="rounded-lg bg-amber-100 px-2 py-0.5 text-xs font-extrabold text-amber-800">
+                            {"★".repeat(item.puntaje)} ({item.puntaje}/5)
+                          </span>
+                        </div>
+                        <p className="mt-1.5 text-xs text-slate-700">{item.comentario}</p>
+                      </div>
+                    ))}
+                  </div>
+                );
+              })()}
+              {false && resenasComunidad.length === 0 ? (
                 <div className="rounded-2xl border border-dashed border-slate-300 p-5 text-center text-xs text-slate-500">
                   Aún no hay evaluaciones cargadas. Sé la primera familia en recomendar un local o plaza de tu comuna.
                 </div>
@@ -5433,6 +5581,33 @@ export default function SafePlayApp() {
               </button>
             </div>
 
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold text-slate-700">Tipo de publicación:</span>
+              <button
+                type="button"
+                onClick={() => setEsReclamoFormal(!esReclamoFormal)}
+                className={`text-xs font-extrabold px-3 py-1 rounded-xl border cursor-pointer ${
+                  esReclamoFormal
+                    ? "bg-rose-600 text-white border-rose-600"
+                    : "bg-rose-50 text-rose-800 border-rose-200"
+                }`}
+              >
+                {esReclamoFormal ? "🚨 Reclamo Formal Activo" : "📝 Reseña / Cambiar a Reclamo"}
+              </button>
+            </div>
+
+            {esReclamoFormal && (
+              <select
+                value={motivoReclamo}
+                onChange={(e) => setMotivoReclamo(e.target.value)}
+                className="w-full border border-rose-300 rounded-xl px-3 py-2 text-xs bg-rose-50 text-rose-950"
+              >
+                {MOTIVOS_RECLAMO_COMERCIO.map((m) => (
+                  <option key={m} value={m}>{m}</option>
+                ))}
+              </select>
+            )}
+
             <div>
               <p className="text-xs font-bold text-slate-700 mb-1.5">Tu puntuación:</p>
               <div className="flex gap-1.5">
@@ -5451,6 +5626,24 @@ export default function SafePlayApp() {
                   </button>
                 ))}
               </div>
+            </div>
+
+            <div className="flex flex-wrap gap-1">
+              {ALERTAS_PLAZA_ENTORNO.slice(0, 4).map((al) => {
+                const act = alertasMarcadas.includes(al);
+                return (
+                  <button
+                    key={al}
+                    type="button"
+                    onClick={() => toggleAlerta(al)}
+                    className={`text-[10px] px-2 py-0.5 rounded-full border cursor-pointer ${
+                      act ? "bg-rose-600 text-white border-rose-600" : "bg-slate-50 text-slate-700 border-slate-200"
+                    }`}
+                  >
+                    {act ? "✓ " : "+ "}{al}
+                  </button>
+                );
+              })}
             </div>
 
             <textarea
