@@ -1605,7 +1605,7 @@ export default function SafePlayApp() {
 
   const iniciarCamaraBiometria = async () => {
     setErrorCamara("");
-    if (!carnetFrenteOk || !carnetFrentePreviewUrl) {
+    if (modoAcceso !== "login" && (!carnetFrenteOk || !carnetFrentePreviewUrl)) {
       setErrorCamara("Primero escanea o sube el Frente de tu Carnet para cotejar tu rostro con el documento.");
       return;
     }
@@ -2566,7 +2566,7 @@ export default function SafePlayApp() {
               />
               <canvas ref={canvasCamaraRef} className="hidden" />
 
-              {!camaraActiva ? (modoAcceso !== "login" ? (
+              {!camaraActiva ? (
               <button
                   type="button"
                   onClick={iniciarCamaraBiometria}
@@ -2586,7 +2586,7 @@ export default function SafePlayApp() {
                     {biometriaValidada ? "Cambiar foto" : "Activar cámara"}
                   </span>
                 </button>
-) : null) : (
+) : (
                 <div className="rounded-xl border border-purple-300 bg-slate-900 p-3 space-y-2">
                   <video
                     ref={videoCamaraRef}
