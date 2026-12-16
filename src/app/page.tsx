@@ -2086,18 +2086,6 @@ export default function SafePlayApp() {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              setNombreAdulto((prev) => prev || "Familia Invitada");
-              setNombreHijo((prev) => prev || "Mi hijo/a");
-              setCuentaVerificada(true);
-            }}
-            className="w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-[#06B6D4] to-[#6D28D9] text-white text-xs font-extrabold shadow-sm hover:opacity-95 cursor-pointer transition"
-          >
-            🗺️ Explorar Mapa de Chile, La Tribu y PlayMatch ahora
-          </button>
-
           {/* Selector Iniciar sesión / Crear cuenta */}
           <div className="grid grid-cols-2 gap-2 bg-purple-50 p-1.5 rounded-2xl">
             <button
