@@ -44,15 +44,35 @@ interface Props {
 }
 
 const COORDS_BASE_COMUNAS: Record<string, [number, number]> = {
-  Todas: [-33.4489, -70.6693],
+  Todas: [-35.6751, -71.543],
+  // Norte Grande y Chico
+  Arica: [-18.4783, -70.3126],
+  Putre: [-18.1964, -69.5592],
+  Iquique: [-20.2307, -70.1357],
+  "Alto Hospicio": [-20.2683, -70.1058],
+  Antofagasta: [-23.6509, -70.3975],
+  Calama: [-22.4567, -68.9237],
+  "San Pedro de Atacama": [-22.9087, -68.1997],
+  Copiapó: [-27.3668, -70.3322],
+  Caldera: [-27.0669, -70.8199],
+  "La Serena": [-29.9027, -71.2519],
+  Coquimbo: [-29.9533, -71.3395],
+  Ovalle: [-30.6011, -71.1995],
+  // Centro y RM
+  Valparaíso: [-33.0472, -71.6127],
+  "Viña del Mar": [-33.0153, -71.55],
+  Quilpué: [-33.0475, -71.4425],
+  Olmué: [-32.9964, -71.1864],
   Santiago: [-33.4489, -70.6693],
   Macul: [-33.4892, -70.6012],
   Providencia: [-33.4289, -70.611],
   "Las Condes": [-33.4103, -70.5669],
+  Vitacura: [-33.394, -70.578],
   "Ñuñoa": [-33.4569, -70.5975],
   "La Florida": [-33.5227, -70.5982],
   "Puente Alto": [-33.6117, -70.5758],
   Maipú: [-33.5106, -70.7573],
+  "Quinta Normal": [-33.438, -70.692],
   Huechuraba: [-33.3746, -70.6356],
   "Colina / Chicureo": [-33.285, -70.658],
   Colina: [-33.202, -70.675],
@@ -60,24 +80,54 @@ const COORDS_BASE_COMUNAS: Record<string, [number, number]> = {
   "San José de Maipo": [-33.6417, -70.3522],
   "La Reina": [-33.444, -70.543],
   "Lo Barnechea": [-33.352, -70.517],
-  Arica: [-18.4783, -70.3126],
-  Iquique: [-20.2307, -70.1357],
-  Antofagasta: [-23.6509, -70.3975],
-  Copiapó: [-27.3668, -70.3322],
-  "La Serena": [-29.9027, -71.2519],
-  Coquimbo: [-29.9533, -71.3395],
-  Valparaíso: [-33.0472, -71.6127],
-  "Viña del Mar": [-33.0153, -71.55],
+  Peñalolén: [-33.486, -70.533],
+  "La Pintana": [-33.583, -70.634],
+  "Cerro Navia": [-33.422, -70.734],
+  "Lo Espejo": [-33.522, -70.688],
   Rancagua: [-34.1708, -70.7444],
+  Pichilemu: [-34.3854, -72.0053],
   Talca: [-35.4264, -71.6554],
+  Curicó: [-34.9828, -71.2394],
+  Molina: [-35.114, -71.282],
   Chillán: [-36.6063, -72.1034],
+  // Sur y Extremo Austral (hasta Tierra del Fuego / Puerto Williams)
   Concepción: [-36.8201, -73.0444],
+  Talcahuano: [-36.7249, -73.1168],
+  "Los Ángeles": [-37.4689, -72.3527],
   Temuco: [-38.7359, -72.5904],
+  Villarrica: [-39.2857, -72.2279],
+  Pucón: [-39.2822, -71.9543],
   Valdivia: [-39.8142, -73.2459],
+  Osorno: [-40.5739, -73.1335],
   "Puerto Montt": [-41.4693, -72.9424],
   "Puerto Varas": [-41.3167, -72.9833],
+  Castro: [-42.4721, -73.7732],
+  Ancud: [-41.8697, -73.8282],
   Coyhaique: [-45.5752, -72.0662],
+  "Puerto Aysén": [-45.4039, -72.6914],
   "Punta Arenas": [-53.1638, -70.9171],
+  "Puerto Natales": [-51.7236, -72.4875],
+  Porvenir: [-53.2956, -70.3686],
+  "Puerto Williams": [-54.9333, -67.6167],
+};
+
+const CAPITAL_POR_REGION: Record<string, string> = {
+  "Arica y Parinacota": "Arica",
+  "Tarapacá": "Iquique",
+  "Antofagasta": "Antofagasta",
+  "Atacama": "Copiapó",
+  "Coquimbo": "La Serena",
+  "Valparaíso": "Viña del Mar",
+  "Metropolitana de Santiago": "Santiago",
+  "O'Higgins": "Rancagua",
+  "Maule": "Talca",
+  "Ñuble": "Chillán",
+  "Biobío": "Concepción",
+  "La Araucanía": "Temuco",
+  "Los Ríos": "Valdivia",
+  "Los Lagos": "Puerto Montt",
+  "Aysén": "Coyhaique",
+  "Magallanes": "Punta Arenas",
 };
 
 export default function MapaChile({
@@ -109,10 +159,9 @@ export default function MapaChile({
   useEffect(() => {
     if (!mapContainerRef.current || mapInstanceRef.current) return;
 
-    const initialCenter = COORDS_BASE_COMUNAS[comunaActiva] || COORDS_BASE_COMUNAS.Todas;
     const map = L.map(mapContainerRef.current, {
-      center: initialCenter,
-      zoom: comunaActiva === "Todas" ? 11 : 13,
+      center: COORDS_BASE_COMUNAS.Todas,
+      zoom: 4,
       scrollWheelZoom: true,
     });
 
@@ -136,10 +185,21 @@ export default function MapaChile({
     };
   }, []);
 
-  const cargarLugaresChileOSM = async (comuna: string) => {
-    const targetComuna = comuna === "Todas" ? "Santiago" : comuna;
+  const cargarLugaresChileOSM = async (comuna: string, region: string) => {
+    const esNacionalCompleto = comuna === "Todas" && region === "Todas";
+    const targetComuna =
+      comuna !== "Todas"
+        ? comuna
+        : region !== "Todas"
+        ? CAPITAL_POR_REGION[region] || "Santiago"
+        : "Santiago";
+
     setCargandoOSM(true);
-    setInfoEstado(`Cargando plazas, trekking, restaurantes y locales en ${targetComuna}...`);
+    setInfoEstado(
+      esNacionalCompleto
+        ? "Mostrando Chile completo (Arica a Tierra del Fuego / Puerto Williams)..."
+        : `Cargando plazas, trekking, restaurantes y locales en ${targetComuna}...`
+    );
 
     try {
       let center = COORDS_BASE_COMUNAS[targetComuna];
@@ -147,7 +207,7 @@ export default function MapaChile({
       if (!center) {
         const nomRes = await fetch(
           `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(
-            `${targetComuna}, ${regionActiva !== "Todas" ? regionActiva + "," : ""} Chile`
+            `${targetComuna}, ${region !== "Todas" ? region + "," : ""} Chile`
           )}`
         );
         const nomData = await nomRes.json();
@@ -159,7 +219,11 @@ export default function MapaChile({
       if (!center) center = [-33.4489, -70.6693];
 
       if (mapInstanceRef.current) {
-        mapInstanceRef.current.setView(center, comuna === "Todas" ? 12 : 13);
+        if (esNacionalCompleto) {
+          mapInstanceRef.current.setView([-36.5, -71.5], 4);
+        } else {
+          mapInstanceRef.current.setView(center, 13);
+        }
       }
 
       const [lat, lng] = center;
@@ -275,9 +339,9 @@ export default function MapaChile({
       }
 
       setInfoEstado(
-        nuevos.length > 0
-          ? `${nuevos.length} sitios en ${targetComuna} (plazas, trekking, locales y juegos)`
-          : `Mostrando sitios guardados en ${targetComuna}`
+        esNacionalCompleto
+          ? `Todo Chile visible (Arica a Tierra del Fuego) + ${nuevos.length} sitios en ${targetComuna}`
+          : `${nuevos.length} sitios cargados en ${targetComuna}`
       );
     } catch {
       setInfoEstado(`Mostrando sitios guardados de ${targetComuna}`);
@@ -287,7 +351,7 @@ export default function MapaChile({
   };
 
   useEffect(() => {
-    cargarLugaresChileOSM(comunaActiva);
+    cargarLugaresChileOSM(comunaActiva, regionActiva);
   }, [comunaActiva, regionActiva]);
 
   useEffect(() => {
@@ -324,7 +388,7 @@ export default function MapaChile({
           : "#6D28D9";
 
       const marker = L.circleMarker([lugar.lat, lugar.lng], {
-        radius: lugar.desdeOSM ? 6.5 : 9,
+        radius: lugar.desdeOSM ? 6.5 : 8.5,
         fillColor: color,
         color: "#FFFFFF",
         weight: 2,
@@ -365,13 +429,13 @@ export default function MapaChile({
       <div className="px-4 py-2.5 bg-gradient-to-r from-cyan-50 via-emerald-50 to-purple-50 border-b border-cyan-100 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs font-extrabold text-slate-800">
           <MapPin className="w-4 h-4 text-[#06B6D4]" />
-          <span>Mapa en Vivo de Chile (Plazas, Trekking, Restaurantes, Comida y Juegos)</span>
+          <span>Mapa Nacional de Chile (Arica a Tierra del Fuego)</span>
         </div>
         <div className="flex items-center gap-2">
           <span className="text-[11px] font-semibold text-slate-600">{infoEstado}</span>
           <button
             type="button"
-            onClick={() => cargarLugaresChileOSM(comunaActiva)}
+            onClick={() => cargarLugaresChileOSM(comunaActiva, regionActiva)}
             disabled={cargandoOSM}
             className="inline-flex items-center gap-1 rounded-lg bg-white border border-cyan-200 px-2.5 py-1 text-[11px] font-bold text-cyan-800 hover:bg-cyan-50 cursor-pointer disabled:opacity-50"
           >
@@ -394,7 +458,7 @@ export default function MapaChile({
       {plazasOSM.length > 0 && (
         <div className="p-3 bg-slate-50 border-t border-slate-200 space-y-2">
           <p className="text-[11px] font-extrabold text-slate-700">
-            Sitios detectados en {comunaActiva === "Todas" ? "Santiago" : comunaActiva} (toca uno para fijarlo o puntuarlo):
+            Sitios detectados en {comunaActiva !== "Todas" ? comunaActiva : regionActiva !== "Todas" ? regionActiva : "Chile"} (toca uno para fijarlo o puntuarlo):
           </p>
           <div className="flex gap-2 overflow-x-auto pb-1">
             {plazasOSM.slice(0, 18).map((p) => (
