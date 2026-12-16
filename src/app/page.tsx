@@ -1,7 +1,7 @@
 "use client";
 import { REGIONES_Y_COMUNAS_CHILE, obtenerConexionSeguridadYCarabineros } from "@/data/chileRegionesComunas";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 
 const MapaChile = dynamic(() => import("@/components/MapaChile"), {
@@ -2697,6 +2697,76 @@ export default function SafePlayApp() {
   const [mostrarListaPlazas, setMostrarListaPlazas] = useState(false);
   const [limitePlazas, setLimitePlazas] = useState(6);
   const [fotosReclamo, setFotosReclamo] = useState<string[]>([]);
+  const [panicoActivo, setPanicoActivo] = useState(false);
+  const audioCtxPanicoRef = useRef<AudioContext | null>(null);
+  const oscPanicoRef = useRef<OscillatorNode | null>(null);
+  const intervaloPanicoRef = useRef<number | null>(null);
+
+  const detenerAlarmaPanico = () => {
+    setPanicoActivo(false);
+    if (intervaloPanicoRef.current !== null) {
+      window.clearInterval(intervaloPanicoRef.current);
+      intervaloPanicoRef.current = null;
+    }
+    if (oscPanicoRef.current) {
+      try { oscPanicoRef.current.stop(); } catch {}
+      try { oscPanicoRef.current.disconnect(); } catch {}
+      oscPanicoRef.current = null;
+    }
+    if (audioCtxPanicoRef.current) {
+      try { audioCtxPanicoRef.current.close(); } catch {}
+      audioCtxPanicoRef.current = null;
+    }
+    if (typeof navigator !== "undefined" && "vibrate" in navigator) {
+      try { navigator.vibrate(0); } catch {}
+    }
+  };
+
+  const activarAlarmaPanico = () => {
+    if (panicoActivo) {
+      detenerAlarmaPanico();
+      return;
+    }
+    setPanicoActivo(true);
+    try {
+      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      const ctx = new AudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(880, ctx.currentTime);
+      gain.gain.setValueAtTime(1.0, ctx.currentTime);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      audioCtxPanicoRef.current = ctx;
+      oscPanicoRef.current = osc;
+
+      let agudo = true;
+      intervaloPanicoRef.current = window.setInterval(() => {
+        try {
+          if (oscPanicoRef.current && audioCtxPanicoRef.current) {
+            oscPanicoRef.current.frequency.setValueAtTime(
+              agudo ? 1760 : 760,
+              audioCtxPanicoRef.current.currentTime
+            );
+            agudo = !agudo;
+          }
+          if (typeof navigator !== "undefined" && "vibrate" in navigator) {
+            navigator.vibrate([400, 150, 400]);
+          }
+        } catch {}
+      }, 320);
+    } catch {}
+  };
+
+  useEffect(() => {
+    return () => {
+      if (intervaloPanicoRef.current !== null) window.clearInterval(intervaloPanicoRef.current);
+      if (oscPanicoRef.current) { try { oscPanicoRef.current.stop(); } catch {} }
+      if (audioCtxPanicoRef.current) { try { audioCtxPanicoRef.current.close(); } catch {} }
+    };
+  }, []);
   const [nuevoLugarComuna, setNuevoLugarComuna] = useState("Macul");
   const [nuevoLugarCategoria, setNuevoLugarCategoria] = useState("Comida / Café Familiar");
   const [nuevoLugarPuntaje, setNuevoLugarPuntaje] = useState(5);
@@ -6369,6 +6439,78 @@ export default function SafePlayApp() {
       )}
 
 </main>
+
+      {/* BOTÓN FLOTANTE DE PÁNICO / SIRENA DE EMERGENCIA */}
+      <button
+        type="button"
+        onClick={activarAlarmaPanico}
+        aria-label="Activar botón de pánico con alarma sonora"
+        className={`fixed bottom-20 right-4 z-40 flex items-center gap-1.5 rounded-full px-4 py-3 text-xs font-black tracking-wide text-white shadow-xl border-2 cursor-pointer transition active:scale-95 ${
+          panicoActivo
+            ? "bg-slate-900 border-rose-400 animate-pulse"
+            : "bg-rose-600 hover:bg-rose-700 border-white"
+        }`}
+      >
+        <span className="text-base leading-none">{panicoActivo ? "🔇" : "🚨"}</span>
+        <span>{panicoActivo ? "DETENER" : "PÁNICO"}</span>
+      </button>
+
+      {/* PANTALLA DE ALERTA ACTIVA CON SIRENA Y LLAMADAS DE EMERGENCIA */}
+      {panicoActivo && (
+        <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-rose-700/95 p-6 text-white text-center animate-pulse">
+          <div className="max-w-sm w-full space-y-5 rounded-3xl bg-slate-950/85 border-2 border-rose-300 p-6 shadow-2xl">
+            <div className="text-5xl">🚨</div>
+            <div className="space-y-1">
+              <h2 className="text-2xl font-black tracking-tight text-white">
+                ALARMA DE PÁNICO ACTIVA
+              </h2>
+              <p className="text-xs text-rose-100">
+                Sonando sirena de alerta fuerte. Sube el volumen del celular si está en silencio.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={detenerAlarmaPanico}
+              className="w-full rounded-2xl bg-white hover:bg-rose-50 text-rose-700 font-black text-base py-4 px-6 shadow-lg cursor-pointer"
+            >
+              🔇 DETENER ALARMA
+            </button>
+
+            <div className="pt-2 space-y-2 text-xs">
+              <p className="font-bold text-rose-200 uppercase tracking-wider text-[10px]">
+                Llamada rápida de emergencia (Chile)
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                <a
+                  href="tel:133"
+                  className="rounded-xl bg-emerald-600 hover:bg-emerald-700 py-2.5 px-3 font-extrabold text-white"
+                >
+                  📞 Carabineros 133
+                </a>
+                <a
+                  href={`tel:${SEGURIDAD_COMUNAL[comunaFiltro]?.telefono || "133"}`}
+                  className="rounded-xl bg-violet-600 hover:bg-violet-700 py-2.5 px-3 font-extrabold text-white"
+                >
+                  🛡 Seguridad {SEGURIDAD_COMUNAL[comunaFiltro]?.telefono || "133"}
+                </a>
+                <a
+                  href="tel:131"
+                  className="rounded-xl bg-blue-600 hover:bg-blue-700 py-2.5 px-3 font-extrabold text-white"
+                >
+                  🚑 SAMU 131
+                </a>
+                <a
+                  href="tel:132"
+                  className="rounded-xl bg-amber-600 hover:bg-amber-700 py-2.5 px-3 font-extrabold text-white"
+                >
+                  🚒 Bomberos 132
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       <nav className="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-purple-100 px-2 py-2 shadow-sm">
         <div className="max-w-3xl mx-auto grid grid-cols-5 gap-1 text-center text-[11px] font-bold">
