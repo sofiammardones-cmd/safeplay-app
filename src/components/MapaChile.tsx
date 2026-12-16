@@ -4,6 +4,8 @@ import React, { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import { MapPin, RefreshCw, Plus, Mountain } from "lucide-react";
 
+export type CategoriaMapa = "plaza" | "trekking" | "restaurante" | "comida" | "juegos";
+
 export interface LugarMapa {
   id: string;
   nombre: string;
@@ -22,8 +24,23 @@ interface Props {
   comunaActiva: string;
   regionActiva: string;
   lugaresLocales: LugarMapa[];
-  onLugaresOSMDetectados?: (lugares: Array<{ id: string; nombre: string; comuna: string; categoria: "plaza" | "trekking"; lat: number; lng: number }>) => void;
-  onAgregarLugarDesdeMapa?: (lugar: { nombre: string; comuna: string; categoria: "plaza" | "trekking"; lat: number; lng: number }) => void;
+  onLugaresOSMDetectados?: (
+    lugares: Array<{
+      id: string;
+      nombre: string;
+      comuna: string;
+      categoria: CategoriaMapa;
+      lat: number;
+      lng: number;
+    }>
+  ) => void;
+  onAgregarLugarDesdeMapa?: (lugar: {
+    nombre: string;
+    comuna: string;
+    categoria: CategoriaMapa;
+    lat: number;
+    lng: number;
+  }) => void;
 }
 
 const COORDS_BASE_COMUNAS: Record<string, [number, number]> = {
@@ -119,10 +136,10 @@ export default function MapaChile({
     };
   }, []);
 
-  const cargarPlazasYTrekkingOSM = async (comuna: string) => {
-    const targetComuna = comuna === "Todas" ? "Macul" : comuna;
+  const cargarLugaresChileOSM = async (comuna: string) => {
+    const targetComuna = comuna === "Todas" ? "Santiago" : comuna;
     setCargandoOSM(true);
-    setInfoEstado(`Buscando plazas, parques y trekking en ${targetComuna}...`);
+    setInfoEstado(`Cargando plazas, trekking, restaurantes y locales en ${targetComuna}...`);
 
     try {
       let center = COORDS_BASE_COMUNAS[targetComuna];
@@ -147,15 +164,16 @@ export default function MapaChile({
 
       const [lat, lng] = center;
       const overpassQuery = `
-        [out:json][timeout:14];
+        [out:json][timeout:16];
         (
-          node["leisure"~"park|playground|nature_reserve"](around:5000,${lat},${lng});
-          way["leisure"~"park|playground|nature_reserve"](around:5000,${lat},${lng});
+          node["leisure"~"park|playground|nature_reserve|amusement_arcade|sports_centre"](around:5500,${lat},${lng});
+          way["leisure"~"park|playground|nature_reserve|amusement_arcade|sports_centre"](around:5500,${lat},${lng});
           node["natural"="peak"](around:9000,${lat},${lng});
-          node["tourism"="viewpoint"](around:7000,${lat},${lng});
-          way["highway"="path"]["sac_scale"](around:8000,${lat},${lng});
+          node["tourism"~"viewpoint|theme_park"](around:7000,${lat},${lng});
+          node["amenity"~"restaurant|cafe|fast_food|ice_cream"](around:3500,${lat},${lng});
+          node["shop"~"bakery|confectionery"](around:3500,${lat},${lng});
         );
-        out center 60;
+        out center 120;
       `;
 
       const ovRes = await fetch("https://overpass-api.de/api/interpreter", {
@@ -168,7 +186,14 @@ export default function MapaChile({
       const ovData = await ovRes.json();
 
       const nuevos: LugarMapa[] = [];
-      const paraLista: Array<{ id: string; nombre: string; comuna: string; categoria: "plaza" | "trekking"; lat: number; lng: number }> = [];
+      const paraLista: Array<{
+        id: string;
+        nombre: string;
+        comuna: string;
+        categoria: CategoriaMapa;
+        lat: number;
+        lng: number;
+      }> = [];
       const vistos = new Set<string>();
 
       for (const el of ovData?.elements || []) {
@@ -177,27 +202,51 @@ export default function MapaChile({
         if (!elLat || !elLng) continue;
 
         const tags = el.tags || {};
-        const esTrekking =
+        let cat: CategoriaMapa = "plaza";
+
+        if (
           tags.natural === "peak" ||
           tags.leisure === "nature_reserve" ||
-          tags.tourism === "viewpoint" ||
-          Boolean(tags.sac_scale);
+          tags.tourism === "viewpoint"
+        ) {
+          cat = "trekking";
+        } else if (tags.amenity === "restaurant") {
+          cat = "restaurante";
+        } else if (
+          tags.amenity === "cafe" ||
+          tags.amenity === "fast_food" ||
+          tags.amenity === "ice_cream" ||
+          tags.shop === "bakery" ||
+          tags.shop === "confectionery"
+        ) {
+          cat = "comida";
+        } else if (
+          tags.leisure === "playground" ||
+          tags.leisure === "amusement_arcade" ||
+          tags.tourism === "theme_park"
+        ) {
+          cat = "juegos";
+        } else {
+          cat = "plaza";
+        }
 
         const nombre =
           tags.name ||
-          (esTrekking
-            ? `Sendero / Mirador (${targetComuna})`
-            : tags.leisure === "playground"
-            ? `Juegos Infantiles (${targetComuna})`
+          (cat === "trekking"
+            ? `Cerro / Mirador (${targetComuna})`
+            : cat === "restaurante"
+            ? `Restaurante (${targetComuna})`
+            : cat === "comida"
+            ? `Café / Local Comida (${targetComuna})`
+            : cat === "juegos"
+            ? `Zona de Juegos (${targetComuna})`
             : `Plaza / Parque (${targetComuna})`);
 
         const key = `${nombre.toLowerCase()}-${elLat.toFixed(3)}`;
         if (vistos.has(key)) continue;
         vistos.add(key);
 
-        const cat: "plaza" | "trekking" = esTrekking ? "trekking" : "plaza";
         const id = `osm-${el.type}-${el.id}`;
-
         nuevos.push({
           id,
           nombre,
@@ -227,18 +276,18 @@ export default function MapaChile({
 
       setInfoEstado(
         nuevos.length > 0
-          ? `${nuevos.length} plazas, parques y cerros en ${targetComuna}`
-          : `Mostrando puntos guardados en ${targetComuna}`
+          ? `${nuevos.length} sitios en ${targetComuna} (plazas, trekking, locales y juegos)`
+          : `Mostrando sitios guardados en ${targetComuna}`
       );
     } catch {
-      setInfoEstado(`Mostrando plazas y parques guardados de ${targetComuna}`);
+      setInfoEstado(`Mostrando sitios guardados de ${targetComuna}`);
     } finally {
       setCargandoOSM(false);
     }
   };
 
   useEffect(() => {
-    cargarPlazasYTrekkingOSM(comunaActiva);
+    cargarLugaresChileOSM(comunaActiva);
   }, [comunaActiva, regionActiva]);
 
   useEffect(() => {
@@ -260,11 +309,22 @@ export default function MapaChile({
 
     todos.forEach((lugar) => {
       if (!lugar.lat || !lugar.lng) return;
-      const esTrek = lugar.categoria === "trekking";
-      const color = esTrek ? "#059669" : lugar.desdeOSM ? "#0EA5E9" : "#6D28D9";
+      const cat = lugar.categoria;
+      const color =
+        cat === "trekking"
+          ? "#059669"
+          : cat === "restaurante"
+          ? "#E11D48"
+          : cat === "comida"
+          ? "#D97706"
+          : cat === "juegos"
+          ? "#7C3AED"
+          : lugar.desdeOSM
+          ? "#0EA5E9"
+          : "#6D28D9";
 
       const marker = L.circleMarker([lugar.lat, lugar.lng], {
-        radius: lugar.desdeOSM ? 7 : 9,
+        radius: lugar.desdeOSM ? 6.5 : 9,
         fillColor: color,
         color: "#FFFFFF",
         weight: 2,
@@ -272,17 +332,27 @@ export default function MapaChile({
         fillOpacity: 0.92,
       });
 
-      const badge = esTrek
-        ? `<span style="font-size:10px;background:#D1FAE5;color:#065F46;padding:2px 6px;border-radius:999px;font-weight:700;">⛰️ Zona Trekking / Naturaleza</span>`
-        : lugar.desdeOSM
-        ? `<span style="font-size:10px;background:#E0F2FE;color:#0369A1;padding:2px 6px;border-radius:999px;font-weight:700;">🌳 Plaza Chile (OSM)</span>`
-        : `<span style="font-size:10px;background:#EDE9FE;color:#5B21B6;padding:2px 6px;border-radius:999px;font-weight:700;">🛡️ Verificado SafePlay</span>`;
+      const badge =
+        cat === "trekking"
+          ? `<span style="font-size:10px;background:#D1FAE5;color:#065F46;padding:2px 6px;border-radius:999px;font-weight:700;">⛰️ Trekking / Naturaleza</span>`
+          : cat === "restaurante"
+          ? `<span style="font-size:10px;background:#FFE4E6;color:#9F1239;padding:2px 6px;border-radius:999px;font-weight:700;">🍽️ Restaurante</span>`
+          : cat === "comida"
+          ? `<span style="font-size:10px;background:#FEF3C7;color:#92400E;padding:2px 6px;border-radius:999px;font-weight:700;">🥐 Tienda Comida / Café</span>`
+          : cat === "juegos"
+          ? `<span style="font-size:10px;background:#F3E8FF;color:#6B21A8;padding:2px 6px;border-radius:999px;font-weight:700;">🎠 Juegos</span>`
+          : `<span style="font-size:10px;background:#E0F2FE;color:#0369A1;padding:2px 6px;border-radius:999px;font-weight:700;">🌳 Plaza / Parque</span>`;
 
       marker.bindPopup(`
-        <div style="min-width:180px;font-family:sans-serif;">
+        <div style="min-width:190px;font-family:sans-serif;">
           ${badge}
           <div style="font-weight:800;font-size:13px;margin-top:4px;color:#0F172A;">${lugar.nombre}</div>
           <div style="font-size:11px;color:#475569;margin-top:2px;">📍 ${lugar.comuna}, Chile</div>
+          <a href="https://www.google.com/maps/search/${encodeURIComponent(
+            `${lugar.nombre} ${lugar.comuna} Chile`
+          )}" target="_blank" rel="noreferrer" style="display:inline-block;margin-top:6px;font-size:11px;font-weight:700;color:#2563EB;text-decoration:underline;">
+            Ver en Google Maps ↗
+          </a>
         </div>
       `);
 
@@ -295,13 +365,13 @@ export default function MapaChile({
       <div className="px-4 py-2.5 bg-gradient-to-r from-cyan-50 via-emerald-50 to-purple-50 border-b border-cyan-100 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs font-extrabold text-slate-800">
           <MapPin className="w-4 h-4 text-[#06B6D4]" />
-          <span>Mapa de Plazas, Parques y Zonas de Trekking en Chile</span>
+          <span>Mapa en Vivo de Chile (Plazas, Trekking, Restaurantes, Comida y Juegos)</span>
         </div>
         <div className="flex items-center gap-2">
           <span className="text-[11px] font-semibold text-slate-600">{infoEstado}</span>
           <button
             type="button"
-            onClick={() => cargarPlazasYTrekkingOSM(comunaActiva)}
+            onClick={() => cargarLugaresChileOSM(comunaActiva)}
             disabled={cargandoOSM}
             className="inline-flex items-center gap-1 rounded-lg bg-white border border-cyan-200 px-2.5 py-1 text-[11px] font-bold text-cyan-800 hover:bg-cyan-50 cursor-pointer disabled:opacity-50"
           >
@@ -314,18 +384,20 @@ export default function MapaChile({
       <div ref={mapContainerRef} className="w-full h-[300px] sm:h-[360px] bg-slate-100 z-0" />
 
       <div className="px-3 py-2 bg-white border-t border-slate-100 flex flex-wrap items-center gap-3 text-[11px] font-semibold text-slate-600">
-        <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-[#6D28D9]" /> Verificados SafePlay</span>
-        <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-[#0EA5E9]" /> Plazas y parques (Chile)</span>
-        <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-[#059669]" /> Cerros, trekking y naturaleza</span>
+        <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-[#0EA5E9]" /> Plazas</span>
+        <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-[#059669]" /> Trekking/Cerros</span>
+        <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-[#E11D48]" /> Restaurantes</span>
+        <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-[#D97706]" /> Comida/Cafés</span>
+        <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-[#7C3AED]" /> Juegos</span>
       </div>
 
       {plazasOSM.length > 0 && (
         <div className="p-3 bg-slate-50 border-t border-slate-200 space-y-2">
           <p className="text-[11px] font-extrabold text-slate-700">
-            Lugares detectados en {comunaActiva === "Todas" ? "Macul" : comunaActiva} (toca uno para fijarlo o evaluarlo):
+            Sitios detectados en {comunaActiva === "Todas" ? "Santiago" : comunaActiva} (toca uno para fijarlo o puntuarlo):
           </p>
           <div className="flex gap-2 overflow-x-auto pb-1">
-            {plazasOSM.slice(0, 15).map((p) => (
+            {plazasOSM.slice(0, 18).map((p) => (
               <button
                 key={p.id}
                 type="button"
@@ -333,7 +405,7 @@ export default function MapaChile({
                   onAgregarLugarDesdeMapa?.({
                     nombre: p.nombre,
                     comuna: p.comuna,
-                    categoria: p.categoria === "trekking" ? "trekking" : "plaza",
+                    categoria: (p.categoria as CategoriaMapa) || "plaza",
                     lat: p.lat || -33.45,
                     lng: p.lng || -70.66,
                   })
