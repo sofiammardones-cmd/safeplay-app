@@ -5519,6 +5519,51 @@ export default function SafePlayApp() {
     } catch {}
   };
 
+  // Auto-actualización en vivo tipo Waze (Supabase Realtime + refresco cada 20 s)
+  useEffect(() => {
+    if (pestana !== "waze") return;
+    cargarReportesWaze();
+    const timer = setInterval(() => {
+      cargarReportesWaze();
+    }, 20000);
+    let canal: ReturnType<typeof supabase.channel> | null = null;
+    try {
+      canal = supabase
+        .channel("waze-plazas-live")
+        .on(
+          "postgres_changes",
+          { event: "INSERT", schema: "public", table: "resenas_reclamos" },
+          (payload) => {
+            const r = (payload.new || {}) as Record<string, unknown>;
+            const pos = String(r.positivo || "");
+            const m = pos.match(/^\[WAZE_PLAZA:([a-z_]+)\|(-?\d+(?:\.\d+)?)\|(-?\d+(?:\.\d+)?)\]\s*(.*)$/);
+            if (!m) return;
+            const ts = r.created_at ? new Date(String(r.created_at)).getTime() : Date.now();
+            const nuevo: ReporteWaze = {
+              id: String(r.id || `rt-${Date.now()}`),
+              tipo: m[1] as TipoReporteWaze,
+              lat: Number(m[2]),
+              lng: Number(m[3]),
+              comuna: String(r.comuna || "Chile"),
+              detalle: m[4] ? m[4].trim() : undefined,
+              autor: String(r.autor || "Familia SafePlay"),
+              timestamp: ts,
+            };
+            setReportesWaze((prev) => (prev.some((x) => x.id === nuevo.id) ? prev : [nuevo, ...prev]));
+          }
+        )
+        .subscribe();
+    } catch {}
+    return () => {
+      clearInterval(timer);
+      if (canal) {
+        try {
+          supabase.removeChannel(canal);
+        } catch {}
+      }
+    };
+  }, [pestana]);
+
   const publicarReporteWaze = async (payload: {
     tipo: TipoReporteWaze;
     lat: number;
