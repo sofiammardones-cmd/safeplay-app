@@ -5011,6 +5011,10 @@ export default function SafePlayApp() {
       .then(() => {});
   };
   const [mostrarReporteDiario, setMostrarReporteDiario] = useState(false);
+  const [adminReporteOk, setAdminReporteOk] = useState(false);
+  const [pinReporteInput, setPinReporteInput] = useState("");
+  const [errorPinReporte, setErrorPinReporte] = useState("");
+  const PIN_ADMIN_REPORTE = process.env.NEXT_PUBLIC_ADMIN_PIN || "2026";
   const [registrosReporteSB, setRegistrosReporteSB] = useState<Array<{
     id: string;
     fecha: string;
@@ -6532,8 +6536,8 @@ export default function SafePlayApp() {
               className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-bold bg-white/15 hover:bg-white/25 text-white border border-white/30 cursor-pointer"
               title="Ver y exportar reporte diario de reseñas y lugares"
             >
-              <span>📊</span>
-              <span>Reporte</span>
+              <span>{adminReporteOk ? "📊" : "🔒"}</span>
+              <span className="hidden sm:inline">Reporte</span>
             </button>
             <button
               type="button"
@@ -9923,6 +9927,58 @@ export default function SafePlayApp() {
                   ✕
                 </button>
               </div>
+              {!adminReporteOk ? (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (pinReporteInput.trim() === PIN_ADMIN_REPORTE) {
+                      setAdminReporteOk(true);
+                      setErrorPinReporte("");
+                      setPinReporteInput("");
+                    } else {
+                      setErrorPinReporte("Clave incorrecta. Inténtalo nuevamente.");
+                    }
+                  }}
+                  className="p-5 space-y-3"
+                >
+                  <div className="rounded-2xl bg-[#F4F8F6] border border-emerald-200 p-3 text-xs text-slate-700">
+                    🔒 <strong>Acceso privado de administración.</strong> Ingresa tu PIN para ver el reporte diario, comentarios históricos y descargar el CSV.
+                  </div>
+                  <input
+                    type="password"
+                    inputMode="numeric"
+                    autoFocus
+                    value={pinReporteInput}
+                    onChange={(e) => {
+                      setPinReporteInput(e.target.value);
+                      setErrorPinReporte("");
+                    }}
+                    placeholder="Ingresa tu PIN de administradora"
+                    className="w-full rounded-xl border border-emerald-200 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0F766E]"
+                  />
+                  {errorPinReporte && (
+                    <p className="text-xs font-bold text-rose-600">{errorPinReporte}</p>
+                  )}
+                  <div className="flex items-center justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMostrarReporteDiario(false);
+                        setErrorPinReporte("");
+                      }}
+                      className="text-xs font-bold text-slate-600 px-3 py-2 rounded-xl hover:bg-slate-100 cursor-pointer"
+                    >
+                      Cancelar
+                    </button>
+                    <button
+                      type="submit"
+                      className="text-xs font-extrabold bg-[#0F766E] hover:bg-[#115E59] text-white px-4 py-2 rounded-xl cursor-pointer"
+                    >
+                      Desbloquear reporte
+                    </button>
+                  </div>
+                </form>
+              ) : (
               <div className="p-4 space-y-3 overflow-y-auto">
                 <div className="grid grid-cols-3 gap-2 text-center">
                   <div className="rounded-2xl bg-[#F4F8F6] border border-emerald-200 p-2.5">
@@ -9975,6 +10031,7 @@ export default function SafePlayApp() {
                   )}
                 </div>
               </div>
+              )}
             </div>
           </div>
         );
