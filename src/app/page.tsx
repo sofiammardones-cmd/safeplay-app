@@ -1,5 +1,6 @@
 "use client";
 import { REGIONES_Y_COMUNAS_CHILE, obtenerConexionSeguridadYCarabineros } from "@/data/chileRegionesComunas";
+import { supabase } from "@/lib/supabase";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
@@ -2743,6 +2744,13 @@ export default function SafePlayApp() {
     }
     setPanicoActivo(true);
     registrarEventoGA("activar_panico", { comuna: comunaFiltro });
+    supabase.from("alertas_seguridad").insert({
+      tipo: "boton_panico",
+      lugar: "Ubicación actual",
+      comuna: comunaFiltro,
+      incidente: "Activación botón de pánico",
+      usuario: usuarioCuenta || nombreAdulto || "familia",
+    }).then(() => {}, () => {});
     try {
       const a = new Audio("/sirena-panico.wav");
       a.loop = true;
@@ -2873,6 +2881,57 @@ export default function SafePlayApp() {
   useEffect(() => {
     registrarEventoGA("ver_pestana", { pestana });
   }, [pestana]);
+
+  useEffect(() => {
+    let cancelado = false;
+    (async () => {
+      try {
+        const { data, error } = await supabase
+          .from("resenas_reclamos")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .limit(100);
+        if (cancelado || error || !data || data.length === 0) return;
+
+        setResenasComunidad(
+          data.map((r: Record<string, unknown>) => ({
+            id: String(r.id),
+            nombre_lugar: String(r.nombre_lugar || ""),
+            comuna: String(r.comuna || "Chile"),
+            categoria: String(r.categoria || "Espacio"),
+            puntaje: Number(r.estrellas || 5),
+            etiquetas: Array.isArray(r.alertas_entorno) ? (r.alertas_entorno as string[]) : [],
+            comentario: String(r.negativo && r.negativo !== "Sin observaciones negativas." ? `${r.positivo || ""} · ${r.negativo}` : r.positivo || ""),
+            autor_nombre: String(r.autor || "Familia Verificada"),
+          }))
+        );
+
+        setLugares((prev) =>
+          prev.map((l) => {
+            const deSupabase = data
+              .filter((r: Record<string, unknown>) => r.lugar_id === l.id || String(r.nombre_lugar || "").toLowerCase() === l.nombre.toLowerCase())
+              .map((r: Record<string, unknown>) => ({
+                id: `sb-${r.id}`,
+                autor: String(r.autor || "Familia Verificada"),
+                edadNino: String(r.edad_nino || "4-7 años"),
+                estrellas: Number(r.estrellas || 5),
+                positivo: String(r.positivo || ""),
+                negativo: String(r.negativo || "Sin observaciones negativas."),
+                alertasEntorno: Array.isArray(r.alertas_entorno) ? (r.alertas_entorno as string[]) : [],
+                esReclamoFormal: Boolean(r.es_reclamo_formal),
+                folioReclamo: r.folio_reclamo ? String(r.folio_reclamo) : undefined,
+                fotos: Array.isArray(r.fotos) && r.fotos.length > 0 ? (r.fotos as string[]) : undefined,
+              }));
+            if (deSupabase.length === 0) return l;
+            const idsExistentes = new Set(l.resenas.map((x) => x.id));
+            const nuevas = deSupabase.filter((x: { id: string }) => !idsExistentes.has(x.id));
+            return nuevas.length > 0 ? { ...l, resenas: [...nuevas, ...l.resenas] } : l;
+          })
+        );
+      } catch {}
+    })();
+    return () => { cancelado = true; };
+  }, []);
   const [modoIngreso, setModoIngreso] = useState<"biometria" | "correo_clave">("correo_clave");
   const [lugares, setLugares] = useState<Lugar[]>(LUGARES_INICIALES);
   const [comunaFiltro, setComunaFiltro] = useState<string>("Todas");
@@ -3107,6 +3166,16 @@ export default function SafePlayApp() {
     setErrorNormas("");
     setCuentaVerificada(true);
     registrarEventoGA("acceso_cuenta", { modo: modoAcceso });
+    supabase.from("perfiles").upsert({
+      usuario: (usuarioCuenta || nombreAdulto || `familia_${Date.now()}`).trim().toLowerCase(),
+      nombre_adulto: nombreAdulto || usuarioCuenta || "Familia",
+      comuna: comunaFiltro === "Todas" ? "Santiago" : comunaFiltro,
+      nombre_hijx: nombreHijo || "",
+      edad_hijx: edadHijo || "",
+      condicion_hijx: condicionHijo || "",
+      modo_acceso: modoAcceso,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: "usuario" }).then(() => {}, () => {});
     if (modoAcceso === "login") {
       return;
     }
@@ -3118,6 +3187,16 @@ export default function SafePlayApp() {
     setErrorNormas("");
     setCuentaVerificada(true);
     registrarEventoGA("acceso_cuenta", { modo: modoAcceso });
+    supabase.from("perfiles").upsert({
+      usuario: (usuarioCuenta || nombreAdulto || `familia_${Date.now()}`).trim().toLowerCase(),
+      nombre_adulto: nombreAdulto || usuarioCuenta || "Familia",
+      comuna: comunaFiltro === "Todas" ? "Santiago" : comunaFiltro,
+      nombre_hijx: nombreHijo || "",
+      edad_hijx: edadHijo || "",
+      condicion_hijx: condicionHijo || "",
+      modo_acceso: modoAcceso,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: "usuario" }).then(() => {}, () => {});
     fetch("/api/notificar", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -3236,6 +3315,26 @@ export default function SafePlayApp() {
       })
     );
 
+    const lugarActual = lugares.find((l) => l.id === lugarSeleccionadoId);
+    supabase.from("resenas_reclamos").insert({
+      lugar_id: lugarSeleccionadoId,
+      nombre_lugar: lugarActual?.nombre || "Lugar SafePlay",
+      comuna: lugarActual?.comuna || comunaFiltro || "Chile",
+      categoria: lugarActual?.categoria || "plaza",
+      autor: `${nombreAdulto || usuarioCuenta || "Familia"} (Verificada)`,
+      edad_nino: edadResena,
+      estrellas: esReclamoFormal ? Math.min(estrellas, 2) : estrellas,
+      positivo: positivo.trim() || `Calificación de ${estrellas} estrellas registrada.`,
+      negativo: esReclamoFormal
+        ? `[RECLAMO FORMAL · ${motivoReclamo}] ${negativo.trim()}`
+        : negativo.trim() || "Sin observaciones negativas.",
+      alertas_entorno: alertasMarcadas,
+      es_reclamo_formal: esReclamoFormal,
+      motivo_reclamo: esReclamoFormal ? motivoReclamo : null,
+      folio_reclamo: folio || null,
+      fotos: fotosReclamo.length > 0 ? fotosReclamo : [],
+    }).then(() => {}, () => {});
+
     if (folio) {
       setUltimoFolioReclamo(folio);
     }
@@ -3257,6 +3356,13 @@ export default function SafePlayApp() {
       minute: "2-digit",
     });
     registrarEventoGA("enviar_alerta_municipal", { comuna: plaza.comuna, incidente: tipoIncidente });
+    supabase.from("alertas_seguridad").insert({
+      tipo: "alerta_municipal",
+      lugar: plaza.nombre,
+      comuna: plaza.comuna,
+      incidente: tipoIncidente,
+      usuario: usuarioCuenta || nombreAdulto || "familia",
+    }).then(() => {}, () => {});
     setDespachoAlerta({
       plaza: plaza.nombre,
       comuna: plaza.comuna,
@@ -3281,6 +3387,14 @@ export default function SafePlayApp() {
   const manejarSwipe = (liked: boolean) => {
     if (!perfilActual) return;
     registrarEventoGA(liked ? "playmatch_match" : "playmatch_pasar", { comuna: perfilActual.comuna });
+    if (liked) {
+      supabase.from("playmatch_matches").insert({
+        usuario_origen: usuarioCuenta || nombreAdulto || "familia_anonima",
+        perfil_match_id: perfilActual.id,
+        perfil_match_nombre: perfilActual.adulto,
+        comuna: perfilActual.comuna,
+      }).then(() => {}, () => {});
+    }
     if (liked) {
       setMatchesConfirmados((prev) =>
         prev.some((m) => m.id === perfilActual.id) ? prev : [...prev, perfilActual]
