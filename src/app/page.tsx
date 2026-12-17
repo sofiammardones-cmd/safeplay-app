@@ -88,6 +88,7 @@ interface Lugar {
   salaLactancia?: boolean;
   mudadorMixto?: boolean;
   ascensorCoche?: boolean;
+  estacionamientoFamiliar?: boolean;
   resenas: Resena[];
 }
 
@@ -3125,6 +3126,7 @@ const LUGARES_INICIALES: Lugar[] = [
     salaLactancia: true,
     mudadorMixto: true,
     ascensorCoche: true,
+    estacionamientoFamiliar: true,
     resenas: [{ id: "r-ju-ant-mpa", autor: "Familia Verificada SafePlay", edadNino: "0-12", estrellas: 5, positivo: "Ascensores amplios, patio de comidas frente al mar y sala de lactancia.", negativo: "Estacionamiento y filas en días festivos.", alertasEntorno: [] }],
   },
   {
@@ -4088,6 +4090,198 @@ const LUGARES_INICIALES: Lugar[] = [
     bajoEstimulo: true,
     sombraCierre: true,
     resenas: [{ id: "r-rl-lag-tls", autor: "Familia Verificada SafePlay", edadNino: "0-12", estrellas: 5, positivo: "Agua esmeralda increíble y navegación familiar hacia Peulla.", negativo: "Llevar cortavientos e impermeable.", alertasEntorno: [] }],
+  },
+  {
+    id: "ml-ari-1",
+    nombre: "Mallplaza Arica (Zona Familia)",
+    comuna: "Arica",
+    direccion: "Av. Diego Portales 640, Arica",
+    categoria: "juegos",
+    rangoEdad: "0-12",
+    esAlianzaMunicipal: false,
+    selloSafePlayPro: true,
+    seguridadMunicipal: "Guardias privados + cámaras 24/7",
+    rampa: true,
+    banosBuenEstado: true,
+    mudador: true,
+    sillaBebe: true,
+    menuNinos: true,
+    aptoCeliacos: true,
+    bajoEstimulo: false,
+    sombraCierre: true,
+    salaLactancia: true,
+    mudadorMixto: true,
+    ascensorCoche: true,
+    estacionamientoFamiliar: true,
+    resenas: [{ id: "r-ml-ari-1", autor: "Familia Verificada SafePlay", edadNino: "0-12", estrellas: 5, positivo: "Ascensores amplios, patio de comidas y estacionamiento familiar.", negativo: "Alta concurrencia fines de semana.", alertasEntorno: [] }],
+  },
+  {
+    id: "ml-iqu-1",
+    nombre: "Mallplaza Iquique (Zona Familia)",
+    comuna: "Iquique",
+    direccion: "Av. Héroes de la Concepción 2555, Iquique",
+    categoria: "juegos",
+    rangoEdad: "0-12",
+    esAlianzaMunicipal: false,
+    selloSafePlayPro: true,
+    seguridadMunicipal: "Guardias privados + cámaras 24/7",
+    rampa: true,
+    banosBuenEstado: true,
+    mudador: true,
+    sillaBebe: true,
+    menuNinos: true,
+    aptoCeliacos: true,
+    bajoEstimulo: false,
+    sombraCierre: true,
+    salaLactancia: true,
+    mudadorMixto: true,
+    ascensorCoche: true,
+    estacionamientoFamiliar: true,
+    resenas: [{ id: "r-ml-iqu-1", autor: "Familia Verificada SafePlay", edadNino: "0-12", estrellas: 5, positivo: "Acceso plano para coche, baños equipados y lactancia.", negativo: "Estacionamiento lleno en hora peak.", alertasEntorno: [] }],
+  },
+  {
+    id: "ml-lse-1",
+    nombre: "Mallplaza La Serena (Zona Familia)",
+    comuna: "La Serena",
+    direccion: "Av. Alberto Solari 1400, La Serena",
+    categoria: "juegos",
+    rangoEdad: "0-12",
+    esAlianzaMunicipal: false,
+    selloSafePlayPro: true,
+    seguridadMunicipal: "Guardias privados + cámaras 24/7",
+    rampa: true,
+    banosBuenEstado: true,
+    mudador: true,
+    sillaBebe: true,
+    menuNinos: true,
+    aptoCeliacos: true,
+    bajoEstimulo: false,
+    sombraCierre: true,
+    salaLactancia: true,
+    mudadorMixto: true,
+    ascensorCoche: true,
+    estacionamientoFamiliar: true,
+    resenas: [{ id: "r-ml-lse-1", autor: "Familia Verificada SafePlay", edadNino: "0-12", estrellas: 5, positivo: "Sala de lactancia, mudadores mixtos y juegos infantiles bajo techo.", negativo: "Muy concurrido en enero y febrero.", alertasEntorno: [] }],
+  },
+  {
+    id: "ml-vin-1",
+    nombre: "Mall Marina (Zona Familia)",
+    comuna: "Viña del Mar",
+    direccion: "14 Norte 976, Viña del Mar",
+    categoria: "juegos",
+    rangoEdad: "0-12",
+    esAlianzaMunicipal: false,
+    selloSafePlayPro: true,
+    seguridadMunicipal: "Guardias privados + cámaras 24/7",
+    rampa: true,
+    banosBuenEstado: true,
+    mudador: true,
+    sillaBebe: true,
+    menuNinos: true,
+    aptoCeliacos: true,
+    bajoEstimulo: false,
+    sombraCierre: true,
+    salaLactancia: true,
+    mudadorMixto: true,
+    ascensorCoche: true,
+    estacionamientoFamiliar: true,
+    resenas: [{ id: "r-ml-vin-1", autor: "Familia Verificada SafePlay", edadNino: "0-12", estrellas: 5, positivo: "Céntrico, ascensores para coche doble y excelente patio de comidas.", negativo: "Filas en ascensores fines de semana.", alertasEntorno: [] }],
+  },
+  {
+    id: "ml-con-1",
+    nombre: "Mallplaza Trébol (Zona Familia)",
+    comuna: "Talcahuano",
+    direccion: "Av. Jorge Alessandri 3177, Talcahuano",
+    categoria: "juegos",
+    rangoEdad: "0-12",
+    esAlianzaMunicipal: false,
+    selloSafePlayPro: true,
+    seguridadMunicipal: "Guardias privados + cámaras 24/7",
+    rampa: true,
+    banosBuenEstado: true,
+    mudador: true,
+    sillaBebe: true,
+    menuNinos: true,
+    aptoCeliacos: true,
+    bajoEstimulo: false,
+    sombraCierre: true,
+    salaLactancia: true,
+    mudadorMixto: true,
+    ascensorCoche: true,
+    estacionamientoFamiliar: true,
+    resenas: [{ id: "r-ml-con-1", autor: "Familia Verificada SafePlay", edadNino: "0-12", estrellas: 5, positivo: "Estacionamiento preferencial de familias, lactancia y zona de juegos.", negativo: "Distancias largas entre sectores.", alertasEntorno: [] }],
+  },
+  {
+    id: "ml-tem-1",
+    nombre: "Portal Temuco (Zona Familia)",
+    comuna: "Temuco",
+    direccion: "Av. Alemania 671, Temuco",
+    categoria: "juegos",
+    rangoEdad: "0-12",
+    esAlianzaMunicipal: false,
+    selloSafePlayPro: true,
+    seguridadMunicipal: "Guardias privados + cámaras 24/7",
+    rampa: true,
+    banosBuenEstado: true,
+    mudador: true,
+    sillaBebe: true,
+    menuNinos: true,
+    aptoCeliacos: true,
+    bajoEstimulo: false,
+    sombraCierre: true,
+    salaLactancia: true,
+    mudadorMixto: true,
+    ascensorCoche: true,
+    estacionamientoFamiliar: true,
+    resenas: [{ id: "r-ml-tem-1", autor: "Familia Verificada SafePlay", edadNino: "0-12", estrellas: 5, positivo: "Techado ideal para días de lluvia, con mudadores y rampas.", negativo: "Congestión al salir en tarde lluviosa.", alertasEntorno: [] }],
+  },
+  {
+    id: "ml-pmo-1",
+    nombre: "Mall Paseo Costanera (Zona Familia)",
+    comuna: "Puerto Montt",
+    direccion: "Av. Juan Soler Manfredini 101, Puerto Montt",
+    categoria: "juegos",
+    rangoEdad: "0-12",
+    esAlianzaMunicipal: false,
+    selloSafePlayPro: true,
+    seguridadMunicipal: "Guardias privados + cámaras 24/7",
+    rampa: true,
+    banosBuenEstado: true,
+    mudador: true,
+    sillaBebe: true,
+    menuNinos: true,
+    aptoCeliacos: true,
+    bajoEstimulo: false,
+    sombraCierre: true,
+    salaLactancia: true,
+    mudadorMixto: true,
+    ascensorCoche: true,
+    estacionamientoFamiliar: true,
+    resenas: [{ id: "r-ml-pmo-1", autor: "Familia Verificada SafePlay", edadNino: "0-12", estrellas: 5, positivo: "Vista al seno de Reloncaví, ascensores y salas familiares.", negativo: "Estacionamiento pagado y concurrido.", alertasEntorno: [] }],
+  },
+  {
+    id: "ml-puq-1",
+    nombre: "Mall Espacio Urbano Pionero (Zona Familia)",
+    comuna: "Punta Arenas",
+    direccion: "Av. Eduardo Frei Montalva 1110, Punta Arenas",
+    categoria: "juegos",
+    rangoEdad: "0-12",
+    esAlianzaMunicipal: false,
+    selloSafePlayPro: true,
+    seguridadMunicipal: "Guardias privados + cámaras 24/7",
+    rampa: true,
+    banosBuenEstado: true,
+    mudador: true,
+    sillaBebe: true,
+    menuNinos: true,
+    aptoCeliacos: true,
+    bajoEstimulo: false,
+    sombraCierre: true,
+    salaLactancia: true,
+    mudadorMixto: true,
+    ascensorCoche: true,
+    estacionamientoFamiliar: true,
+    resenas: [{ id: "r-ml-puq-1", autor: "Familia Verificada SafePlay", edadNino: "0-12", estrellas: 5, positivo: "Excelente refugio calefaccionado para familias en Patagonia.", negativo: "Poca oferta de mesas en almuerzo domingo.", alertasEntorno: [] }],
   },
   {
     id: "tr-lse-1",
@@ -5548,6 +5742,7 @@ export default function SafePlayApp() {
   const [soloMudadorMixto, setSoloMudadorMixto] = useState(false);
   const [soloAscensorCoche, setSoloAscensorCoche] = useState(false);
   const [soloSelloVerificado, setSoloSelloVerificado] = useState(false);
+  const [soloEstacFamiliar, setSoloEstacFamiliar] = useState(false);
 
   const [lugarSeleccionadoId, setLugarSeleccionadoId] = useState<string>("5");
   const [estrellas, setEstrellas] = useState<number>(3);
@@ -5690,6 +5885,8 @@ export default function SafePlayApp() {
       if (soloMudadorMixto && !l.mudadorMixto) return false;
       if (soloAscensorCoche && !l.ascensorCoche) return false;
       if (soloSelloVerificado && !(l.esAlianzaMunicipal || l.selloSafePlayPro)) return false;
+                    if (soloEstacFamiliar && !l.estacionamientoFamiliar) return false;
+      if (soloEstacFamiliar && !l.estacionamientoFamiliar) return false;
       return true;
     });
 
@@ -5717,6 +5914,7 @@ export default function SafePlayApp() {
     soloMudadorMixto,
     soloAscensorCoche,
     soloSelloVerificado,
+    soloEstacFamiliar,
   ]);
 
   const handleAdjuntarFotosReclamo = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -7195,6 +7393,11 @@ export default function SafePlayApp() {
                               🛗 Ascensor coche
                             </span>
                           )}
+                          {plaza.estacionamientoFamiliar && (
+                            <span className="px-2 py-0.5 rounded-full bg-indigo-50 text-[#1E1B4B] font-semibold border border-indigo-200">
+                              🅿️ Estac. familiar
+                            </span>
+                          )}
                           {(() => {
                             const ev = estadosEnVivo[plaza.id];
                             if (!ev) return null;
@@ -7573,7 +7776,7 @@ export default function SafePlayApp() {
             <div className="bg-white rounded-2xl p-3.5 border border-emerald-100 space-y-2">
               <p className="text-xs font-bold text-[#0F766E] flex items-center gap-1.5">
                 <SlidersHorizontal className="w-3.5 h-3.5" />
-                12 filtros de accesibilidad, entorno tranquilo, niños y celíacos (🇨🇱 Todo Chile)
+                13 filtros de accesibilidad, entorno tranquilo, niños y celíacos (🇨🇱 Todo Chile)
               </p>
               <div className="flex flex-wrap gap-1.5 text-xs">
                 <button
@@ -7696,6 +7899,16 @@ export default function SafePlayApp() {
                 >
                   🛡️ Alianza / Verificado
                 </button>
+                <button
+                  onClick={() => setSoloEstacFamiliar(!soloEstacFamiliar)}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border cursor-pointer ${
+                    soloEstacFamiliar
+                      ? "bg-[#0F766E] text-white border-[#0F766E]"
+                      : "bg-slate-50 text-slate-700 border-slate-200"
+                  }`}
+                >
+                  🅿️ Estac. familiar
+                </button>
               </div>
             </div>
 
@@ -7734,7 +7947,7 @@ export default function SafePlayApp() {
               )}
               {(() => {
                 const hayFiltrosAcc =
-                  soloRampa || soloBanosOk || soloMudador || soloSillaBebe || soloMenuNinos || soloCeliacos || soloBajoEstimulo || soloSombraCierre || soloLactancia || soloMudadorMixto || soloAscensorCoche || soloSelloVerificado;
+                  soloRampa || soloBanosOk || soloMudador || soloSillaBebe || soloMenuNinos || soloCeliacos || soloBajoEstimulo || soloSombraCierre || soloLactancia || soloMudadorMixto || soloAscensorCoche || soloSelloVerificado || soloEstacFamiliar;
                 const puntajeCoincidencia = (l: Lugar) =>
                   (soloRampa && l.rampa ? 1 : 0) +
                   (soloBanosOk && l.banosBuenEstado ? 1 : 0) +
@@ -7747,7 +7960,8 @@ export default function SafePlayApp() {
                   (soloLactancia && l.salaLactancia ? 1 : 0) +
                   (soloMudadorMixto && l.mudadorMixto ? 1 : 0) +
                   (soloAscensorCoche && l.ascensorCoche ? 1 : 0) +
-                  (soloSelloVerificado && (l.esAlianzaMunicipal || l.selloSafePlayPro) ? 1 : 0);
+                  (soloSelloVerificado && (l.esAlianzaMunicipal || l.selloSafePlayPro) ? 1 : 0) +
+                  (soloEstacFamiliar && l.estacionamientoFamiliar ? 1 : 0);
 
                 let listaMostrar = lugaresFiltradosYOrdenados;
                 let modoRespaldo: "" | "nacional_exacto" | "nacional_parcial" = "";
@@ -7778,6 +7992,7 @@ export default function SafePlayApp() {
                     if (soloMudadorMixto && !l.mudadorMixto) return false;
                     if (soloAscensorCoche && !l.ascensorCoche) return false;
                     if (soloSelloVerificado && !(l.esAlianzaMunicipal || l.selloSafePlayPro)) return false;
+                    if (soloEstacFamiliar && !l.estacionamientoFamiliar) return false;
                     return true;
                   });
                   if (exactoNac.length > 0) {
@@ -7822,7 +8037,7 @@ export default function SafePlayApp() {
                       setSoloMenuNinos(false);
                       setSoloCeliacos(false);
                       setSoloBajoEstimulo(false);
-                      setSoloSombraCierre(false); setSoloLactancia(false); setSoloMudadorMixto(false); setSoloAscensorCoche(false); setSoloSelloVerificado(false);
+                      setSoloSombraCierre(false); setSoloLactancia(false); setSoloMudadorMixto(false); setSoloAscensorCoche(false); setSoloSelloVerificado(false); setSoloEstacFamiliar(false);
                       setLimiteExplorar(6);
                     }}
                     className="text-[11px] font-bold text-[#0F766E] hover:underline cursor-pointer"
