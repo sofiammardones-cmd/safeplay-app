@@ -4158,6 +4158,7 @@ export default function SafePlayApp() {
   const [descuentoMesFiltro, setDescuentoMesFiltro] = useState<string>("Todos");
   const [descuentosExpandidos, setDescuentosExpandidos] = useState<Record<string, boolean>>({});
   const [mostrarSelectorBancos, setMostrarSelectorBancos] = useState(false);
+  const [filtroCoberturaDesc, setFiltroCoberturaDesc] = useState<"todo_chile" | "nacionales" | "rm">("todo_chile");
   const [modalPuntuarLugar, setModalPuntuarLugar] = useState<Lugar | null>(null);
   const [mensajeResenaModal, setMensajeResenaModal] = useState<string>("");
   const [filtrosNegativosActivos, setFiltrosNegativosActivos] = useState<string[]>([]);
@@ -6882,6 +6883,17 @@ export default function SafePlayApp() {
             // Copec Pay (verificado dic 2026)
             { banco: "Copec Pay", categoria: "Juegos y Cines", local: "Cinépolis", titulo: "50% dcto. en Entradas Cinépolis", detalle: "Vigente diciembre 2026 pagando con Copec Pay.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"], metodo: "Tarjeta Copec Pay", comoUsar: "Compra en cinepolis.cl o App Cinépolis y paga con tu tarjeta física o virtual Copec Pay." },
             { banco: "Copec Pay", categoria: "Parques y Trekking", local: "Estaciones Copec / Pronto Copec", titulo: "Descuentos en Bencina y Cafés Pronto", detalle: "Beneficios exclusivos desde App Copec.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"], metodo: "App Copec / Copec Pay", comoUsar: "Enrola tu Copec Pay en la App Copec y activa el cupón antes de cargar combustible o comprar en Pronto." },
+                      // Cobertura Nacional adicional (de Arica a Magallanes)
+            { banco: "BancoEstado", categoria: "Parques y Trekking", local: "Turbus", titulo: "20% dcto. en pasajes Turbus", detalle: "Válido en todo Chile (Arica a Puerto Montt) comprando online con tarjetas BancoEstado.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"], metodo: "Tarjeta BancoEstado", comoUsar: "Ingresa a turbus.cl o App Turbus, elige tu ruta nacional y paga con débito/crédito BancoEstado." },
+            { banco: "Caja Los Andes", categoria: "Parques y Trekking", local: "Turbus", titulo: "15% dcto. en pasajes Turbus", detalle: "Afiliados Caja Los Andes en rutas a todo Chile (norte, centro y sur).", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"], metodo: "RUT Afiliado", comoUsar: "Activa el convenio en la web de Caja Los Andes y aplica tu RUT en turbus.cl." },
+            { banco: "BancoEstado", categoria: "Farmacias y Tiendas", local: "Unimarc (Todo Chile)", titulo: "Beneficios semanales en Unimarc", detalle: "Promociones activas en supermercados Unimarc de Arica a Punta Arenas pagando con BancoEstado.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"], metodo: "Tarjeta BancoEstado", comoUsar: "Avisa en caja o ingresa tu tarjeta BancoEstado en App Unimarc / Club Unimarc." },
+            { banco: "Mercado Pago", categoria: "Farmacias y Tiendas", local: "Unimarc (Todo Chile)", titulo: "Cashback y cupones en Unimarc", detalle: "Válido en locales adheridos a lo largo de Chile pagando con App Mercado Pago.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"], metodo: "Cupón en App", comoUsar: "Revisa la sección Beneficios de Mercado Pago antes de escanear QR en caja." },
+            { banco: "CMR Falabella", categoria: "Farmacias y Tiendas", local: "Tottus (Todo Chile)", titulo: "Precios CMR en Tottus", detalle: "Descuentos semanales en supermercados Tottus de regiones y RM + Tottus App.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"], metodo: "Tarjeta CMR Falabella", comoUsar: "Paga con tu tarjeta CMR o débito Falabella en caja o en la App Tottus." },
+            { banco: "Caja Los Andes", categoria: "Farmacias y Tiendas", local: "Lipigas (Todo Chile)", titulo: "Dcto. en cilindros Lipigas", detalle: "Descuento permanente por cilindro de gas a domicilio en todo Chile para afiliados.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"], metodo: "RUT Afiliado", comoUsar: "Pide por App LipiApp o teléfono indicando tu RUT de afiliado Caja Los Andes." },
+            { banco: "Entel", categoria: "Farmacias y Tiendas", local: "Lipigas (Todo Chile)", titulo: "Dcto. en recarga de gas Lipigas", detalle: "Válido en todo Chile con código Club Entel.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"], metodo: "Cupón en App", comoUsar: "Genera el código en App Entel → Club Entel y aplícalo al pedir en LipiApp." },
+            { banco: "Movistar", categoria: "Farmacias y Tiendas", local: "Gasco (Todo Chile)", titulo: "Dcto. en cilindros Gasco", detalle: "Aplica en pedidos de gas a domicilio en todo Chile para clientes Movistar.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"], metodo: "Cupón en App", comoUsar: "Copia el código en App Mi Movistar → Club Movistar y úsalo en Gasco.cl." },
+            { banco: "Banco de Chile", categoria: "Parques y Trekking", local: "SKY Airline (Todo Chile)", titulo: "Beneficios en vuelos nacionales SKY", detalle: "Cuotas sin interés y preventas en rutas desde Arica a Punta Arenas.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"], metodo: "Tarjeta Banco de Chile", comoUsar: "Compra en skyairline.com seleccionando tu tarjeta Banco de Chile al pagar." },
+            { banco: "Santander", categoria: "Parques y Trekking", local: "LATAM Airlines (Todo Chile)", titulo: "Millas y cuotas sin interés LATAM", detalle: "Válido en vuelos nacionales e internacionales desde todo Chile.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"], metodo: "Tarjeta Santander", comoUsar: "Paga en latamairlines.com con tu tarjeta Santander LATAM Pass." },
           ];
 
           const descuentosFiltrados = CATALOGO_DESCUENTOS.filter((d) => {
@@ -6889,6 +6901,9 @@ export default function SafePlayApp() {
             if (descuentoCatFiltro !== "Todas" && d.categoria !== descuentoCatFiltro) return false;
             if (descuentoDiaFiltro !== "Todos" && !d.dias.includes(descuentoDiaFiltro)) return false;
             if (descuentoMesFiltro !== "Todos" && !d.meses.includes("Todos") && !d.meses.includes(descuentoMesFiltro)) return false;
+            const esSoloRM = /kidzania|fantasilandia|buin zoo|parque arauco/i.test(`${d.local} ${d.detalle}`);
+            if (filtroCoberturaDesc === "rm" && !esSoloRM) return false;
+            if (filtroCoberturaDesc === "nacionales" && esSoloRM) return false;
             return true;
           });
 
@@ -6901,10 +6916,10 @@ export default function SafePlayApp() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h2 className="text-base font-extrabold text-slate-900">
-                      💳 ¿Qué tarjeta, caja, telefonía o seguro tienes? Descuentos en Línea
+                      🇨🇱 Descuentos en Todo Chile (de Arica a Magallanes)
                     </h2>
                     <p className="text-xs text-slate-600 mt-0.5">
-                      Activa tus bancos o todos a la vez, y filtra por categoría, día (Lunes a Domingo) y mes del año.
+                      Válidos en cadenas nacionales, regiones y compras online. Activa tus tarjetas o convenios y filtra por cobertura, categoría, día y mes.
                     </p>
                   </div>
                   <div className="flex items-center gap-1.5">
@@ -7038,6 +7053,27 @@ export default function SafePlayApp() {
                 )}
               </div>
 
+              <div className="flex flex-wrap items-center gap-1.5 pb-1">
+                {[
+                  { id: "todo_chile" as const, label: "🇨🇱 Todo Chile (locales y online)" },
+                  { id: "nacionales" as const, label: "🌐 Solo cadenas nacionales / online" },
+                  { id: "rm" as const, label: "📍 Solo RM / Santiago" },
+                ].map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setFiltroCoberturaDesc(opt.id)}
+                    className={`text-[11px] font-bold px-3 py-1.5 rounded-xl cursor-pointer transition border ${
+                      filtroCoberturaDesc === opt.id
+                        ? "bg-[#0F766E] text-white border-[#0F766E] shadow-sm"
+                        : "bg-white text-slate-700 border-emerald-200 hover:bg-emerald-50"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+
               <div className="space-y-2">
                 {descuentosFiltrados.map((d, idx) => {
                   const keyId = `${d.banco}-${idx}`;
@@ -7053,6 +7089,7 @@ export default function SafePlayApp() {
                     metodo?: string;
                     comoUsar?: string;
                   };
+                  const esSoloRMCard = /kidzania|fantasilandia|buin zoo|parque arauco/i.test(`${item.local} ${item.detalle}`);
                   const metodoAuto =
                     item.metodo ||
                     (item.banco === "Caja Los Andes" || item.banco === "Caja La Araucana"
@@ -7082,7 +7119,7 @@ export default function SafePlayApp() {
                     <div
                       key={keyId}
                       className={`rounded-2xl border bg-white transition overflow-hidden ${
-                        abierto ? "border-[#6D28D9] shadow-sm" : "border-amber-200 hover:border-purple-300"
+                        abierto ? "border-[#0F766E] shadow-sm" : "border-emerald-200 hover:border-[#0F766E]"
                       }`}
                     >
                       <button
@@ -7099,6 +7136,9 @@ export default function SafePlayApp() {
                           <div className="flex flex-wrap items-center gap-1.5">
                             <span className="text-[10px] font-extrabold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full">
                               {item.banco}
+                            </span>
+                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${esSoloRMCard ? "bg-orange-50 text-[#EA580C]" : "bg-emerald-50 text-[#0F766E]"}`}>
+                              {esSoloRMCard ? "📍 RM · Santiago" : "🇨🇱 Todo Chile"}
                             </span>
                             <span className="text-[10px] font-bold bg-[#EEF2FF] text-[#0F766E] px-2 py-0.5 rounded-full">
                               {item.categoria}
