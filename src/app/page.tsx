@@ -5231,6 +5231,10 @@ export default function SafePlayApp() {
             "Scotiabank",
             "Caja Los Andes",
             "Caja La Araucana",
+            "Entel",
+            "WOM",
+            "MetLife",
+            "Consorcio",
           ];
           const DIAS_SEMANA = ["Todos", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
           const MESES_ANIO = ["Todos", "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
@@ -5312,6 +5316,36 @@ export default function SafePlayApp() {
             { banco: "Caja La Araucana", categoria: "Juegos y Cines", local: "KidZania Santiago", titulo: "20% dcto. + $10.000 adicional", detalle: "Promoción temporal de diciembre.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Diciembre"] },
             { banco: "Caja La Araucana", categoria: "Farmacias y Tiendas", local: "Farmacias Cruz Verde", titulo: "Hasta 50% dcto. en Cruz Verde", detalle: "Convenio permanente Caja La Araucana.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"] },
             { banco: "Caja La Araucana", categoria: "Farmacias y Tiendas", local: "IKEA / Fashion's Park", titulo: "10% dcto. IKEA · 50% web Fashion's Park", detalle: "Beneficio directo para afiliados.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"] },
+
+            // Club Entel (verificado dic 2026)
+            { banco: "Entel", categoria: "Cafés y Comida", local: "Starbucks", titulo: "30% dcto. en Bebidas Starbucks", detalle: "Martes y miércoles con Club Entel (App Entel).", dias: ["Martes", "Miércoles"], meses: ["Todos"] },
+            { banco: "Entel", categoria: "Cafés y Comida", local: "Dunkin' / Castaño", titulo: "30% dcto. Dunkin' · Berlín $100 Castaño", detalle: "Dunkin' jueves; Castaño al comprar café mediano.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"] },
+            { banco: "Entel", categoria: "Cafés y Comida", local: "Mallplaza Cafeterías / El Café Rosa / Yogurt Life", titulo: "25% a 40% dcto. Cafés y Postres", detalle: "Mallplaza jueves; Café Rosa lun/mar/jue.", dias: ["Lunes", "Martes", "Miércoles", "Jueves"], meses: ["Todos"] },
+            { banco: "Entel", categoria: "Restaurantes", local: "Burger King / Doggis / Tommy Beans / Juan Maestro / Tarragona", titulo: "25% a 30% dcto. Comida Familiar", detalle: "Tommy Beans y Tarragona mar; Burger King y Doggis mié; Juan Maestro jue.", dias: ["Martes", "Miércoles", "Jueves"], meses: ["Todos"] },
+            { banco: "Entel", categoria: "Restaurantes", local: "Papa John's / Just Burger / Roof Burger", titulo: "25% dcto. en Pizza y Hamburguesas", detalle: "Presentando código desde la App Entel.", dias: ["Lunes", "Martes", "Jueves", "Domingo"], meses: ["Todos"] },
+            { banco: "Entel", categoria: "Juegos y Cines", local: "Cinemark", titulo: "Dcto. en Entradas y Confitería Cinemark", detalle: "Todos los días con Club Entel.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"] },
+            { banco: "Entel", categoria: "Parques y Trekking", local: "Bioparque Buin Zoo", titulo: "20% dcto. en Buin Zoo", detalle: "Presentando código Club Entel.", dias: ["Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"] },
+            { banco: "Entel", categoria: "Farmacias y Tiendas", local: "Farmacia Fracción / Librería Nacional / Nike", titulo: "10% a 30% dcto. Farmacia y Tiendas", detalle: "Fracción bioequivalentes online; Librería Nacional 15%.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"] },
+
+            // Club WOM (verificado dic 2026)
+            { banco: "WOM", categoria: "Juegos y Cines", local: "Cinépolis", titulo: "40% dcto. Entradas 2D/3D · 20% Combo WOM", detalle: "Hasta 4 entradas por código en App MiWOM.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"] },
+            { banco: "WOM", categoria: "Juegos y Cines", local: "KidZania Santiago", titulo: "20% dcto. en KidZania", detalle: "Generando cupón en App MiWOM.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"] },
+            { banco: "WOM", categoria: "Restaurantes", local: "Burger King / Domino's Pizza / Just Burger", titulo: "20% a 40% dcto. en Comida", detalle: "Domino's lunes; Burger King martes con App MiWOM.", dias: ["Lunes", "Martes", "Miércoles"], meses: ["Todos"] },
+            { banco: "WOM", categoria: "Cafés y Comida", local: "Marley Coffee / MiCoca-Cola / Wild Food", titulo: "15% a 20% dcto. Online", detalle: "Marley Coffee jueves; MiCoca-Cola y Wild Food todos los días.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"] },
+            { banco: "WOM", categoria: "Farmacias y Tiendas", local: "Farmacias Ahumada", titulo: "20% dcto. en Farmacias Ahumada", detalle: "Todos los días online y presencial (tope $5.000).", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"] },
+            { banco: "WOM", categoria: "Parques y Trekking", local: "Lipigas (LipiApp)", titulo: "Hasta $7.000 dcto. en Lipigas", detalle: "Todos los días vía App MiWOM.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"] },
+
+            // MetLife Beneficios (verificado dic 2026)
+            { banco: "MetLife", categoria: "Farmacias y Tiendas", local: "Farmacias Knop", titulo: "20% dcto. Farmacias Knop · 15% Lab. Knop", detalle: "Todos los días para asegurados MetLife.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"] },
+            { banco: "MetLife", categoria: "Farmacias y Tiendas", local: "Farmacia Profar", titulo: "5% a 12% dcto. Farmacia Profar", detalle: "Código activo MetLife en www.profar.cl.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"] },
+            { banco: "MetLife", categoria: "Juegos y Cines", local: "KidZania Santiago", titulo: "20% dcto. en KidZania", detalle: "Todos los días para asegurados MetLife.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"] },
+            { banco: "MetLife", categoria: "Juegos y Cines", local: "Soccer Garden / BondUP", titulo: "50% dcto. Entretención y Bienestar", detalle: "Beneficio vigente asegurados MetLife.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"] },
+            { banco: "MetLife", categoria: "Farmacias y Tiendas", local: "Clínica Cumbre / Labysalud", titulo: "Hasta 55% dcto. Salud y Exámenes", detalle: "Presentando beneficio asegurado MetLife.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"] },
+
+            // Banco Consorcio (verificado dic 2026)
+            { banco: "Consorcio", categoria: "Restaurantes", local: "Restaurantes Casacostanera y Adheridos", titulo: "50% dcto. en Restaurantes", detalle: "Con Tarjeta de Crédito Banco Consorcio (tope devolución $40.000/mes).", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"] },
+            { banco: "Consorcio", categoria: "Farmacias y Tiendas", local: "Comercios Nacionales Adheridos", titulo: "3 Cuotas Sin Interés Todo Chile", detalle: "Con Tarjeta de Crédito Banco Consorcio en comercios Transbank.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"] },
+            { banco: "Consorcio", categoria: "Parques y Trekking", local: "Estacionamiento Casacostanera", titulo: "100% Devolución Estacionamiento", detalle: "Pagando con Tarjeta Banco Consorcio según condiciones.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"] },
           ];
 
           const descuentosFiltrados = CATALOGO_DESCUENTOS.filter((d) => {
@@ -5331,7 +5365,7 @@ export default function SafePlayApp() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h2 className="text-base font-extrabold text-slate-900">
-                      💳 ¿Qué tarjeta o caja tienes? Descuentos en Línea
+                      💳 ¿Qué tarjeta, caja, telefonía o seguro tienes? Descuentos en Línea
                     </h2>
                     <p className="text-xs text-slate-600 mt-0.5">
                       Activa tus bancos o todos a la vez, y filtra por categoría, día (Lunes a Domingo) y mes del año.
