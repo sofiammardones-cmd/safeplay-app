@@ -3218,6 +3218,7 @@ export default function SafePlayApp() {
 
   const manejarSwipe = (liked: boolean) => {
     if (!perfilActual) return;
+    registrarEventoGA(liked ? "playmatch_match" : "playmatch_pasar", { comuna: perfilActual.comuna });
     if (liked) {
       setMatchesConfirmados((prev) =>
         prev.some((m) => m.id === perfilActual.id) ? prev : [...prev, perfilActual]
