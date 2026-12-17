@@ -63,6 +63,7 @@ interface Resena {
   esReclamoFormal?: boolean;
   folioReclamo?: string;
   fotos?: string[];
+  fecha?: string;
 }
 
 interface Lugar {
@@ -2691,7 +2692,7 @@ export default function SafePlayApp() {
   const [archivoAntecedentes, setArchivoAntecedentes] = useState<string>("");
   const [archivoBiometria, setArchivoBiometria] = useState<string>("");
   const [errorVerificacionObligatoria, setErrorVerificacionObligatoria] = useState<string>("");
-  const [resenasComunidad, setResenasComunidad] = useState<Array<{id:string;nombre_lugar:string;comuna:string;categoria:string;puntaje:number;etiquetas:string[];comentario:string;autor_nombre:string}>>([]);
+  const [resenasComunidad, setResenasComunidad] = useState<Array<{id:string;nombre_lugar:string;comuna:string;categoria:string;puntaje:number;etiquetas:string[];comentario:string;autor_nombre:string;created_at?:string}>>([]);
   const [nuevoLugarNombre, setNuevoLugarNombre] = useState("");
   const [mostrarSugerenciasRec, setMostrarSugerenciasRec] = useState(false);
   const [limiteExplorar, setLimiteExplorar] = useState(6);
@@ -2903,6 +2904,7 @@ export default function SafePlayApp() {
             etiquetas: Array.isArray(r.alertas_entorno) ? (r.alertas_entorno as string[]) : [],
             comentario: String(r.negativo && r.negativo !== "Sin observaciones negativas." ? `${r.positivo || ""} · ${r.negativo}` : r.positivo || ""),
             autor_nombre: String(r.autor || "Familia Verificada"),
+            created_at: r.created_at ? String(r.created_at) : undefined,
           }))
         );
 
@@ -2921,6 +2923,7 @@ export default function SafePlayApp() {
                 esReclamoFormal: Boolean(r.es_reclamo_formal),
                 folioReclamo: r.folio_reclamo ? String(r.folio_reclamo) : undefined,
                 fotos: Array.isArray(r.fotos) && r.fotos.length > 0 ? (r.fotos as string[]) : undefined,
+                fecha: r.created_at ? String(r.created_at) : undefined,
               }));
             if (deSupabase.length === 0) return l;
             const idsExistentes = new Set(l.resenas.map((x) => x.id));
@@ -3357,6 +3360,7 @@ export default function SafePlayApp() {
               esReclamoFormal,
               folioReclamo: folio,
               fotos: fotosReclamo.length > 0 ? fotosReclamo : undefined,
+              fecha: new Date().toISOString(),
             },
             ...l.resenas,
           ],
@@ -6530,6 +6534,7 @@ export default function SafePlayApp() {
                               positivo: nuevoLugarComentario.trim(),
                               negativo: "",
                               alertasEntorno: [],
+                              fecha: new Date().toISOString(),
                             },
                             ...l.resenas,
                           ],
@@ -6599,6 +6604,22 @@ export default function SafePlayApp() {
                 Últimas evaluaciones en tiempo real {nuevoLugarComuna ? `(${nuevoLugarComuna})` : "(Todo Chile)"}
               </h3>
               {(() => {
+                const formatearFecha = (iso?: string) => {
+                  if (!iso) return "";
+                  try {
+                    const d = new Date(iso);
+                    if (Number.isNaN(d.getTime())) return "";
+                    return d.toLocaleString("es-CL", {
+                      day: "2-digit",
+                      month: "2-digit",
+                      year: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    });
+                  } catch {
+                    return "";
+                  }
+                };
                 const resenasDeLugares = lugares
                   .filter((l) => !nuevoLugarComuna.trim() || l.comuna.toLowerCase() === nuevoLugarComuna.trim().toLowerCase())
                   .flatMap((l) =>
@@ -6610,58 +6631,61 @@ export default function SafePlayApp() {
                       puntaje: Math.max(1, r.estrellas),
                       etiquetas: r.alertasEntorno,
                       comentario: r.positivo + (r.negativo && r.negativo !== "Sin observaciones negativas." ? ` · Obs: ${r.negativo}` : ""),
+                      autor_nombre: r.autor || "Familia Verificada SafePlay",
+                      created_at: r.fecha,
                     }))
                   );
-                const todas = [...resenasComunidad.filter((r) => !nuevoLugarComuna.trim() || r.comuna.toLowerCase() === nuevoLugarComuna.trim().toLowerCase()), ...resenasDeLugares];
+                const combinadas = [
+                  ...resenasComunidad.filter((r) => !nuevoLugarComuna.trim() || r.comuna.toLowerCase() === nuevoLugarComuna.trim().toLowerCase()),
+                  ...resenasDeLugares,
+                ];
+                const vistos = new Set<string>();
+                const todas = combinadas.filter((item) => {
+                  const clave = `${item.nombre_lugar.trim().toLowerCase()}|${item.comentario.trim().toLowerCase().slice(0, 80)}`;
+                  if (vistos.has(clave)) return false;
+                  vistos.add(clave);
+                  return true;
+                });
                 return todas.length === 0 ? (
                   <div className="rounded-2xl border border-dashed border-slate-300 p-5 text-center text-xs text-slate-500">
                     Aún no hay evaluaciones en esta comuna. Selecciona un lugar a la izquierda para evaluarlo.
                   </div>
                 ) : (
                   <div className="space-y-2.5 max-h-96 overflow-y-auto pr-1">
-                    {todas.map((item) => (
-                      <div key={item.id} className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs">
-                        <div className="flex items-start justify-between gap-2">
-                          <div>
-                            <p className="text-sm font-bold text-slate-900">{item.nombre_lugar}</p>
-                            <p className="text-xs text-slate-500">{item.comuna} · {item.categoria}</p>
+                    {todas.map((item) => {
+                      const fechaTxt = formatearFecha(item.created_at);
+                      return (
+                        <div key={item.id} className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs">
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <p className="text-sm font-bold text-slate-900">{item.nombre_lugar}</p>
+                              <p className="text-xs text-slate-500">{item.comuna} · {item.categoria}</p>
+                            </div>
+                            <span className="rounded-lg bg-amber-100 px-2 py-0.5 text-xs font-extrabold text-amber-800 whitespace-nowrap">
+                              {"★".repeat(item.puntaje)} ({item.puntaje}/5)
+                            </span>
                           </div>
-                          <span className="rounded-lg bg-amber-100 px-2 py-0.5 text-xs font-extrabold text-amber-800">
-                            {"★".repeat(item.puntaje)} ({item.puntaje}/5)
-                          </span>
+                          <p className="mt-1.5 text-xs text-slate-700">{item.comentario}</p>
+                          <div className="mt-2 flex flex-wrap items-center justify-between gap-1.5 text-[11px] text-slate-500">
+                            <span className="font-semibold text-slate-700">
+                              👤 {item.autor_nombre || "Familia Verificada SafePlay"}
+                            </span>
+                            <span>
+                              {fechaTxt ? `📅 ${fechaTxt}` : "📅 Registro SafePlay"}
+                            </span>
+                          </div>
+                          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                            <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">✓ 100% Verificado por Familias</span>
+                            {(item.etiquetas || []).map((t) => (
+                              <span key={t} className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] text-slate-600">{t}</span>
+                            ))}
+                          </div>
                         </div>
-                        <p className="mt-1.5 text-xs text-slate-700">{item.comentario}</p>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 );
               })()}
-              {false && resenasComunidad.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-slate-300 p-5 text-center text-xs text-slate-500">
-                  Aún no hay evaluaciones cargadas. Sé la primera familia en recomendar un local o plaza de tu comuna.
-                </div>
-              ) : (
-                resenasComunidad.map((item) => (
-                  <div key={item.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <p className="text-sm font-bold text-slate-900">{item.nombre_lugar}</p>
-                        <p className="text-xs text-slate-500">{item.comuna} · {item.categoria}</p>
-                      </div>
-                      <span className="rounded-lg bg-amber-100 px-2 py-0.5 text-xs font-extrabold text-amber-800">
-                        {"★".repeat(item.puntaje)} ({item.puntaje}/5)
-                      </span>
-                    </div>
-                    <p className="mt-2 text-xs text-slate-700">{item.comentario}</p>
-                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                      <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">✓ 100% Verificado por Familias</span>
-                      {(item.etiquetas || []).map((t) => (
-                        <span key={t} className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] text-slate-600">{t}</span>
-                      ))}
-                    </div>
-                  </div>
-                ))
-              )}
             </div>
           </div>
         </section>
