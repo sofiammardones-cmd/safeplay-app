@@ -2977,6 +2977,67 @@ export default function SafePlayApp() {
 
   const [categoria, setCategoria] = useState<string>("todas");
   const [busqueda, setBusqueda] = useState<string>("");
+
+  useEffect(() => {
+    const manejarClicGlobal = (ev: MouseEvent) => {
+      try {
+        const target = ev.target as HTMLElement | null;
+        if (!target) return;
+        const el = target.closest("button, a") as HTMLElement | null;
+        if (!el) return;
+        const rawLabel = (
+          el.getAttribute("aria-label") ||
+          el.textContent ||
+          ""
+        ).replace(/\s+/g, " ").trim().slice(0, 60);
+        const esLink = el.tagName.toLowerCase() === "a";
+        const href = esLink ? (el.getAttribute("href") || "").slice(0, 80) : "";
+        registrarEventoGA(esLink ? "clic_enlace" : "clic_boton", {
+          etiqueta: rawLabel || "sin_texto",
+          pestana,
+          destino: href.startsWith("tel:")
+            ? "llamada_emergencia"
+            : href.includes("google.com/maps")
+            ? "google_maps"
+            : href.includes("tripadvisor")
+            ? "tripadvisor"
+            : href
+            ? "enlace_externo"
+            : "ui",
+        });
+      } catch {}
+    };
+    document.addEventListener("click", manejarClicGlobal);
+    return () => document.removeEventListener("click", manejarClicGlobal);
+  }, [pestana]);
+
+  useEffect(() => {
+    if (!busqueda.trim()) return;
+    const t = window.setTimeout(() => {
+      registrarEventoGA("buscar_lugar", {
+        termino: busqueda.trim().slice(0, 50),
+        comuna: comunaFiltro,
+        categoria,
+      });
+    }, 900);
+    return () => window.clearTimeout(t);
+  }, [busqueda, comunaFiltro, categoria]);
+
+  useEffect(() => {
+    if (regionFiltro !== "Todas" || comunaFiltro !== "Todas") {
+      registrarEventoGA("filtrar_ubicacion", {
+        region: regionFiltro,
+        comuna: comunaFiltro,
+        pestana,
+      });
+    }
+  }, [regionFiltro, comunaFiltro, pestana]);
+
+  useEffect(() => {
+    if (categoria !== "todas") {
+      registrarEventoGA("filtrar_categoria", { categoria, comuna: comunaFiltro });
+    }
+  }, [categoria, comunaFiltro]);
   const [ordenRanking, setOrdenRanking] = useState<"mejores" | "peores">("mejores");
 
   const [soloRampa, setSoloRampa] = useState(false);
@@ -3195,6 +3256,7 @@ export default function SafePlayApp() {
       hour: "2-digit",
       minute: "2-digit",
     });
+    registrarEventoGA("enviar_alerta_municipal", { comuna: plaza.comuna, incidente: tipoIncidente });
     setDespachoAlerta({
       plaza: plaza.nombre,
       comuna: plaza.comuna,
