@@ -6927,6 +6927,98 @@ export default function SafePlayApp() {
               )}
             </div>
 
+            {(() => {
+              const scopeLugares = lugaresFiltradosYOrdenados.length > 0 ? lugaresFiltradosYOrdenados : lugares;
+              const enRiesgo = lugares
+                .map((l) => {
+                  const cntBajas = l.resenas.filter((r) => r.estrellas <= 2 || r.esReclamoFormal).length;
+                  const incViva = estadosEnVivo[l.id]?.tipo === "incidencia" ? 1 : 0;
+                  return { lugar: l, totalAlertas: cntBajas + incViva, incViva: incViva > 0 };
+                })
+                .filter((x) => x.totalAlertas >= 2 || x.incViva)
+                .sort((a, b) => b.totalAlertas - a.totalAlertas)
+                .slice(0, 3);
+
+              const top3 = [...scopeLugares]
+                .filter((l) => l.categoria === "plaza" || l.categoria === "playa" || l.categoria === "rio_lago" || l.categoria === "trekking" || l.categoria === "camping")
+                .map((l) => ({ lugar: l, prom: calcularPromedio(l) }))
+                .sort((a, b) => b.prom - a.prom || b.lugar.resenas.length - a.lugar.resenas.length)
+                .slice(0, 3);
+
+              const medallas = ["🥇", "🥈", "🥉"];
+              const tituloScope = comunaFiltro && comunaFiltro !== "Todas" ? comunaFiltro : "todo Chile";
+
+              return (
+                <div className="space-y-2.5">
+                  {enRiesgo.length > 0 && (
+                    <div className="rounded-2xl border border-rose-200 bg-rose-50/90 p-3 space-y-2">
+                      <p className="text-xs font-extrabold text-rose-800">
+                        ⚠️ Alertas preventivas activas ({enRiesgo.length})
+                      </p>
+                      <div className="space-y-1.5">
+                        {enRiesgo.map(({ lugar, totalAlertas, incViva }) => (
+                          <button
+                            key={lugar.id}
+                            type="button"
+                            onClick={() => {
+                              setFiltroPlazaTexto(lugar.nombre);
+                              setMostrarListaPlazas(true);
+                              setPlazaExpandidaId(lugar.id);
+                            }}
+                            className="w-full text-left flex items-center justify-between gap-2 rounded-xl bg-white border border-rose-200 px-3 py-2 text-xs hover:bg-rose-50 cursor-pointer"
+                          >
+                            <span className="min-w-0">
+                              <strong className="text-slate-900 block truncate">{lugar.nombre}</strong>
+                              <span className="text-[11px] text-rose-700">
+                                {lugar.comuna} · {incViva ? "Incidencia reportada ahora (2 h)" : `${totalAlertas} reportes de riesgo o daño`}
+                              </span>
+                            </span>
+                            <span className="text-[10px] font-extrabold bg-rose-600 text-white px-2 py-1 rounded-lg shrink-0">
+                              Ver ficha
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {top3.length > 0 && (
+                    <div className="rounded-2xl border border-emerald-200 bg-white p-3 space-y-2 shadow-xs">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-xs font-extrabold text-[#1E1B4B]">
+                          🏆 Top 3 lugares más seguros ({tituloScope})
+                        </p>
+                        <span className="text-[10px] font-bold text-[#0F766E] bg-emerald-50 px-2 py-0.5 rounded-full">
+                          Tiempo real
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        {top3.map(({ lugar, prom }, idx) => (
+                          <button
+                            key={lugar.id}
+                            type="button"
+                            onClick={() => {
+                              setFiltroPlazaTexto(lugar.nombre);
+                              setMostrarListaPlazas(true);
+                              setPlazaExpandidaId(lugar.id);
+                            }}
+                            className="text-left rounded-xl border border-emerald-100 bg-[#F4F8F6] hover:bg-emerald-50 px-2.5 py-2 transition cursor-pointer"
+                          >
+                            <div className="flex items-center justify-between gap-1 text-[11px] font-extrabold text-[#1E1B4B]">
+                              <span>{medallas[idx]} #{idx + 1}</span>
+                              <span className="text-amber-700">★ {prom.toFixed(1)}</span>
+                            </div>
+                            <p className="text-xs font-bold text-slate-900 truncate mt-0.5">{lugar.nombre}</p>
+                            <p className="text-[10px] text-slate-600 truncate">📍 {lugar.comuna}</p>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
+
             <div className="space-y-2.5 bg-white rounded-2xl p-3 border border-emerald-100 shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap gap-1.5">
@@ -7051,6 +7143,11 @@ export default function SafePlayApp() {
                               <span className="text-[11px] font-bold bg-emerald-50 text-[#0F766E] px-2.5 py-0.5 rounded-full">
                                 {plaza.comuna} · Central {seg?.telefono || "133"}
                               </span>
+                              {plaza.resenas.filter((r) => r.estrellas <= 2 || r.esReclamoFormal).length >= 2 && (
+                                <span className="text-[10px] font-extrabold bg-rose-600 text-white px-2 py-0.5 rounded-full">
+                                  ⚠️ {plaza.resenas.filter((r) => r.estrellas <= 2 || r.esReclamoFormal).length} reportes
+                                </span>
+                              )}
                               {fotosReales.length > 0 && (
                                 <span className="text-[10px] font-bold bg-[#F97316] text-white px-2 py-0.5 rounded-full">
                                   📸 {fotosReales.length} foto{fotosReales.length > 1 ? "s" : ""} real{fotosReales.length > 1 ? "es" : ""}
