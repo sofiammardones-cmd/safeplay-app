@@ -5476,6 +5476,59 @@ export default function SafePlayApp() {
   const [adminReporteOk, setAdminReporteOk] = useState(false);
   const [pinReporteInput, setPinReporteInput] = useState("");
   const [errorPinReporte, setErrorPinReporte] = useState("");
+  const [comunaReporteMunicipal, setComunaReporteMunicipal] = useState<string>("Todas");
+  const [respuestasOficiales, setRespuestasOficiales] = useState<Record<string, { autor: string; texto: string; fecha: string }>>({});
+  const [respondiendoResenaId, setRespondiendoResenaId] = useState<string | null>(null);
+  const [autorRespuestaOficial, setAutorRespuestaOficial] = useState("");
+  const [textoRespuestaOficial, setTextoRespuestaOficial] = useState("");
+  const [guardandoRespuesta, setGuardandoRespuesta] = useState(false);
+  const [descuentosSB, setDescuentosSB] = useState<Array<{
+    banco: string;
+    categoria: string;
+    local: string;
+    titulo: string;
+    detalle: string;
+    dias: string[];
+    meses: string[];
+    metodo?: string;
+    comoUsar?: string;
+  }>>([]);
+
+  const guardarRespuestaOficial = async (
+    resenaId: string,
+    lugarId: string,
+    lugarNombre: string,
+    comuna: string,
+    categoria: string
+  ) => {
+    const texto = textoRespuestaOficial.trim();
+    if (!texto) return;
+    const autor = autorRespuestaOficial.trim() || `Administración ${lugarNombre}`;
+    setGuardandoRespuesta(true);
+    const fechaIso = new Date().toISOString();
+    setRespuestasOficiales((prev) => ({
+      ...prev,
+      [resenaId]: { autor, texto, fecha: fechaIso },
+    }));
+    try {
+      await supabase.from("resenas_reclamos").insert({
+        lugar_id: lugarId,
+        nombre_lugar: lugarNombre,
+        comuna: comuna || "Chile",
+        categoria: categoria || "Espacio",
+        autor,
+        edad_nino: "Respuesta oficial",
+        estrellas: 5,
+        positivo: `[RESPUESTA_OFICIAL:${resenaId}] ${texto}`,
+        negativo: "Sin observaciones negativas.",
+        alertas_entorno: ["respuesta_oficial"],
+        es_reclamo_formal: false,
+      });
+    } catch {}
+    setTextoRespuestaOficial("");
+    setRespondiendoResenaId(null);
+    setGuardandoRespuesta(false);
+  };
   const [mostrarModalNuevoLugar, setMostrarModalNuevoLugar] = useState(false);
   const [nlNombre, setNlNombre] = useState("");
   const [nlComuna, setNlComuna] = useState("");
@@ -5749,6 +5802,7 @@ export default function SafePlayApp() {
           data.map((r: Record<string, unknown>) => {
             const pos = String(r.positivo || "");
             const esVivo = pos.startsWith("[ESTADO_VIVO:");
+            const esRespOf = pos.startsWith("[RESPUESTA_OFICIAL:");
             const esRec = Boolean(r.es_reclamo_formal);
             return {
               id: String(r.id),
@@ -5758,10 +5812,12 @@ export default function SafePlayApp() {
               categoria: String(r.categoria || "Espacio"),
               estrellas: Number(r.estrellas || 5),
               autor: String(r.autor || "Familia Verificada"),
-              tipo: esVivo ? "Estado en vivo" : esRec ? "Reclamo formal" : "Reseña",
-              comentario: esVivo
-                ? pos.replace(/^\[ESTADO_VIVO:[^\]]+\]\s*/, "")
-                : String(r.negativo && r.negativo !== "Sin observaciones negativas." ? `${pos} · ${r.negativo}` : pos),
+              tipo: esRespOf ? "Respuesta oficial" : esVivo ? "Estado en vivo" : esRec ? "Reclamo formal" : "Reseña",
+              comentario: esRespOf
+                ? pos.replace(/^\[RESPUESTA_OFICIAL:[^\]]+\]\s*/, "")
+                : esVivo
+                  ? pos.replace(/^\[ESTADO_VIVO:[^\]]+\]\s*/, "")
+                  : String(r.negativo && r.negativo !== "Sin observaciones negativas." ? `${pos} · ${r.negativo}` : pos),
               folio: r.folio_reclamo ? String(r.folio_reclamo) : "",
             };
           })
@@ -5796,7 +5852,29 @@ export default function SafePlayApp() {
           });
         }
 
-        const dataResenasNormales = data.filter((r: Record<string, unknown>) => !String(r.positivo || "").startsWith("[ESTADO_VIVO:"));
+        // Sincronizar respuestas oficiales de comercios/locales
+        const respSB: Record<string, { autor: string; texto: string; fecha: string }> = {};
+        data.forEach((r: Record<string, unknown>) => {
+          const pos = String(r.positivo || "");
+          const match = pos.match(/^\[RESPUESTA_OFICIAL:([^\]]+)\]\s*(.+)$/);
+          if (!match) return;
+          const rid = match[1];
+          if (!respSB[rid]) {
+            respSB[rid] = {
+              autor: String(r.autor || "Administración del local"),
+              texto: match[2],
+              fecha: r.created_at ? String(r.created_at) : "",
+            };
+          }
+        });
+        if (Object.keys(respSB).length > 0) {
+          setRespuestasOficiales((prev) => ({ ...respSB, ...prev }));
+        }
+
+        const dataResenasNormales = data.filter((r: Record<string, unknown>) => {
+          const pos = String(r.positivo || "");
+          return !pos.startsWith("[ESTADO_VIVO:") && !pos.startsWith("[RESPUESTA_OFICIAL:");
+        });
 
         setResenasComunidad(
           dataResenasNormales.map((r: Record<string, unknown>) => ({
@@ -5835,6 +5913,29 @@ export default function SafePlayApp() {
             return nuevas.length > 0 ? { ...l, resenas: [...nuevas, ...l.resenas] } : l;
           })
         );
+      } catch {}
+
+      try {
+        const { data: descData, error: descErr } = await supabase
+          .from("descuentos")
+          .select("*")
+          .eq("activo", true)
+          .limit(500);
+        if (!cancelado && !descErr && descData && descData.length > 0) {
+          setDescuentosSB(
+            descData.map((d: Record<string, unknown>) => ({
+              banco: String(d.banco || ""),
+              categoria: String(d.categoria || "Restaurantes"),
+              local: String(d.local || ""),
+              titulo: String(d.titulo || ""),
+              detalle: String(d.detalle || ""),
+              dias: Array.isArray(d.dias) ? (d.dias as string[]) : ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"],
+              meses: Array.isArray(d.meses) ? (d.meses as string[]) : ["Todos"],
+              metodo: d.metodo ? String(d.metodo) : undefined,
+              comoUsar: d.como_usar ? String(d.como_usar) : undefined,
+            }))
+          );
+        }
       } catch {}
 
       try {
@@ -7949,6 +8050,69 @@ export default function SafePlayApp() {
                                   ))}
                                 </div>
                               )}
+                              {respuestasOficiales[resItem.id] && (
+                                <div className="mt-1.5 rounded-lg bg-[#EEF2FF] border-l-3 border-[#1E1B4B] px-2.5 py-1.5 text-[11px] text-[#1E1B4B]">
+                                  <p className="font-extrabold">✓ Respuesta oficial · {respuestasOficiales[resItem.id].autor}</p>
+                                  <p className="text-slate-700 mt-0.5">{respuestasOficiales[resItem.id].texto}</p>
+                                </div>
+                              )}
+                              {!respuestasOficiales[resItem.id] && (
+                                <div className="pt-1">
+                                  {respondiendoResenaId === resItem.id ? (
+                                    <div className="rounded-lg bg-white border border-indigo-200 p-2 space-y-1.5">
+                                      <input
+                                        type="text"
+                                        value={autorRespuestaOficial}
+                                        onChange={(e) => setAutorRespuestaOficial(e.target.value)}
+                                        placeholder={`Ej: Administración ${plaza.nombre}`}
+                                        className="w-full rounded-lg border border-slate-200 px-2 py-1 text-[11px] text-slate-800"
+                                      />
+                                      <textarea
+                                        rows={2}
+                                        value={textoRespuestaOficial}
+                                        onChange={(e) => setTextoRespuestaOficial(e.target.value)}
+                                        placeholder="Escribe la respuesta oficial del comercio o municipio..."
+                                        className="w-full rounded-lg border border-slate-200 px-2 py-1 text-[11px] text-slate-800"
+                                      />
+                                      <div className="flex items-center justify-end gap-1.5">
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            setRespondiendoResenaId(null);
+                                            setTextoRespuestaOficial("");
+                                          }}
+                                          className="text-[10px] font-bold text-slate-500 px-2 py-1 rounded cursor-pointer"
+                                        >
+                                          Cancelar
+                                        </button>
+                                        <button
+                                          type="button"
+                                          disabled={guardandoRespuesta}
+                                          onClick={() => guardarRespuestaOficial(resItem.id, plaza.id, plaza.nombre, plaza.comuna, plaza.categoria)}
+                                          className="text-[10px] font-extrabold bg-[#1E1B4B] hover:bg-[#0F766E] text-white px-2.5 py-1 rounded-lg cursor-pointer disabled:opacity-50"
+                                        >
+                                          {guardandoRespuesta ? "Guardando..." : "Publicar respuesta"}
+                                        </button>
+                                      </div>
+                                    </div>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        if (!adminReporteOk) {
+                                          const clave = window.prompt("Acceso comercio / administración SafePlay — Ingresa tu PIN:");
+                                          if (!clave || clave.trim() !== PIN_ADMIN_REPORTE) return;
+                                          setAdminReporteOk(true);
+                                        }
+                                        setRespondiendoResenaId(resItem.id);
+                                      }}
+                                      className="text-[10px] font-bold text-[#1E1B4B] hover:text-[#0F766E] underline cursor-pointer"
+                                    >
+                                      🏪 Responder (comercio)
+                                    </button>
+                                  )}
+                                </div>
+                              )}
                             </div>
                           ))}
                         </div>
@@ -8938,7 +9102,8 @@ export default function SafePlayApp() {
             { banco: "Santander", categoria: "Parques y Trekking", local: "LATAM Airlines (Todo Chile)", titulo: "Millas y cuotas sin interés LATAM", detalle: "Válido en vuelos nacionales e internacionales desde todo Chile.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"], metodo: "Tarjeta Santander", comoUsar: "Paga en latamairlines.com con tu tarjeta Santander LATAM Pass." },
           ];
 
-          const descuentosFiltrados = CATALOGO_DESCUENTOS.filter((d) => {
+          const fuenteDescuentos = descuentosSB.length > 0 ? descuentosSB : CATALOGO_DESCUENTOS;
+          const descuentosFiltrados = fuenteDescuentos.filter((d) => {
             if (tarjetasSeleccionadas.length > 0 && !tarjetasSeleccionadas.includes(d.banco)) return false;
             if (descuentoCatFiltro !== "Todas" && d.categoria !== descuentoCatFiltro) return false;
             if (descuentoDiaFiltro !== "Todos" && !d.dias.includes(descuentoDiaFiltro)) return false;
@@ -10667,6 +10832,88 @@ export default function SafePlayApp() {
                   >
                     ✉️ Enviar resumen por correo
                   </a>
+                </div>
+                <div className="rounded-2xl bg-[#EEF2FF] border border-indigo-200 p-3 flex flex-wrap items-center justify-between gap-2">
+                  <div className="space-y-0.5">
+                    <p className="text-[11px] font-extrabold text-[#1E1B4B]">🏛️ Informe Mensual PDF para Concejo Municipal</p>
+                    <p className="text-[10px] text-slate-600">Vista imprimible con KPIs, plazas mejor evaluadas y reclamos con folio.</p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <select
+                      value={comunaReporteMunicipal}
+                      onChange={(e) => setComunaReporteMunicipal(e.target.value)}
+                      className="rounded-xl border border-indigo-200 bg-white px-2.5 py-1.5 text-xs font-bold text-[#1E1B4B]"
+                    >
+                      <option value="Todas">Todo Chile</option>
+                      {Array.from(new Set(lugares.map((l) => l.comuna))).sort().map((c) => (
+                        <option key={c} value={c}>{c}</option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const comSel = comunaReporteMunicipal;
+                        const regs = comSel === "Todas" ? registrosReporteSB : registrosReporteSB.filter((x) => x.comuna.toLowerCase() === comSel.toLowerCase());
+                        const lugSel = comSel === "Todas" ? lugares : lugares.filter((l) => l.comuna.toLowerCase() === comSel.toLowerCase());
+                        const reclamos = regs.filter((x) => x.tipo === "Reclamo formal" || x.folio);
+                        const topLugares = [...lugSel]
+                          .map((l) => {
+                            const prom = l.resenas.length > 0 ? l.resenas.reduce((a, b) => a + b.estrellas, 0) / l.resenas.length : 0;
+                            return { nombre: l.nombre, comuna: l.comuna, prom, n: l.resenas.length };
+                          })
+                          .filter((x) => x.n > 0)
+                          .sort((a, b) => b.prom - a.prom || b.n - a.n)
+                          .slice(0, 8);
+                        const esc = (t: string) => String(t || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+                        const fechaHoy = new Date().toLocaleDateString("es-CL", { day: "2-digit", month: "long", year: "numeric" });
+                        const win = window.open("", "_blank");
+                        if (!win) return;
+                        win.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Informe Municipal SafePlay - ${esc(comSel)}</title>
+<style>
+  @page { size: A4; margin: 14mm; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #1e293b; font-size: 11pt; line-height: 1.4; }
+  .head { background: #1E1B4B; color: #fff; padding: 18px 22px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .head h1 { margin: 0; font-size: 17pt; }
+  .head p { margin: 4px 0 0; font-size: 10pt; color: #E0E7FF; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 16px 0; }
+  .kpi { background: #F4F8F6; border: 1px solid #A7F3D0; border-radius: 10px; padding: 10px; text-align: center; }
+  .kpi b { display: block; font-size: 16pt; color: #0F766E; }
+  .kpi span { font-size: 9pt; color: #334155; }
+  h2 { font-size: 12pt; color: #1E1B4B; border-bottom: 2px solid #0F766E; padding-bottom: 4px; margin-top: 18px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 9.5pt; }
+  th { background: #EEF2FF; color: #1E1B4B; text-align: left; padding: 6px 8px; border: 1px solid #CBD5E1; }
+  td { padding: 6px 8px; border: 1px solid #E2E8F0; vertical-align: top; }
+  .foot { margin-top: 22px; font-size: 9pt; color: #475569; border-top: 1px solid #CBD5E1; padding-top: 8px; display: flex; justify-content: space-between; }
+  @media print { .no-print { display: none; } }
+</style></head><body>
+<div class="head">
+  <div><h1>Informe Mensual SafePlay Municipio</h1><p>Cobertura: ${esc(comSel === "Todas" ? "Todo Chile" : comSel)} · Emitido el ${esc(fechaHoy)}</p></div>
+  <div style="text-align:right;font-size:10pt;"><strong>www.safeplay.cl</strong><br>Documento para Concejo Municipal</div>
+</div>
+<div class="kpis">
+  <div class="kpi"><b>${lugSel.length}</b><span>Espacios catastrados</span></div>
+  <div class="kpi"><b>${regs.length}</b><span>Reportes y reseñas</span></div>
+  <div class="kpi"><b>${reclamos.length}</b><span>Reclamos con folio</span></div>
+  <div class="kpi"><b>${topLugares.length > 0 ? topLugares[0].prom.toFixed(1) : "—"}</b><span>Mejor promedio</span></div>
+</div>
+<h2>1. Espacios mejor evaluados por familias</h2>
+<table><thead><tr><th>Lugar</th><th>Comuna</th><th>Promedio</th><th>Reseñas</th></tr></thead><tbody>
+${topLugares.length === 0 ? "<tr><td colspan='4'>Aún sin reseñas suficientes para ranking.</td></tr>" : topLugares.map((t) => `<tr><td>${esc(t.nombre)}</td><td>${esc(t.comuna)}</td><td>${t.prom.toFixed(1)} / 5</td><td>${t.n}</td></tr>`).join("")}
+</tbody></table>
+<h2>2. Reclamos formales e incidencias con folio</h2>
+<table><thead><tr><th>Fecha</th><th>Lugar</th><th>Folio</th><th>Detalle</th></tr></thead><tbody>
+${reclamos.length === 0 ? "<tr><td colspan='4'>Sin reclamos formales registrados en el período.</td></tr>" : reclamos.slice(0, 30).map((r) => `<tr><td>${r.fecha ? esc(new Date(r.fecha).toLocaleDateString("es-CL")) : "Reciente"}</td><td>${esc(r.lugar)}</td><td>${esc(r.folio || "S/F")}</td><td>${esc(r.comentario)}</td></tr>`).join("")}
+</tbody></table>
+<div class="foot"><span>Generado automáticamente desde SafePlay · Datos ciudadanos en tiempo real</span><span>Contacto: sofia.m.mardones@gmail.com</span></div>
+<div class="no-print" style="margin-top:16px;text-align:center;"><button onclick="window.print()" style="background:#0F766E;color:#fff;border:none;padding:10px 20px;border-radius:8px;font-weight:bold;cursor:pointer;">Guardar como PDF / Imprimir</button></div>
+</body></html>`);
+                        win.document.close();
+                      }}
+                      className="text-xs font-extrabold bg-[#1E1B4B] hover:bg-[#0F766E] text-white px-3.5 py-1.5 rounded-xl cursor-pointer"
+                    >
+                      🖨️ Imprimir / PDF Municipal
+                    </button>
+                  </div>
                 </div>
                 <div className="space-y-2 pt-1">
                   {registrosReporteSB.length === 0 ? (
