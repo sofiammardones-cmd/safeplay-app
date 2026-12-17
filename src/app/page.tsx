@@ -3128,6 +3128,246 @@ const LUGARES_INICIALES: Lugar[] = [
     resenas: [{ id: "r-ju-ant-mpa", autor: "Familia Verificada SafePlay", edadNino: "0-12", estrellas: 5, positivo: "Ascensores amplios, patio de comidas frente al mar y sala de lactancia.", negativo: "Estacionamiento y filas en días festivos.", alertasEntorno: [] }],
   },
   {
+    id: "gf-ant-ken",
+    nombre: "Kenko Tetería Saludable · 100% Sin Gluten",
+    comuna: "Antofagasta",
+    direccion: "Copiapó 559, Antofagasta",
+    categoria: "comida",
+    rangoEdad: "0-12",
+    esAlianzaMunicipal: false,
+    selloSafePlayPro: true,
+    seguridadMunicipal: "Local certificado sin gluten · Centro Antofagasta",
+    rampa: true,
+    banosBuenEstado: true,
+    mudador: false,
+    sillaBebe: true,
+    menuNinos: true,
+    aptoCeliacos: true,
+    bajoEstimulo: true,
+    sombraCierre: true,
+    resenas: [{ id: "r-gf-ant-ken", autor: "Familia Verificada SafePlay", edadNino: "0-12", estrellas: 5, positivo: "Tetería y pastelería 100% sin gluten en el centro de Antofagasta, ambiente calmado y rico.", negativo: "Confirmar disponibilidad de tortas los domingos.", alertasEntorno: [] }],
+  },
+  {
+    id: "gf-ant-hcc",
+    nombre: "Healthy Corner Café · Sin Gluten",
+    comuna: "Antofagasta",
+    direccion: "Sector Sur, Antofagasta",
+    categoria: "comida",
+    rangoEdad: "0-12",
+    esAlianzaMunicipal: false,
+    selloSafePlayPro: true,
+    seguridadMunicipal: "Cafetería saludable · Antofagasta",
+    rampa: true,
+    banosBuenEstado: true,
+    mudador: false,
+    sillaBebe: true,
+    menuNinos: true,
+    aptoCeliacos: true,
+    bajoEstimulo: true,
+    sombraCierre: true,
+    resenas: [{ id: "r-gf-ant-hcc", autor: "Familia Verificada SafePlay", edadNino: "0-12", estrellas: 5, positivo: "Opciones sin gluten muy bien valoradas, ambiente tranquilo ideal para familias.", negativo: "Aforo acotado en hora de once.", alertasEntorno: [] }],
+  },
+  {
+    id: "gf-lse-vsa",
+    nombre: "Vida Sana con Amor · 100% Sin Gluten y Sin Azúcar",
+    comuna: "La Serena",
+    direccion: "Cuatro Esquinas 751, Centro Comercial Sonora local 4, La Serena",
+    categoria: "comida",
+    rangoEdad: "0-12",
+    esAlianzaMunicipal: false,
+    selloSafePlayPro: true,
+    seguridadMunicipal: "Pastelería inclusiva · Estacionamiento",
+    rampa: true,
+    banosBuenEstado: true,
+    mudador: false,
+    sillaBebe: false,
+    menuNinos: true,
+    aptoCeliacos: true,
+    bajoEstimulo: true,
+    sombraCierre: true,
+    resenas: [{ id: "r-gf-lse-vsa", autor: "Familia Verificada SafePlay", edadNino: "0-12", estrellas: 5, positivo: "100% libre de gluten y azúcar, opciones APLV y tortas para bebés.", negativo: "Atención desde las 14:00 en semana.", alertasEntorno: [] }],
+  },
+  {
+    id: "gf-lse-sal",
+    nombre: "Salicornia Plant Based · Opciones Sin Gluten",
+    comuna: "La Serena",
+    direccion: "Pasaje Cayetano Almeyda 1133, La Serena",
+    categoria: "restaurante",
+    rangoEdad: "2-12",
+    esAlianzaMunicipal: false,
+    selloSafePlayPro: true,
+    seguridadMunicipal: "Cocina basada en plantas · La Serena",
+    rampa: true,
+    banosBuenEstado: true,
+    mudador: false,
+    sillaBebe: true,
+    menuNinos: true,
+    aptoCeliacos: true,
+    bajoEstimulo: true,
+    sombraCierre: true,
+    resenas: [{ id: "r-gf-lse-sal", autor: "Familia Verificada SafePlay", edadNino: "2-12", estrellas: 5, positivo: "Calificado 4.9/5, ambiente relajado y platos frescos sin gluten.", negativo: "Cerrado lunes y martes.", alertasEntorno: [] }],
+  },
+  {
+    id: "gf-coq-piz",
+    nombre: "La Pizzera · Opciones Sin Gluten",
+    comuna: "Coquimbo",
+    direccion: "Av. José Joaquín Pérez 3505, Local 1-3, Coquimbo",
+    categoria: "restaurante",
+    rangoEdad: "0-12",
+    esAlianzaMunicipal: false,
+    selloSafePlayPro: true,
+    seguridadMunicipal: "Restaurante familiar · Coquimbo",
+    rampa: true,
+    banosBuenEstado: true,
+    mudador: false,
+    sillaBebe: true,
+    menuNinos: true,
+    aptoCeliacos: true,
+    bajoEstimulo: false,
+    sombraCierre: true,
+    resenas: [{ id: "r-gf-coq-piz", autor: "Familia Verificada SafePlay", edadNino: "0-12", estrellas: 5, positivo: "Pizzas con alternativa sin gluten, ideal para ir con niños.", negativo: "Avisar alergia celíaca al ordenar.", alertasEntorno: [] }],
+  },
+  {
+    id: "gf-con-cel",
+    nombre: "Celina · 100% Sin Gluten",
+    comuna: "Concón",
+    direccion: "Av. Blanca Estela 2095, Concón",
+    categoria: "restaurante",
+    rangoEdad: "0-12",
+    esAlianzaMunicipal: false,
+    selloSafePlayPro: true,
+    seguridadMunicipal: "Restaurante y panadería 100% libre de gluten",
+    rampa: true,
+    banosBuenEstado: true,
+    mudador: false,
+    sillaBebe: true,
+    menuNinos: true,
+    aptoCeliacos: true,
+    bajoEstimulo: true,
+    sombraCierre: true,
+    resenas: [{ id: "r-gf-con-cel", autor: "Familia Verificada SafePlay", edadNino: "0-12", estrellas: 5, positivo: "Empanadas, hamburguesas, panes y postres sin riesgo de contaminación cruzada.", negativo: "Concurrido fines de semana de verano.", alertasEntorno: [] }],
+  },
+  {
+    id: "gf-vin-oop",
+    nombre: "Oops.sepuede · 100% Sin Gluten",
+    comuna: "Viña del Mar",
+    direccion: "10 Norte 508, Viña del Mar",
+    categoria: "comida",
+    rangoEdad: "0-12",
+    esAlianzaMunicipal: false,
+    selloSafePlayPro: true,
+    seguridadMunicipal: "Panadería y pastelería exclusiva sin gluten",
+    rampa: true,
+    banosBuenEstado: true,
+    mudador: false,
+    sillaBebe: false,
+    menuNinos: true,
+    aptoCeliacos: true,
+    bajoEstimulo: true,
+    sombraCierre: true,
+    resenas: [{ id: "r-gf-vin-oop", autor: "Familia Verificada SafePlay", edadNino: "0-12", estrellas: 5, positivo: "Pizzas, galletas y cupcakes 100% sin gluten, excelente atención.", negativo: "Pocos asientos; ideal para llevar.", alertasEntorno: [] }],
+  },
+  {
+    id: "gf-vin-roo",
+    nombre: "Roof Burger · Opción Sin Gluten",
+    comuna: "Viña del Mar",
+    direccion: "6 Norte 309 esq. 4 Poniente, Viña del Mar",
+    categoria: "restaurante",
+    rangoEdad: "2-12",
+    esAlianzaMunicipal: false,
+    selloSafePlayPro: true,
+    seguridadMunicipal: "Hamburguesería familiar · Viña del Mar",
+    rampa: true,
+    banosBuenEstado: true,
+    mudador: false,
+    sillaBebe: true,
+    menuNinos: true,
+    aptoCeliacos: true,
+    bajoEstimulo: false,
+    sombraCierre: true,
+    resenas: [{ id: "r-gf-vin-roo", autor: "Familia Verificada SafePlay", edadNino: "2-12", estrellas: 5, positivo: "Pan sin gluten y papas rústicas en zona céntrica.", negativo: "Horario peak puede tener espera.", alertasEntorno: [] }],
+  },
+  {
+    id: "gf-vin-mip",
+    nombre: "Pastelería Mi Pastel · Sin Gluten",
+    comuna: "Viña del Mar",
+    direccion: "6 Norte 919, Viña del Mar",
+    categoria: "comida",
+    rangoEdad: "0-12",
+    esAlianzaMunicipal: false,
+    selloSafePlayPro: true,
+    seguridadMunicipal: "Pastelería dedicada · Viña del Mar",
+    rampa: true,
+    banosBuenEstado: true,
+    mudador: false,
+    sillaBebe: false,
+    menuNinos: true,
+    aptoCeliacos: true,
+    bajoEstimulo: true,
+    sombraCierre: true,
+    resenas: [{ id: "r-gf-vin-mip", autor: "Familia Verificada SafePlay", edadNino: "0-12", estrellas: 5, positivo: "Tortas y dulces sin gluten para celebraciones infantiles.", negativo: "Encargar tortas completas con anticipación.", alertasEntorno: [] }],
+  },
+  {
+    id: "gf-vin-pet",
+    nombre: "Petit Emporio Café · Opciones Sin Gluten",
+    comuna: "Viña del Mar",
+    direccion: "Av. Borgoño 14580, Viña del Mar",
+    categoria: "comida",
+    rangoEdad: "0-12",
+    esAlianzaMunicipal: false,
+    selloSafePlayPro: true,
+    seguridadMunicipal: "Cafetería costera · Viña del Mar",
+    rampa: true,
+    banosBuenEstado: true,
+    mudador: false,
+    sillaBebe: true,
+    menuNinos: true,
+    aptoCeliacos: true,
+    bajoEstimulo: true,
+    sombraCierre: true,
+    resenas: [{ id: "r-gf-vin-pet", autor: "Familia Verificada SafePlay", edadNino: "0-12", estrellas: 5, positivo: "Sándwiches y tortas sin gluten cerca del mar.", negativo: "Viento fresco en terraza por la tarde.", alertasEntorno: [] }],
+  },
+  {
+    id: "gf-val-pap",
+    nombre: "Il Paparazzo Ristorante · Opciones Sin Gluten",
+    comuna: "Valparaíso",
+    direccion: "Papudo 424, Cerro Concepción, Valparaíso",
+    categoria: "restaurante",
+    rangoEdad: "2-12",
+    esAlianzaMunicipal: false,
+    selloSafePlayPro: true,
+    seguridadMunicipal: "Restaurante italiano · Valparaíso",
+    rampa: false,
+    banosBuenEstado: true,
+    mudador: false,
+    sillaBebe: true,
+    menuNinos: true,
+    aptoCeliacos: true,
+    bajoEstimulo: true,
+    sombraCierre: true,
+    resenas: [{ id: "r-gf-val-pap", autor: "Familia Verificada SafePlay", edadNino: "2-12", estrellas: 5, positivo: "Carta con pan, ceviche y postres sin gluten en entorno histórico.", negativo: "Acceso por escalera típica del cerro.", alertasEntorno: [] }],
+  },
+  {
+    id: "gf-pva-pat",
+    nombre: "Café Patagonia · Opciones Sin Gluten",
+    comuna: "Puerto Varas",
+    direccion: "Centro de Puerto Varas",
+    categoria: "comida",
+    rangoEdad: "0-12",
+    esAlianzaMunicipal: false,
+    selloSafePlayPro: true,
+    seguridadMunicipal: "Cafetería familiar · Puerto Varas",
+    rampa: true,
+    banosBuenEstado: true,
+    mudador: false,
+    sillaBebe: true,
+    menuNinos: true,
+    aptoCeliacos: true,
+    bajoEstimulo: true,
+    sombraCierre: true,
+    resenas: [{ id: "r-gf-pva-pat", autor: "Familia Verificada SafePlay", edadNino: "0-12", estrellas: 5, positivo: "Ambiente cálido y tranquilo con platos sin gluten bien valorados.", negativo: "Concurrido en temporada alta de verano.", alertasEntorno: [] }],
+  },
+  {
     id: "tr-lse-1",
     nombre: "Quebrada de Talca",
     comuna: "La Serena",
@@ -5401,7 +5641,7 @@ export default function SafePlayApp() {
                       setAceptaNormas(e.target.checked);
                       if (e.target.checked) setErrorNormas("");
                     }}
-                    className="mt-0.5 rounded border-amber-400 text-[#0F766E] focus:ring-[#6D28D9]"
+                    className="mt-0.5 rounded border-amber-400 text-[#0F766E] focus:ring-[#0F766E]"
                   />
                   <span className="leading-snug">
                     Acepto las <strong>Normas de Convivencia y Seguridad de SafePlay</strong>. Entiendo que acumular{" "}
@@ -6293,7 +6533,7 @@ export default function SafePlayApp() {
         {pestana === "explorar" && (
           <section className="space-y-4">
             <div className="rounded-xl bg-[#EEF2FF]/90 border border-emerald-200 px-3 py-1.5 text-[11px] font-medium text-purple-950">
-              💡 <strong>Guía rápida:</strong> Busca locales sin gluten, restaurantes o juegos por nombre o comuna y abre la dirección exacta en Google Maps.
+              💡 <strong>Guía rápida:</strong> Busca locales sin gluten, entornos tranquilos (TEA), plazas, playas o campings en <strong>todo Chile</strong> (de Arica a Magallanes).
             </div>
             <div className="bg-white border border-rose-100 rounded-2xl p-3 flex flex-wrap items-center gap-1.5 text-[11px]">
               <span className="font-bold text-rose-700">Filtros negativos (excluir / evitar):</span>
@@ -6333,7 +6573,7 @@ export default function SafePlayApp() {
                   value={busqueda}
                   onChange={(e) => setBusqueda(e.target.value)}
                   placeholder="Buscar plaza, cerro/trekking, comuna, restaurante o café..."
-                  className="w-full pl-9 pr-8 py-2.5 text-xs bg-white border border-emerald-100 rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#6D28D9]"
+                  className="w-full pl-9 pr-8 py-2.5 text-xs bg-white border border-emerald-100 rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#0F766E]"
                 />
                 {busqueda.trim() && (
                   <button
@@ -6380,6 +6620,8 @@ export default function SafePlayApp() {
                 { id: "todas", label: "Todo" },
                 { id: "plaza", label: "🌳 Plazas y Parques" },
                 { id: "trekking", label: "⛰️ Trekking y Naturaleza" },
+                { id: "playa", label: "🏖️ Playas" },
+                { id: "camping", label: "⛺ Camping" },
                 { id: "restaurante", label: "🍽️ Restaurantes" },
                 { id: "comida", label: "🥐 Tiendas comida" },
                 { id: "juegos", label: "🎠 Juegos infantiles" },
@@ -6401,14 +6643,14 @@ export default function SafePlayApp() {
             <div className="bg-white rounded-2xl p-3.5 border border-emerald-100 space-y-2">
               <p className="text-xs font-bold text-[#0F766E] flex items-center gap-1.5">
                 <SlidersHorizontal className="w-3.5 h-3.5" />
-                Filtros de accesibilidad, entorno, niños y celíacos
+                Filtros de accesibilidad, entorno tranquilo, niños y celíacos (🇨🇱 Todo Chile)
               </p>
               <div className="flex flex-wrap gap-1.5 text-xs">
                 <button
                   onClick={() => setSoloRampa(!soloRampa)}
                   className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border cursor-pointer ${
                     soloRampa
-                      ? "bg-[#0F766E] text-white border-[#06B6D4]"
+                      ? "bg-[#0F766E] text-white border-[#0F766E]"
                       : "bg-slate-50 text-slate-700 border-slate-200"
                   }`}
                 >
@@ -6418,7 +6660,7 @@ export default function SafePlayApp() {
                   onClick={() => setSoloBanosOk(!soloBanosOk)}
                   className={`px-2.5 py-1.5 rounded-xl border cursor-pointer ${
                     soloBanosOk
-                      ? "bg-[#0F766E] text-white border-[#06B6D4]"
+                      ? "bg-[#0F766E] text-white border-[#0F766E]"
                       : "bg-slate-50 text-slate-700 border-slate-200"
                   }`}
                 >
@@ -6428,7 +6670,7 @@ export default function SafePlayApp() {
                   onClick={() => setSoloMudador(!soloMudador)}
                   className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border cursor-pointer ${
                     soloMudador
-                      ? "bg-[#0F766E] text-white border-[#06B6D4]"
+                      ? "bg-[#0F766E] text-white border-[#0F766E]"
                       : "bg-slate-50 text-slate-700 border-slate-200"
                   }`}
                 >
@@ -6438,7 +6680,7 @@ export default function SafePlayApp() {
                   onClick={() => setSoloSillaBebe(!soloSillaBebe)}
                   className={`px-2.5 py-1.5 rounded-xl border cursor-pointer ${
                     soloSillaBebe
-                      ? "bg-[#0F766E] text-white border-[#06B6D4]"
+                      ? "bg-[#0F766E] text-white border-[#0F766E]"
                       : "bg-slate-50 text-slate-700 border-slate-200"
                   }`}
                 >
@@ -6448,7 +6690,7 @@ export default function SafePlayApp() {
                   onClick={() => setSoloMenuNinos(!soloMenuNinos)}
                   className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border cursor-pointer ${
                     soloMenuNinos
-                      ? "bg-[#0F766E] text-white border-[#06B6D4]"
+                      ? "bg-[#0F766E] text-white border-[#0F766E]"
                       : "bg-slate-50 text-slate-700 border-slate-200"
                   }`}
                 >
@@ -8111,7 +8353,7 @@ export default function SafePlayApp() {
                     setMostrarSugerenciasRec(true);
                   }}
                   placeholder="Escribe para filtrar local o plaza (ej. Parque Araucano, Café...)"
-                  className="w-full rounded-xl border border-purple-300 bg-white pl-9 pr-8 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#6D28D9]"
+                  className="w-full rounded-xl border border-purple-300 bg-white pl-9 pr-8 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0F766E]"
                 />
                 {nuevoLugarNombre && (
                   <button
