@@ -4992,7 +4992,37 @@ export default function SafePlayApp() {
       return next;
     });
     registrarEventoGA("estado_tiempo_real", { lugar: lugarNombre, estado: tipo });
+    const lObj = lugares.find((x) => x.id === lugarId);
+    supabase
+      .from("resenas_reclamos")
+      .insert({
+        lugar_id: lugarId,
+        nombre_lugar: lugarNombre,
+        comuna: lObj?.comuna || "Chile",
+        categoria: lObj?.categoria || "plaza",
+        autor: nuevo.autor,
+        edad_nino: "Todas las edades",
+        estrellas: tipo === "incidencia" ? 2 : 5,
+        positivo: `[ESTADO_VIVO:${tipo}] ${etiqueta}`,
+        negativo: "Sin observaciones negativas.",
+        alertas_entorno: ["estado_vivo", tipo],
+        es_reclamo_formal: tipo === "incidencia",
+      })
+      .then(() => {});
   };
+  const [mostrarReporteDiario, setMostrarReporteDiario] = useState(false);
+  const [registrosReporteSB, setRegistrosReporteSB] = useState<Array<{
+    id: string;
+    fecha: string;
+    lugar: string;
+    comuna: string;
+    categoria: string;
+    estrellas: number;
+    autor: string;
+    tipo: string;
+    comentario: string;
+    folio: string;
+  }>>([]);
   const [fotosReclamo, setFotosReclamo] = useState<string[]>([]);
   const [panicoActivo, setPanicoActivo] = useState(false);
   const audioCtxPanicoRef = useRef<AudioContext | null>(null);
@@ -5189,8 +5219,62 @@ export default function SafePlayApp() {
           .limit(100);
         if (cancelado || error || !data || data.length === 0) return;
 
+        // Guardar historial completo para el Reporte Diario CSV / Correo
+        setRegistrosReporteSB(
+          data.map((r: Record<string, unknown>) => {
+            const pos = String(r.positivo || "");
+            const esVivo = pos.startsWith("[ESTADO_VIVO:");
+            const esRec = Boolean(r.es_reclamo_formal);
+            return {
+              id: String(r.id),
+              fecha: r.created_at ? String(r.created_at) : "",
+              lugar: String(r.nombre_lugar || ""),
+              comuna: String(r.comuna || "Chile"),
+              categoria: String(r.categoria || "Espacio"),
+              estrellas: Number(r.estrellas || 5),
+              autor: String(r.autor || "Familia Verificada"),
+              tipo: esVivo ? "Estado en vivo" : esRec ? "Reclamo formal" : "Reseña",
+              comentario: esVivo
+                ? pos.replace(/^\[ESTADO_VIVO:[^\]]+\]\s*/, "")
+                : String(r.negativo && r.negativo !== "Sin observaciones negativas." ? `${pos} · ${r.negativo}` : pos),
+              folio: r.folio_reclamo ? String(r.folio_reclamo) : "",
+            };
+          })
+        );
+
+        // Sincronizar últimos check-ins de Estado ahora mismo (vigencia 2 h) entre todos los celulares
+        const ahoraMs = Date.now();
+        const vivosSB: Record<string, EstadoVivoItem> = {};
+        data.forEach((r: Record<string, unknown>) => {
+          const pos = String(r.positivo || "");
+          const match = pos.match(/^\[ESTADO_VIVO:(tranquila|llena|incidencia|bano_ok|ascensor_ok)\]\s*(.+)$/);
+          if (!match) return;
+          const lid = String(r.lugar_id || "");
+          const ts = r.created_at ? new Date(String(r.created_at)).getTime() : 0;
+          if (!lid || !ts || ahoraMs - ts > 2 * 60 * 60 * 1000) return;
+          if (!vivosSB[lid] || ts > vivosSB[lid].timestamp) {
+            vivosSB[lid] = {
+              tipo: match[1] as EstadoVivoItem["tipo"],
+              etiqueta: match[2],
+              timestamp: ts,
+              autor: String(r.autor || "Familia SafePlay"),
+            };
+          }
+        });
+        if (Object.keys(vivosSB).length > 0) {
+          setEstadosEnVivo((prev) => {
+            const merged = { ...prev };
+            Object.entries(vivosSB).forEach(([k, v]) => {
+              if (!merged[k] || v.timestamp > merged[k].timestamp) merged[k] = v;
+            });
+            return merged;
+          });
+        }
+
+        const dataResenasNormales = data.filter((r: Record<string, unknown>) => !String(r.positivo || "").startsWith("[ESTADO_VIVO:"));
+
         setResenasComunidad(
-          data.map((r: Record<string, unknown>) => ({
+          dataResenasNormales.map((r: Record<string, unknown>) => ({
             id: String(r.id),
             nombre_lugar: String(r.nombre_lugar || ""),
             comuna: String(r.comuna || "Chile"),
@@ -5205,7 +5289,7 @@ export default function SafePlayApp() {
 
         setLugares((prev) =>
           prev.map((l) => {
-            const deSupabase = data
+            const deSupabase = dataResenasNormales
               .filter((r: Record<string, unknown>) => r.lugar_id === l.id || String(r.nombre_lugar || "").toLowerCase() === l.nombre.toLowerCase())
               .map((r: Record<string, unknown>) => ({
                 id: `sb-${r.id}`,
@@ -6442,6 +6526,15 @@ export default function SafePlayApp() {
           </div>
 
           <div className="self-start sm:self-center shrink-0 flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setMostrarReporteDiario(true)}
+              className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-bold bg-white/15 hover:bg-white/25 text-white border border-white/30 cursor-pointer"
+              title="Ver y exportar reporte diario de reseñas y lugares"
+            >
+              <span>📊</span>
+              <span>Reporte</span>
+            </button>
             <button
               type="button"
               onClick={activarAlarmaPanico}
@@ -9767,6 +9860,125 @@ export default function SafePlayApp() {
           </div>
         </div>
       )}
+
+      {mostrarReporteDiario && (() => {
+        const ahora = Date.now();
+        const hoyItems = registrosReporteSB.filter((r) => r.fecha && ahora - new Date(r.fecha).getTime() <= 24 * 60 * 60 * 1000);
+        const semItems = registrosReporteSB.filter((r) => r.fecha && ahora - new Date(r.fecha).getTime() <= 7 * 24 * 60 * 60 * 1000);
+        const reclamosItems = registrosReporteSB.filter((r) => r.tipo === "Reclamo formal" || r.tipo === "Estado en vivo");
+        const descargarCSV = () => {
+          const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+          const header = ["Fecha", "Lugar", "Comuna", "Categoria", "Estrellas", "Autor", "Tipo", "Comentario", "Folio"].join(",");
+          const rows = registrosReporteSB.map((r) =>
+            [
+              r.fecha ? new Date(r.fecha).toLocaleString("es-CL") : "",
+              r.lugar,
+              r.comuna,
+              r.categoria,
+              r.estrellas,
+              r.autor,
+              r.tipo,
+              r.comentario,
+              r.folio,
+            ]
+              .map(esc)
+              .join(",")
+          );
+          const csv = "\uFEFF" + [header, ...rows].join("\n");
+          const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `SafePlay_Reporte_${new Date().toISOString().slice(0, 10)}.csv`;
+          a.click();
+          URL.revokeObjectURL(url);
+        };
+        const cuerpoCorreo = encodeURIComponent(
+          `Reporte Diario SafePlay (${new Date().toLocaleDateString("es-CL")})\n` +
+            `• Registros últimas 24 h: ${hoyItems.length}\n` +
+            `• Registros últimos 7 días: ${semItems.length}\n` +
+            `• Total histórico en Supabase: ${registrosReporteSB.length}\n\n` +
+            `Últimos movimientos:\n` +
+            registrosReporteSB
+              .slice(0, 20)
+              .map(
+                (r) =>
+                  `- [${r.tipo}] ${r.lugar} (${r.comuna}) · ${r.estrellas}/5 · ${r.autor}: ${r.comentario}`
+              )
+              .join("\n")
+        );
+        return (
+          <div className="fixed inset-0 z-[70] bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3">
+            <div className="bg-white w-full max-w-2xl max-h-[88vh] rounded-3xl shadow-xl border border-emerald-200 flex flex-col overflow-hidden">
+              <div className="px-4 py-3 bg-gradient-to-r from-[#1E1B4B] to-[#0F766E] text-white flex items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-sm sm:text-base font-extrabold">📊 Reporte Diario SafePlay (Supabase)</h2>
+                  <p className="text-[11px] text-emerald-100">Lugares puntuados, reseñas, reclamos y estados en vivo listos para comercios y municipalidades.</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setMostrarReporteDiario(false)}
+                  className="text-xs font-extrabold bg-white/20 hover:bg-white/30 px-2.5 py-1 rounded-full cursor-pointer"
+                >
+                  ✕
+                </button>
+              </div>
+              <div className="p-4 space-y-3 overflow-y-auto">
+                <div className="grid grid-cols-3 gap-2 text-center">
+                  <div className="rounded-2xl bg-[#F4F8F6] border border-emerald-200 p-2.5">
+                    <p className="text-lg font-extrabold text-[#0F766E]">{hoyItems.length}</p>
+                    <p className="text-[10px] font-bold text-slate-600">Últimas 24 h</p>
+                  </div>
+                  <div className="rounded-2xl bg-[#EEF2FF] border border-indigo-200 p-2.5">
+                    <p className="text-lg font-extrabold text-[#1E1B4B]">{semItems.length}</p>
+                    <p className="text-[10px] font-bold text-slate-600">Últimos 7 días</p>
+                  </div>
+                  <div className="rounded-2xl bg-amber-50 border border-amber-200 p-2.5">
+                    <p className="text-lg font-extrabold text-amber-800">{reclamosItems.length}</p>
+                    <p className="text-[10px] font-bold text-slate-600">Reclamos / Estados</p>
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={descargarCSV}
+                    className="text-xs font-extrabold bg-[#0F766E] hover:bg-[#115E59] text-white px-3.5 py-2 rounded-xl cursor-pointer"
+                  >
+                    📥 Descargar CSV (Excel)
+                  </button>
+                  <a
+                    href={`mailto:?subject=${encodeURIComponent(`Reporte Diario SafePlay - ${new Date().toLocaleDateString("es-CL")}`)}&body=${cuerpoCorreo}`}
+                    className="text-xs font-extrabold bg-[#1E1B4B] hover:bg-[#0F766E] text-white px-3.5 py-2 rounded-xl inline-flex items-center"
+                  >
+                    ✉️ Enviar resumen por correo
+                  </a>
+                </div>
+                <div className="space-y-2 pt-1">
+                  {registrosReporteSB.length === 0 ? (
+                    <p className="text-xs text-slate-500 text-center py-6">Aún no hay registros guardados en Supabase.</p>
+                  ) : (
+                    registrosReporteSB.slice(0, 40).map((r) => (
+                      <div key={r.id} className="rounded-2xl border border-emerald-100 bg-[#F4F8F6]/70 p-2.5 text-xs space-y-1">
+                        <div className="flex flex-wrap items-center justify-between gap-1">
+                          <span className="font-extrabold text-[#1E1B4B]">{r.lugar} · {r.comuna}</span>
+                          <span className="text-[10px] font-bold bg-white border border-emerald-200 px-2 py-0.5 rounded-full text-[#0F766E]">
+                            {r.tipo} · {r.estrellas}/5 ★
+                          </span>
+                        </div>
+                        <p className="text-slate-700">{r.comentario}</p>
+                        <p className="text-[10px] text-slate-500">
+                          👤 {r.autor} · 📅 {r.fecha ? new Date(r.fecha).toLocaleString("es-CL") : "Reciente"}
+                          {r.folio ? ` · Folio ${r.folio}` : ""}
+                        </p>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       <nav className="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-emerald-100 px-2 py-2 shadow-sm">
         <div className="max-w-3xl mx-auto grid grid-cols-5 gap-1 text-center text-[11px] font-bold">
