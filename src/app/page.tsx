@@ -5476,6 +5476,28 @@ export default function SafePlayApp() {
   const [adminReporteOk, setAdminReporteOk] = useState(false);
   const [pinReporteInput, setPinReporteInput] = useState("");
   const [errorPinReporte, setErrorPinReporte] = useState("");
+  const [mostrarModalNuevoLugar, setMostrarModalNuevoLugar] = useState(false);
+  const [nlNombre, setNlNombre] = useState("");
+  const [nlComuna, setNlComuna] = useState("");
+  const [nlDireccion, setNlDireccion] = useState("");
+  const [nlCategoria, setNlCategoria] = useState<Categoria>("plaza");
+  const [nlComentario, setNlComentario] = useState("");
+  const [nlGuardando, setNlGuardando] = useState(false);
+  const [nlMensaje, setNlMensaje] = useState("");
+  const [nlFlags, setNlFlags] = useState({
+    rampa: false,
+    banosBuenEstado: false,
+    mudador: false,
+    sillaBebe: false,
+    menuNinos: false,
+    aptoCeliacos: false,
+    bajoEstimulo: false,
+    sombraCierre: false,
+    salaLactancia: false,
+    mudadorMixto: false,
+    ascensorCoche: false,
+    estacionamientoFamiliar: false,
+  });
   const PIN_ADMIN_REPORTE = process.env.NEXT_PUBLIC_ADMIN_PIN || "2026";
   const [registrosReporteSB, setRegistrosReporteSB] = useState<Array<{
     id: string;
@@ -5677,6 +5699,43 @@ export default function SafePlayApp() {
   useEffect(() => {
     let cancelado = false;
     (async () => {
+      try {
+        const { data: lugaresSB, error: errLug } = await supabase
+          .from("lugares")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .limit(300);
+        if (!cancelado && !errLug && lugaresSB && lugaresSB.length > 0) {
+          const mapeados: Lugar[] = lugaresSB.map((row: Record<string, unknown>) => ({
+            id: String(row.id),
+            nombre: String(row.nombre || "Lugar comunitario"),
+            comuna: String(row.comuna || "Chile"),
+            direccion: row.direccion ? String(row.direccion) : undefined,
+            categoria: (String(row.categoria || "plaza") as Categoria),
+            rangoEdad: "0-12",
+            esAlianzaMunicipal: false,
+            seguridadMunicipal: "Agregado por la comunidad SafePlay",
+            rampa: Boolean(row.rampa),
+            banosBuenEstado: Boolean(row.banos_buen_estado),
+            mudador: Boolean(row.mudador),
+            sillaBebe: Boolean(row.silla_bebe),
+            menuNinos: Boolean(row.menu_ninos),
+            aptoCeliacos: Boolean(row.apto_celiacos),
+            bajoEstimulo: Boolean(row.bajo_estimulo),
+            sombraCierre: Boolean(row.sombra_cierre),
+            salaLactancia: Boolean(row.sala_lactancia),
+            mudadorMixto: Boolean(row.mudador_mixto),
+            ascensorCoche: Boolean(row.ascensor_coche),
+            estacionamientoFamiliar: Boolean(row.estacionamiento_familiar),
+            resenas: [],
+          }));
+          setLugares((prev) => {
+            const ids = new Set(prev.map((x) => x.id));
+            const nuevosUnicos = mapeados.filter((x) => !ids.has(x.id));
+            return nuevosUnicos.length > 0 ? [...nuevosUnicos, ...prev] : prev;
+          });
+        }
+      } catch {}
       try {
         const { data, error } = await supabase
           .from("resenas_reclamos")
@@ -7513,6 +7572,14 @@ export default function SafePlayApp() {
                     </button>
                   ))}
                 </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => { setNlMensaje(""); setMostrarModalNuevoLugar(true); }}
+                  className="text-xs font-extrabold px-3 py-1.5 rounded-xl bg-[#F97316] hover:bg-[#EA580C] text-white cursor-pointer flex items-center gap-1 transition"
+                >
+                  ➕ Agregar lugar
+                </button>
                 <button
                   type="button"
                   onClick={() => setMostrarListaPlazas((prev) => !prev)}
@@ -7522,6 +7589,7 @@ export default function SafePlayApp() {
                     ? "▲ Ocultar lista"
                     : `▼ Filtrar y desplegar (${lugaresFiltradosYOrdenados.filter((l) => (l.categoria === "plaza" || l.categoria === "trekking" || l.categoria === "playa" || l.categoria === "rio_lago" || l.categoria === "camping") && (!filtroPlazaTexto.trim() || `${l.nombre} ${l.comuna} ${l.direccion || ""}`.toLowerCase().includes(filtroPlazaTexto.trim().toLowerCase()))).length})`}
                 </button>
+                </div>
               </div>
               <div className="relative">
                 <Search className="w-4 h-4 text-[#0F766E] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -8045,6 +8113,17 @@ export default function SafePlayApp() {
               <p className="text-xs font-bold text-[#0F766E] flex items-center gap-1.5">
                 <SlidersHorizontal className="w-3.5 h-3.5" />
                 13 filtros de accesibilidad, entorno tranquilo, niños y celíacos (🇨🇱 Todo Chile)
+              </p>
+              <div className="flex justify-end -mt-1 mb-1">
+                <button
+                  type="button"
+                  onClick={() => { setNlMensaje(""); setMostrarModalNuevoLugar(true); }}
+                  className="text-[11px] font-extrabold text-[#F97316] hover:underline cursor-pointer"
+                >
+                  ➕ ¿Falta tu café, restaurante o plaza? Agrégalo aquí
+                </button>
+              </div>
+              <p className="hidden">
               </p>
               <div className="flex flex-wrap gap-1.5 text-xs">
                 <button
@@ -10616,6 +10695,245 @@ export default function SafePlayApp() {
           </div>
         );
       })()}
+
+      {mostrarModalNuevoLugar && (
+        <div className="fixed inset-0 z-[75] bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3">
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const nombreL = nlNombre.trim();
+              const comunaL = nlComuna.trim();
+              if (!nombreL || !comunaL) {
+                setNlMensaje("Escribe al menos el nombre del lugar y la comuna.");
+                return;
+              }
+              setNlGuardando(true);
+              setNlMensaje("");
+              const nuevoId = `usr-${Date.now()}`;
+              const nuevoLugar: Lugar = {
+                id: nuevoId,
+                nombre: nombreL,
+                comuna: comunaL,
+                direccion: nlDireccion.trim() || undefined,
+                categoria: nlCategoria,
+                rangoEdad: "0-12",
+                esAlianzaMunicipal: false,
+                seguridadMunicipal: "Agregado por la comunidad SafePlay",
+                rampa: nlFlags.rampa,
+                banosBuenEstado: nlFlags.banosBuenEstado,
+                mudador: nlFlags.mudador,
+                sillaBebe: nlFlags.sillaBebe,
+                menuNinos: nlFlags.menuNinos,
+                aptoCeliacos: nlFlags.aptoCeliacos,
+                bajoEstimulo: nlFlags.bajoEstimulo,
+                sombraCierre: nlFlags.sombraCierre,
+                salaLactancia: nlFlags.salaLactancia,
+                mudadorMixto: nlFlags.mudadorMixto,
+                ascensorCoche: nlFlags.ascensorCoche,
+                estacionamientoFamiliar: nlFlags.estacionamientoFamiliar,
+                resenas: nlComentario.trim()
+                  ? [
+                      {
+                        id: `r-${nuevoId}`,
+                        autor: nombreAdulto || usuarioCuenta || "Familia Verificada",
+                        edadNino: edadHijo || "Todas las edades",
+                        estrellas: 5,
+                        positivo: nlComentario.trim(),
+                        negativo: "Sin observaciones negativas.",
+                        alertasEntorno: [],
+                        fecha: new Date().toISOString(),
+                      },
+                    ]
+                  : [],
+              };
+              setLugares((prev) => [nuevoLugar, ...prev]);
+
+              try {
+                await supabase.from("lugares").insert({
+                  id: nuevoId,
+                  nombre: nombreL,
+                  comuna: comunaL,
+                  direccion: nlDireccion.trim() || null,
+                  categoria: nlCategoria,
+                  rampa: nlFlags.rampa,
+                  banos_buen_estado: nlFlags.banosBuenEstado,
+                  mudador: nlFlags.mudador,
+                  silla_bebe: nlFlags.sillaBebe,
+                  menu_ninos: nlFlags.menuNinos,
+                  apto_celiacos: nlFlags.aptoCeliacos,
+                  bajo_estimulo: nlFlags.bajoEstimulo,
+                  sombra_cierre: nlFlags.sombraCierre,
+                  sala_lactancia: nlFlags.salaLactancia,
+                  mudador_mixto: nlFlags.mudadorMixto,
+                  ascensor_coche: nlFlags.ascensorCoche,
+                  estacionamiento_familiar: nlFlags.estacionamientoFamiliar,
+                });
+                if (nlComentario.trim()) {
+                  await supabase.from("resenas_reclamos").insert({
+                    lugar_id: nuevoId,
+                    nombre_lugar: nombreL,
+                    comuna: comunaL,
+                    categoria: nlCategoria,
+                    autor: nombreAdulto || usuarioCuenta || "Familia Verificada",
+                    edad_nino: edadHijo || "Todas las edades",
+                    estrellas: 5,
+                    positivo: nlComentario.trim(),
+                    negativo: "Sin observaciones negativas.",
+                    alertas_entorno: [],
+                    es_reclamo_formal: false,
+                  });
+                }
+              } catch {}
+
+              registrarEventoGA("agregar_nuevo_lugar", { comuna: comunaL, categoria: nlCategoria });
+              setNlGuardando(false);
+              setNlNombre("");
+              setNlComuna("");
+              setNlDireccion("");
+              setNlComentario("");
+              setNlFlags({
+                rampa: false, banosBuenEstado: false, mudador: false, sillaBebe: false,
+                menuNinos: false, aptoCeliacos: false, bajoEstimulo: false, sombraCierre: false,
+                salaLactancia: false, mudadorMixto: false, ascensorCoche: false, estacionamientoFamiliar: false,
+              });
+              setMostrarModalNuevoLugar(false);
+              setFiltroPlazaTexto(nombreL);
+              setMostrarListaPlazas(true);
+              setPlazaExpandidaId(nuevoId);
+            }}
+            className="bg-white w-full max-w-lg max-h-[90vh] rounded-3xl shadow-xl border border-emerald-200 flex flex-col overflow-hidden"
+          >
+            <div className="px-4 py-3 bg-gradient-to-r from-[#1E1B4B] to-[#0F766E] text-white flex items-center justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-extrabold">➕ Agregar nuevo lugar en Chile</h2>
+                <p className="text-[11px] text-emerald-100">Se guarda en Supabase para ayudar a todas las familias.</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMostrarModalNuevoLugar(false)}
+                className="text-xs font-extrabold bg-white/20 hover:bg-white/30 px-2.5 py-1 rounded-full cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="p-4 space-y-3 overflow-y-auto text-xs">
+              <div className="space-y-1">
+                <label className="font-bold text-slate-700">Nombre del lugar *</label>
+                <input
+                  type="text"
+                  required
+                  value={nlNombre}
+                  onChange={(e) => setNlNombre(e.target.value)}
+                  placeholder="Ej. Café Mirador, Plaza Los Aromos, Playa..."
+                  className="w-full rounded-xl border border-emerald-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#0F766E]"
+                />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div className="space-y-1">
+                  <label className="font-bold text-slate-700">Comuna o pueblo *</label>
+                  <input
+                    type="text"
+                    required
+                    value={nlComuna}
+                    onChange={(e) => setNlComuna(e.target.value)}
+                    placeholder="Ej. Antofagasta, Punitaqui, Valdivia..."
+                    className="w-full rounded-xl border border-emerald-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#0F766E]"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="font-bold text-slate-700">Categoría</label>
+                  <select
+                    value={nlCategoria}
+                    onChange={(e) => setNlCategoria(e.target.value as Categoria)}
+                    className="w-full rounded-xl border border-emerald-200 px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-[#0F766E]"
+                  >
+                    <option value="plaza">🌳 Plaza / Parque</option>
+                    <option value="playa">🏖️ Playa</option>
+                    <option value="rio_lago">🌊 Río / Lago</option>
+                    <option value="trekking">⛰️ Trekking / Naturaleza</option>
+                    <option value="camping">⛺ Camping</option>
+                    <option value="restaurante">🍽️ Restaurante</option>
+                    <option value="comida">🥐 Café / Tienda comida</option>
+                    <option value="juegos">🎠 Juegos / Mall</option>
+                  </select>
+                </div>
+              </div>
+              <div className="space-y-1">
+                <label className="font-bold text-slate-700">Dirección exacta (opcional, para mapa y Street View)</label>
+                <input
+                  type="text"
+                  value={nlDireccion}
+                  onChange={(e) => setNlDireccion(e.target.value)}
+                  placeholder="Ej. Av. Brasil 1234"
+                  className="w-full rounded-xl border border-emerald-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#0F766E]"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label className="font-bold text-[#1E1B4B]">Marca las Barreras Cero que SÍ tiene este lugar:</label>
+                <div className="flex flex-wrap gap-1.5">
+                  {([
+                    ["rampa", "♿ Rampa / coche"],
+                    ["banosBuenEstado", "🧻 Baños ok"],
+                    ["mudador", "👶 Mudador"],
+                    ["sillaBebe", "🪑 Silla bebé"],
+                    ["menuNinos", "🍽️ Menú niños"],
+                    ["aptoCeliacos", "🌾 Sin gluten"],
+                    ["bajoEstimulo", "🔇 Tranquilo / TEA"],
+                    ["sombraCierre", "☀️ Sombra / cierre"],
+                    ["salaLactancia", "🤱 Lactancia"],
+                    ["mudadorMixto", "🚼 Mudador mixto"],
+                    ["ascensorCoche", "🛗 Ascensor coche"],
+                    ["estacionamientoFamiliar", "🅿️ Estac. familiar"],
+                  ] as const).map(([key, label]) => {
+                    const activo = nlFlags[key];
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => setNlFlags((prev) => ({ ...prev, [key]: !prev[key] }))}
+                        className={`px-2.5 py-1.5 rounded-xl font-bold border cursor-pointer ${
+                          activo
+                            ? "bg-[#0F766E] text-white border-[#0F766E]"
+                            : "bg-[#F4F8F6] text-slate-700 border-emerald-100"
+                        }`}
+                      >
+                        {activo ? "✓ " : "+ "}{label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+              <div className="space-y-1">
+                <label className="font-bold text-slate-700">Tu comentario o tip (opcional)</label>
+                <textarea
+                  rows={2}
+                  value={nlComentario}
+                  onChange={(e) => setNlComentario(e.target.value)}
+                  placeholder="Cuéntale a otras familias cómo es el acceso, seguridad o higiene..."
+                  className="w-full rounded-xl border border-emerald-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#0F766E]"
+                />
+              </div>
+              {nlMensaje && <p className="text-rose-600 font-bold">{nlMensaje}</p>}
+              <div className="flex items-center justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setMostrarModalNuevoLugar(false)}
+                  className="px-3 py-2 rounded-xl font-bold text-slate-600 hover:bg-slate-100 cursor-pointer"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  disabled={nlGuardando}
+                  className="px-4 py-2 rounded-xl font-extrabold bg-[#0F766E] hover:bg-[#115E59] text-white cursor-pointer disabled:opacity-50"
+                >
+                  {nlGuardando ? "Guardando..." : "Publicar lugar en SafePlay"}
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      )}
 
       <nav className="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-emerald-100 px-2 py-2 shadow-sm">
         <div className="max-w-3xl mx-auto grid grid-cols-5 gap-1 text-center text-[11px] font-bold">
