@@ -2698,6 +2698,9 @@ export default function SafePlayApp() {
   const [limiteExplorar, setLimiteExplorar] = useState(6);
   const [mostrarListaPlazas, setMostrarListaPlazas] = useState(false);
   const [limitePlazas, setLimitePlazas] = useState(6);
+  const [filtroPlazaTexto, setFiltroPlazaTexto] = useState("");
+  const [plazaExpandidaId, setPlazaExpandidaId] = useState<string | null>(null);
+  const [tipoVistaMapaPlaza, setTipoVistaMapaPlaza] = useState<"k" | "m">("k");
   const [fotosReclamo, setFotosReclamo] = useState<string[]>([]);
   const [panicoActivo, setPanicoActivo] = useState(false);
   const audioCtxPanicoRef = useRef<AudioContext | null>(null);
@@ -4522,147 +4525,269 @@ export default function SafePlayApp() {
               )}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 bg-white rounded-2xl p-3 border border-emerald-100">
-              <div className="flex flex-wrap gap-1.5">
-                {[
-                  { id: "todas", label: "Plazas y Trekking" },
-                  { id: "plaza", label: "🌳 Solo Plazas" },
-                  { id: "trekking", label: "⛰️ Trekking y Naturaleza" },
-                ].map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => setCategoria(opt.id)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
-                      categoria === opt.id
-                        ? "bg-[#0F766E] text-white"
-                        : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
+            <div className="space-y-2.5 bg-white rounded-2xl p-3 border border-emerald-100 shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap gap-1.5">
+                  {[
+                    { id: "todas", label: "Plazas y Trekking" },
+                    { id: "plaza", label: "🌳 Solo Plazas" },
+                    { id: "trekking", label: "⛰️ Trekking y Naturaleza" },
+                  ].map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => {
+                        setCategoria(opt.id);
+                        setLimitePlazas(6);
+                      }}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition ${
+                        categoria === opt.id
+                          ? "bg-[#0F766E] text-white shadow-sm"
+                          : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setMostrarListaPlazas((prev) => !prev)}
+                  className="text-xs font-extrabold px-3.5 py-1.5 rounded-xl bg-[#1E1B4B] hover:bg-[#0F766E] text-white cursor-pointer flex items-center gap-1.5 transition"
+                >
+                  {mostrarListaPlazas
+                    ? "▲ Ocultar lista"
+                    : `▼ Filtrar y desplegar (${lugaresFiltradosYOrdenados.filter((l) => (l.categoria === "plaza" || l.categoria === "trekking") && (!filtroPlazaTexto.trim() || `${l.nombre} ${l.comuna} ${l.direccion || ""}`.toLowerCase().includes(filtroPlazaTexto.trim().toLowerCase()))).length})`}
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setMostrarListaPlazas((prev) => !prev)}
-                className="text-xs font-extrabold px-3.5 py-1.5 rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white cursor-pointer flex items-center gap-1.5"
-              >
-                {mostrarListaPlazas ? "▲ Ocultar lista" : `▼ Desplegar plazas y trekking (${lugaresFiltradosYOrdenados.filter((l) => l.categoria === "plaza" || l.categoria === "trekking").length})`}
-              </button>
+              <div className="relative">
+                <Search className="w-4 h-4 text-[#0F766E] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={filtroPlazaTexto}
+                  onChange={(e) => {
+                    setFiltroPlazaTexto(e.target.value);
+                    if (e.target.value.trim()) setMostrarListaPlazas(true);
+                    setLimitePlazas(6);
+                  }}
+                  placeholder="Filtra una plaza o trekking por nombre o comuna (ej. Araucano, Bicentenario, Río Clarillo...)"
+                  className="w-full rounded-xl border border-emerald-200 bg-[#F4F8F6] pl-9 pr-8 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0F766E]"
+                />
+                {filtroPlazaTexto && (
+                  <button
+                    type="button"
+                    onClick={() => setFiltroPlazaTexto("")}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 hover:text-slate-700 cursor-pointer"
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
             </div>
 
             {!mostrarListaPlazas && (
-              <div className="rounded-2xl border border-dashed border-emerald-200 bg-white/80 p-3.5 text-center text-xs text-slate-600">
-                La lista está oculta para que la pantalla no se haga larga. Toca <strong>Desplegar plazas y trekking</strong> arriba o usa el mapa.
+              <div className="rounded-2xl border border-dashed border-emerald-200 bg-white/85 p-3.5 text-center text-xs text-slate-600">
+                Escribe arriba para buscar una plaza específica o toca <strong>Filtrar y desplegar</strong>. Las fotos reales, vista satelital y Street View se cargan <strong>solo al abrir la plaza que elijas</strong>.
               </div>
             )}
 
             {mostrarListaPlazas && (
             <div className="space-y-3">
-              {lugaresFiltradosYOrdenados
-                .filter((l) => l.categoria === "plaza" || l.categoria === "trekking")
-                .slice(0, limitePlazas)
-                .map((plaza, index) => {
+              {(() => {
+                const plazasFiltradas = lugaresFiltradosYOrdenados.filter(
+                  (l) =>
+                    (l.categoria === "plaza" || l.categoria === "trekking") &&
+                    (!filtroPlazaTexto.trim() ||
+                      `${l.nombre} ${l.comuna} ${l.direccion || ""}`
+                        .toLowerCase()
+                        .includes(filtroPlazaTexto.trim().toLowerCase()))
+                );
+                if (plazasFiltradas.length === 0) {
+                  return (
+                    <div className="rounded-2xl border border-dashed border-emerald-200 bg-white p-4 text-center text-xs text-slate-600">
+                      No encontramos plazas con &quot;{filtroPlazaTexto}&quot;. Prueba otro nombre o limpia el filtro.
+                    </div>
+                  );
+                }
+                return plazasFiltradas.slice(0, limitePlazas).map((plaza, index) => {
                   const prom = calcularPromedio(plaza);
                   const seg = SEGURIDAD_COMUNAL[plaza.comuna];
                   const esCritica = prom > 0 && prom < 3;
-                  const fotoUsuario = plaza.resenas
+                  const estaExpandida = plazaExpandidaId === plaza.id;
+                  const fotosReales = plaza.resenas
                     .flatMap((r) => r.fotos || [])
-                    .find((u) => Boolean(u));
-                  const esParqueGrande =
-                    /parque|reserva|bicentenario|araucano|metropolitano|higgins|padre hurtado|quinta normal|forestal|ecuador|almagro|alameda/i.test(
-                      plaza.nombre
-                    );
-                  const fotoPlaza =
-                    fotoUsuario ||
-                    (plaza.categoria === "trekking"
-                      ? "/plazas/trekking-chile.jpg"
-                      : esParqueGrande
-                      ? "/plazas/parque-urbano.jpg"
-                      : "/plazas/plaza-barrio.jpg");
+                    .filter((u) => Boolean(u));
+                  const queryLugar = plaza.direccion
+                    ? `${plaza.nombre}, ${plaza.direccion}, ${plaza.comuna}, Chile`
+                    : `${plaza.nombre}, ${plaza.comuna}, Chile`;
+                  const urlGoogleMaps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(queryLugar)}`;
+                  const urlEmbedReal = `https://maps.google.com/maps?q=${encodeURIComponent(queryLugar)}&t=${tipoVistaMapaPlaza}&z=17&ie=UTF8&iwloc=&output=embed`;
                   return (
                     <div
                       key={plaza.id}
-                      className={`bg-white rounded-3xl overflow-hidden border shadow-sm transition hover:shadow-md ${
-                        esCritica ? "border-rose-300" : "border-emerald-100"
+                      className={`bg-white rounded-3xl overflow-hidden border shadow-sm transition ${
+                        esCritica
+                          ? "border-rose-300"
+                          : estaExpandida
+                          ? "border-[#0F766E] ring-1 ring-[#0F766E]/20"
+                          : "border-emerald-100"
                       }`}
                     >
-                      <div className="relative h-40 sm:h-44 w-full bg-slate-100">
-                        <img
-                          src={fotoPlaza}
-                          alt={plaza.nombre}
-                          loading="lazy"
-                          className="w-full h-full object-cover"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-black/15" />
-                        <div className="absolute top-2.5 left-2.5 flex flex-wrap items-center gap-1.5">
-                          <span className="text-[11px] font-extrabold bg-[#1E1B4B]/90 text-white px-2 py-0.5 rounded-full backdrop-blur-sm">
-                            #{index + 1}
+                      <div className="p-3.5 space-y-2.5">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="text-[11px] font-extrabold bg-[#1E1B4B] text-white px-2 py-0.5 rounded-full">
+                                #{index + 1}
+                              </span>
+                              <h3 className="font-extrabold text-sm text-slate-900 leading-snug">
+                                {plaza.nombre}
+                              </h3>
+                              <span className="text-[11px] font-bold bg-emerald-50 text-[#0F766E] px-2.5 py-0.5 rounded-full">
+                                {plaza.comuna} · Central {seg?.telefono || "133"}
+                              </span>
+                              {fotosReales.length > 0 && (
+                                <span className="text-[10px] font-bold bg-[#F97316] text-white px-2 py-0.5 rounded-full">
+                                  📸 {fotosReales.length} foto{fotosReales.length > 1 ? "s" : ""} real{fotosReales.length > 1 ? "es" : ""}
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-xs text-slate-600 mt-1">{plaza.seguridadMunicipal}</p>
+                          </div>
+                          <div
+                            className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold shrink-0 ${
+                              esCritica
+                                ? "bg-rose-100 text-rose-800"
+                                : "bg-amber-50 text-amber-900 border border-amber-200"
+                            }`}
+                          >
+                            <Star className="w-3.5 h-3.5 fill-[#FACC15] text-[#FACC15]" />
+                            {prom.toFixed(1)}
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap gap-1.5 text-[11px]">
+                          <span className="px-2 py-0.5 rounded-full bg-[#F4F8F6] text-slate-700 border border-emerald-100">
+                            {plaza.rampa ? "✓ Con rampa" : "✕ Sin rampa"}
                           </span>
-                          <span className="text-[10px] font-bold bg-[#10B981] text-white px-2 py-0.5 rounded-full shadow-sm">
-                            {fotoUsuario ? "📸 Foto real familia" : "✓ Verificado"}
+                          <span className="px-2 py-0.5 rounded-full bg-[#F4F8F6] text-slate-700 border border-emerald-100">
+                            {plaza.sombraCierre ? "✓ Sombra / cierre" : "△ Sin cierre perimetral"}
                           </span>
-                          {esParqueGrande && !esCritica && (
-                            <span className="text-[10px] font-bold bg-[#F97316] text-white px-2 py-0.5 rounded-full shadow-sm">
-                              Destacado
+                          {plaza.bajoEstimulo && (
+                            <span className="px-2 py-0.5 rounded-full bg-[#EEF2FF] text-[#3730A3] font-semibold">
+                              ✓ TEA friendly
                             </span>
                           )}
                         </div>
-                        <div
-                          className={`absolute top-2.5 right-2.5 flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold shadow-sm backdrop-blur-sm ${
-                            esCritica
-                              ? "bg-rose-600 text-white"
-                              : "bg-white/95 text-[#1E1B4B]"
-                          }`}
-                        >
-                          <Star className="w-3.5 h-3.5 fill-[#FACC15] text-[#FACC15]" />
-                          {prom.toFixed(1)}
+
+                        <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPlazaExpandidaId((prev) => (prev === plaza.id ? null : plaza.id))
+                            }
+                            className={`text-[11px] font-extrabold px-3 py-1.5 rounded-xl cursor-pointer transition flex items-center gap-1.5 ${
+                              estaExpandida
+                                ? "bg-[#1E1B4B] text-white"
+                                : "bg-[#0F766E] hover:bg-[#115E59] text-white"
+                            }`}
+                          >
+                            {estaExpandida
+                              ? "▲ Ocultar vista real y reseñas"
+                              : `📸 Ver vista real, Street View y reseñas (${plaza.resenas.length})`}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setLugarSeleccionadoId(plaza.id);
+                              setModalPuntuarLugar(plaza);
+                              setMensajeResenaModal("");
+                            }}
+                            className="text-[11px] font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 px-2.5 py-1.5 rounded-xl cursor-pointer"
+                          >
+                            ⭐ Puntuar / Subir foto
+                          </button>
                         </div>
-                        <div className="absolute bottom-2.5 left-3 right-3 text-white">
-                          <h3 className="font-extrabold text-sm sm:text-base leading-tight truncate drop-shadow">
-                            {plaza.nombre}
-                          </h3>
-                          <p className="text-[11px] text-white/90 truncate drop-shadow">
-                            📍 {plaza.comuna} · Central {seg?.telefono || "133"}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="p-3.5 space-y-2">
-                        <p className="text-xs text-slate-600 leading-snug">{plaza.seguridadMunicipal}</p>
 
-                      <div className="flex flex-wrap gap-1.5 text-[11px]">
-                        <span className="px-2 py-0.5 rounded bg-slate-100">
-                          {plaza.rampa ? "✓ Con rampa" : "✕ Sin rampa"}
-                        </span>
-                        <span className="px-2 py-0.5 rounded bg-slate-100">
-                          {plaza.sombraCierre ? "✓ Sombra / cierre" : "△ Sin cierre perimetral"}
-                        </span>
-                      </div>
+                        {estaExpandida && (
+                          <div className="mt-2 pt-3 border-t border-emerald-100 space-y-3">
+                            {fotosReales.length > 0 && (
+                              <div className="space-y-1.5">
+                                <p className="text-[11px] font-extrabold text-[#1E1B4B]">
+                                  📸 Fotos reales subidas por familias ({fotosReales.length}):
+                                </p>
+                                <div className="flex gap-2 overflow-x-auto pb-1">
+                                  {fotosReales.map((fotoUrl, fIdx) => (
+                                    <a
+                                      key={fIdx}
+                                      href={fotoUrl}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                      className="shrink-0"
+                                    >
+                                      <img
+                                        src={fotoUrl}
+                                        alt={`${plaza.nombre} foto real ${fIdx + 1}`}
+                                        className="w-40 h-28 rounded-2xl object-cover border border-emerald-200 shadow-sm hover:opacity-90"
+                                      />
+                                    </a>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
 
-                      <div className="flex flex-wrap items-center gap-2 pt-1">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setLugarSeleccionadoId(plaza.id);
-                            setModalPuntuarLugar(plaza);
-                            setMensajeResenaModal("");
-                          }}
-                          className="text-[11px] font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 px-2.5 py-1 rounded-lg cursor-pointer"
-                        >
-                          ⭐ Puntuar este {plaza.categoria === "trekking" ? "trekking" : "lugar"}
-                        </button>
-                        <a
-                          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(plaza.direccion ? `${plaza.nombre}, ${plaza.direccion}, Chile` : `${plaza.nombre} ${plaza.comuna} Chile`)}`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="text-[11px] font-bold bg-blue-50 hover:bg-blue-100 text-blue-700 px-2.5 py-1 rounded-lg"
-                        >
-                          Google Maps ↗
-                        </a>
-                      </div>
+                            <div className="space-y-1.5">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <p className="text-[11px] font-extrabold text-[#1E1B4B]">
+                                  🛰️ Vista real actualizada de {plaza.nombre}
+                                </p>
+                                <div className="flex items-center gap-1 bg-[#F4F8F6] p-0.5 rounded-lg border border-emerald-100">
+                                  <button
+                                    type="button"
+                                    onClick={() => setTipoVistaMapaPlaza("k")}
+                                    className={`text-[10px] font-bold px-2 py-0.5 rounded-md cursor-pointer ${
+                                      tipoVistaMapaPlaza === "k"
+                                        ? "bg-[#0F766E] text-white"
+                                        : "text-slate-600"
+                                    }`}
+                                  >
+                                    Satélite
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setTipoVistaMapaPlaza("m")}
+                                    className={`text-[10px] font-bold px-2 py-0.5 rounded-md cursor-pointer ${
+                                      tipoVistaMapaPlaza === "m"
+                                        ? "bg-[#0F766E] text-white"
+                                        : "text-slate-600"
+                                    }`}
+                                  >
+                                    Mapa
+                                  </button>
+                                </div>
+                              </div>
+                              <div className="rounded-2xl overflow-hidden border border-emerald-200 bg-slate-100 shadow-sm">
+                                <iframe
+                                  title={`Vista real de ${plaza.nombre}`}
+                                  src={urlEmbedReal}
+                                  className="w-full h-56 border-0"
+                                  loading="lazy"
+                                  referrerPolicy="no-referrer-when-downgrade"
+                                />
+                              </div>
+                              <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                                <a
+                                  href={urlGoogleMaps}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="text-[11px] font-extrabold bg-[#1E1B4B] hover:bg-[#0F766E] text-white px-3 py-1.5 rounded-xl transition"
+                                >
+                                  🧭 Abrir Street View 360° y fotos en Google Maps ↗
+                                </a>
+                              </div>
+                            </div>
 
-                      {plaza.resenas.length > 0 && (
+                            {plaza.resenas.length > 0 && (
                         <div className="space-y-1.5 pt-1">
                           <p className="text-[11px] font-extrabold text-slate-600">
                             Reseñas y reclamos en vivo ({plaza.resenas.length}):
@@ -4718,11 +4843,15 @@ export default function SafePlayApp() {
                           ))}
                         </div>
                       )}
+                          </div>
+                        )}
                       </div>
                     </div>
                   );
+                });
+              })()}
               {(() => {
-                const totalPlazas = lugaresFiltradosYOrdenados.filter((l) => l.categoria === "plaza" || l.categoria === "trekking").length;
+                const totalPlazas = lugaresFiltradosYOrdenados.filter((l) => (l.categoria === "plaza" || l.categoria === "trekking") && (!filtroPlazaTexto.trim() || `${l.nombre} ${l.comuna} ${l.direccion || ""}`.toLowerCase().includes(filtroPlazaTexto.trim().toLowerCase()))).length;
                 return totalPlazas > 6 ? (
                   <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
                     {totalPlazas > limitePlazas && (
