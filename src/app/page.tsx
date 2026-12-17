@@ -3460,17 +3460,17 @@ export default function SafePlayApp() {
 
   if (!cuentaVerificada) {
     return (
-      <div className="min-h-screen bg-[#FFFBF5] text-slate-800 py-6 px-4">
-        <div className="max-w-lg mx-auto bg-white rounded-3xl shadow-lg border border-purple-100 p-6 space-y-5">
+      <div className="min-h-screen bg-[#F4F8F6] text-slate-800 py-6 px-4">
+        <div className="max-w-lg mx-auto bg-white rounded-3xl shadow-lg border border-emerald-100 p-6 space-y-5">
           <div className="flex items-center gap-3.5">
             <img src="/icon-192.png" alt="Logo SafePlay" className="w-16 h-16 rounded-2xl bg-white p-1 shadow-sm shrink-0 object-contain" />
             
               
 <div>
-              <span className="inline-block text-[11px] font-bold uppercase tracking-wider bg-violet-100 text-[#6D28D9] px-2.5 py-0.5 rounded-full">
+              <span className="inline-block text-[11px] font-bold uppercase tracking-wider bg-violet-100 text-[#0F766E] px-2.5 py-0.5 rounded-full">
                 Todo Chile · Inclusión & Seguridad
               </span>
-              <h1 className="text-2xl font-extrabold text-[#6D28D9]">SafePlay</h1>
+              <h1 className="text-2xl font-extrabold text-[#0F766E]">SafePlay</h1>
               <p className="text-xs text-slate-500">
                 Tu red de apoyo segura, verificada de verdad. En SafePlay conectamos familias para compartir plazas, panoramas y cuidado mutuo con confianza: pedimos validación de identidad y papel de antecedentes al Registro Civil a cada adulto para proteger a los niños y asegurar encuentros reales.
               </p>
@@ -3478,7 +3478,7 @@ export default function SafePlayApp() {
           </div>
 
           {/* Selector Iniciar sesión / Crear cuenta */}
-          <div className="grid grid-cols-2 gap-2 bg-purple-50 p-1.5 rounded-2xl">
+          <div className="grid grid-cols-2 gap-2 bg-[#EEF2FF] p-1.5 rounded-2xl">
             <button
               type="button"
               onClick={() => {
@@ -3487,7 +3487,7 @@ export default function SafePlayApp() {
               }}
               className={`py-2 rounded-xl text-xs font-extrabold cursor-pointer transition ${
                 modoAcceso === "registro"
-                  ? "bg-[#6D28D9] text-white shadow-xs"
+                  ? "bg-[#0F766E] text-white shadow-xs"
                   : "text-slate-600"
               }`}
             >
@@ -3498,7 +3498,7 @@ export default function SafePlayApp() {
               onClick={() => { setModoAcceso("login"); detenerCamaraBiometria(); }}
               className={`py-2 rounded-xl text-xs font-extrabold cursor-pointer transition ${
                 modoAcceso === "login"
-                  ? "bg-[#6D28D9] text-white shadow-xs"
+                  ? "bg-[#0F766E] text-white shadow-xs"
                   : "text-slate-600"
               }`}
             >
@@ -3509,7 +3509,7 @@ export default function SafePlayApp() {
 
           <div className="bg-violet-50 border border-violet-200 rounded-2xl p-3.5 text-xs text-violet-950 space-y-1">
             <p className="font-bold flex items-center gap-1.5">
-              <Shield className="w-4 h-4 text-[#6D28D9]" />
+              <Shield className="w-4 h-4 text-[#0F766E]" />
               Seguridad reforzada: Credenciales + Documentos + Biometría Facial
             </p>
             <p>
@@ -3522,7 +3522,7 @@ export default function SafePlayApp() {
           <form onSubmit={procesarAcceso} className="space-y-4">
             {/* Usuario y contraseña */}
             <div className="space-y-2">
-              <h2 className="text-sm font-bold text-[#6D28D9] flex items-center gap-1.5">
+              <h2 className="text-sm font-bold text-[#0F766E] flex items-center gap-1.5">
                 <KeyRound className="w-4 h-4" />
                 Credenciales de Acceso
               </h2>
@@ -3553,7 +3553,7 @@ export default function SafePlayApp() {
             {modoAcceso === "registro" && (
               <>
                 <div className="space-y-2.5 pt-2 border-t border-slate-100">
-                  <h2 className="text-sm font-bold text-[#6D28D9]">
+                  <h2 className="text-sm font-bold text-[#0F766E]">
                     1. Identidad del Padre, Madre o Cuidador
                   </h2>
 
@@ -3565,7 +3565,7 @@ export default function SafePlayApp() {
                         className="w-12 h-12 rounded-full object-cover border-2 border-[#6D28D9]"
                       />
                     ) : (
-                      <div className="w-12 h-12 rounded-full bg-purple-100 text-[#6D28D9] flex items-center justify-center shrink-0">
+                      <div className="w-12 h-12 rounded-full bg-[#E0E7FF] text-[#0F766E] flex items-center justify-center shrink-0">
                         <Camera className="w-5 h-5" />
                       </div>
                     )}
@@ -3577,7 +3577,7 @@ export default function SafePlayApp() {
                         Prohibido subir fotos donde aparezcan niños.
                       </p>
                     </div>
-                    <label className="text-xs font-bold bg-white border border-purple-200 text-[#6D28D9] px-3 py-1.5 rounded-xl cursor-pointer hover:bg-purple-50 shrink-0">
+                    <label className="text-xs font-bold bg-white border border-emerald-200 text-[#0F766E] px-3 py-1.5 rounded-xl cursor-pointer hover:bg-[#EEF2FF] shrink-0">
                       Subir foto
                       <input
                         type="file"
@@ -3657,14 +3657,14 @@ export default function SafePlayApp() {
                       className={`p-2.5 rounded-xl border text-left flex flex-col gap-1 cursor-pointer transition ${
                         carnetFrenteOk
                           ? "bg-teal-50 border-teal-500 text-teal-900"
-                          : "bg-slate-50 border-dashed border-slate-300 text-slate-600 hover:bg-purple-50"
+                          : "bg-slate-50 border-dashed border-slate-300 text-slate-600 hover:bg-[#EEF2FF]"
                       }`}
                     >
                       <span className="font-bold flex items-center gap-1">
                         {carnetFrenteOk ? (
                           <CheckCircle2 className="w-4 h-4 text-teal-600" />
                         ) : (
-                          <Upload className="w-4 h-4 text-[#6D28D9]" />
+                          <Upload className="w-4 h-4 text-[#0F766E]" />
                         )}
                         Carnet (Frente)
                       </span>
@@ -3709,14 +3709,14 @@ export default function SafePlayApp() {
                       className={`p-2.5 rounded-xl border text-left flex flex-col gap-1 cursor-pointer transition ${
                         carnetReversoOk
                           ? "bg-teal-50 border-teal-500 text-teal-900"
-                          : "bg-slate-50 border-dashed border-slate-300 text-slate-600 hover:bg-purple-50"
+                          : "bg-slate-50 border-dashed border-slate-300 text-slate-600 hover:bg-[#EEF2FF]"
                       }`}
                     >
                       <span className="font-bold flex items-center gap-1">
                         {carnetReversoOk ? (
                           <CheckCircle2 className="w-4 h-4 text-teal-600" />
                         ) : (
-                          <Upload className="w-4 h-4 text-[#6D28D9]" />
+                          <Upload className="w-4 h-4 text-[#0F766E]" />
                         )}
                         Carnet (Reverso)
                       </span>
@@ -3760,7 +3760,7 @@ export default function SafePlayApp() {
                       className={`p-2.5 rounded-xl border text-left flex flex-col gap-1 cursor-pointer transition ${
                         antecedentesOk
                           ? "bg-teal-50 border-teal-500 text-teal-900"
-                          : "bg-slate-50 border-dashed border-slate-300 text-slate-600 hover:bg-purple-50"
+                          : "bg-slate-50 border-dashed border-slate-300 text-slate-600 hover:bg-[#EEF2FF]"
                       }`}
                     >
                       <span className="font-bold flex items-center gap-1">
@@ -3903,14 +3903,14 @@ export default function SafePlayApp() {
                     />
                     <div className="flex flex-wrap items-center gap-1">
                       <span className="text-[11px] text-slate-500 flex items-center gap-1 mr-1">
-                        <Smile className="w-3.5 h-3.5 text-[#6D28D9]" /> Emojis:
+                        <Smile className="w-3.5 h-3.5 text-[#0F766E]" /> Emojis:
                       </span>
                       {EMOJIS_RAPIDOS.map((em) => (
                         <button
                           key={em}
                           type="button"
                           onClick={() => setResenaHijo((prev) => `${prev}${em}`)}
-                          className="text-sm px-1.5 py-0.5 rounded-lg bg-slate-100 hover:bg-purple-100 cursor-pointer"
+                          className="text-sm px-1.5 py-0.5 rounded-lg bg-slate-100 hover:bg-[#E0E7FF] cursor-pointer"
                         >
                           {em}
                         </button>
@@ -3964,11 +3964,11 @@ export default function SafePlayApp() {
                   className={`w-full p-3 rounded-2xl border flex items-center justify-between text-xs font-bold cursor-pointer transition ${
                     biometriaValidada
                       ? "bg-emerald-50 border-emerald-500 text-emerald-900"
-                      : "bg-slate-50 border-slate-300 text-slate-700 hover:bg-purple-50"
+                      : "bg-slate-50 border-slate-300 text-slate-700 hover:bg-[#EEF2FF]"
                   }`}
                 >
                   <span className="flex items-center gap-2">
-                    <ScanFace className="w-5 h-5 text-[#6D28D9]" />
+                    <ScanFace className="w-5 h-5 text-[#0F766E]" />
                     {biometriaValidada
                       ? "Biometría facial capturada y verificada"
                       : "Abrir cámara para Biometría Facial"}
@@ -4067,7 +4067,7 @@ export default function SafePlayApp() {
                       setAceptaNormas(e.target.checked);
                       if (e.target.checked) setErrorNormas("");
                     }}
-                    className="mt-0.5 rounded border-amber-400 text-[#6D28D9] focus:ring-[#6D28D9]"
+                    className="mt-0.5 rounded border-amber-400 text-[#0F766E] focus:ring-[#6D28D9]"
                   />
                   <span className="leading-snug">
                     Acepto las <strong>Normas de Convivencia y Seguridad de SafePlay</strong>. Entiendo que acumular{" "}
@@ -4084,7 +4084,7 @@ export default function SafePlayApp() {
 
             <button
               type="submit"
-              className="w-full py-3 rounded-2xl bg-gradient-to-r from-[#6D28D9] via-[#FF5A5F] to-[#F59E0B] text-white font-bold text-sm shadow-md hover:opacity-95 cursor-pointer"
+              className="w-full py-3 rounded-2xl bg-gradient-to-r from-[#0F766E] via-[#10B981] to-[#4F46E5] text-white font-bold text-sm shadow-md hover:opacity-95 cursor-pointer"
             >
               {modoAcceso === "registro"
                 ? "Completar verificación y entrar a SafePlay"
@@ -4098,8 +4098,8 @@ export default function SafePlayApp() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FFFBF5] text-slate-800 pb-24">
-      <header className="bg-gradient-to-r from-[#6D28D9] via-[#7C3AED] to-[#06B6D4] text-white px-4 py-4 shadow-sm">
+    <div className="min-h-screen bg-[#F4F8F6] text-slate-800 pb-24">
+      <header className="bg-gradient-to-r from-[#1E1B4B] via-[#1E293B] to-[#0F766E] text-white px-4 py-4 shadow-sm">
         <div className="max-w-3xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start sm:items-center gap-3">
             <img
@@ -4110,23 +4110,23 @@ export default function SafePlayApp() {
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-xl font-extrabold tracking-tight">SafePlay</h1>
-                <span className="text-[10px] font-bold bg-[#FACC15] text-slate-900 px-2 py-0.5 rounded-full">
+                <span className="text-[10px] font-bold bg-[#10B981] text-white px-2.5 py-0.5 rounded-full">
                   Comunidad Verificada · Chile
                 </span>
               </div>
               <p className="text-xs text-white/95 leading-snug max-w-xl">
                 Red segura para salir a jugar y conectar familias con confianza. Validamos identidad y{" "}
-                <strong className="text-[#FACC15]">Certificado de Antecedentes</strong> de cada adulto para proteger a los niños y asegurar encuentros reales sin improvisación.
+                <strong className="text-[#6EE7B7]">Certificado de Antecedentes</strong> de cada adulto para proteger a los niños y asegurar encuentros reales sin improvisación.
               </p>
               <div className="flex items-center gap-2 pt-0.5">
                 {fotoAdultoPreview && (
                   <img
                     src={fotoAdultoPreview}
                     alt={nombreAdulto}
-                    className="w-6 h-6 rounded-full object-cover border border-[#FACC15]"
+                    className="w-6 h-6 rounded-full object-cover border border-[#6EE7B7]"
                   />
                 )}
-                <p className="text-[11px] text-purple-100">
+                <p className="text-[11px] text-emerald-100">
                   @{usuarioCuenta || "familia"} · {nombreHijo} ({edadHijo} · {condicionHijo})
                 </p>
               </div>
@@ -4258,16 +4258,16 @@ export default function SafePlayApp() {
         </section>
         )}
 
-        <div className="bg-white rounded-2xl p-3 border border-purple-100 shadow-xs flex flex-wrap items-center justify-between gap-2">
+        <div className="bg-white rounded-2xl p-3 border border-emerald-100 shadow-xs flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <label className="text-xs font-bold text-[#6D28D9] flex items-center gap-1">
+            <label className="text-xs font-bold text-[#0F766E] flex items-center gap-1">
               <MapPin className="w-4 h-4 text-[#FF5A5F]" />
               Comuna:
             </label>
             <select
               value={comunaFiltro}
               onChange={(e) => setComunaFiltro(e.target.value)}
-              className="border border-purple-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 bg-purple-50/60"
+              className="border border-emerald-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 bg-[#EEF2FF]/60"
             >
               <option value="Todas">Todas las comunas</option>
               {(regionFiltro === "Todas"
@@ -4321,7 +4321,7 @@ export default function SafePlayApp() {
         {/* PLAZAS, RANKING Y ALERTA EN TIEMPO REAL A SEGURIDAD CIUDADANA */}
         {pestana === "mapa" && (
           <section className="space-y-3">
-            <div className="rounded-xl bg-cyan-50/90 border border-cyan-200 px-3 py-1.5 text-[11px] font-medium text-cyan-950">
+            <div className="rounded-xl bg-emerald-50/90 border border-cyan-200 px-3 py-1.5 text-[11px] font-medium text-cyan-950">
               💡 <strong>Guía rápida:</strong> Explora el mapa, despliega la lista para puntuar plazas o subir reclamos con foto, y usa <strong>🚨 PÁNICO</strong> en emergencias.
             </div>
             <MapaChile
@@ -4522,7 +4522,7 @@ export default function SafePlayApp() {
               )}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 bg-white rounded-2xl p-3 border border-purple-100">
+            <div className="flex flex-wrap items-center justify-between gap-2 bg-white rounded-2xl p-3 border border-emerald-100">
               <div className="flex flex-wrap gap-1.5">
                 {[
                   { id: "todas", label: "Plazas y Trekking" },
@@ -4535,7 +4535,7 @@ export default function SafePlayApp() {
                     onClick={() => setCategoria(opt.id)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
                       categoria === opt.id
-                        ? "bg-[#06B6D4] text-white"
+                        ? "bg-[#0F766E] text-white"
                         : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                     }`}
                   >
@@ -4546,14 +4546,14 @@ export default function SafePlayApp() {
               <button
                 type="button"
                 onClick={() => setMostrarListaPlazas((prev) => !prev)}
-                className="text-xs font-extrabold px-3.5 py-1.5 rounded-xl bg-[#6D28D9] hover:bg-violet-800 text-white cursor-pointer flex items-center gap-1.5"
+                className="text-xs font-extrabold px-3.5 py-1.5 rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white cursor-pointer flex items-center gap-1.5"
               >
                 {mostrarListaPlazas ? "▲ Ocultar lista" : `▼ Desplegar plazas y trekking (${lugaresFiltradosYOrdenados.filter((l) => l.categoria === "plaza" || l.categoria === "trekking").length})`}
               </button>
             </div>
 
             {!mostrarListaPlazas && (
-              <div className="rounded-2xl border border-dashed border-purple-200 bg-white/80 p-3.5 text-center text-xs text-slate-600">
+              <div className="rounded-2xl border border-dashed border-emerald-200 bg-white/80 p-3.5 text-center text-xs text-slate-600">
                 La lista está oculta para que la pantalla no se haga larga. Toca <strong>Desplegar plazas y trekking</strong> arriba o usa el mapa.
               </div>
             )}
@@ -4567,37 +4567,69 @@ export default function SafePlayApp() {
                   const prom = calcularPromedio(plaza);
                   const seg = SEGURIDAD_COMUNAL[plaza.comuna];
                   const esCritica = prom > 0 && prom < 3;
+                  const fotoUsuario = plaza.resenas
+                    .flatMap((r) => r.fotos || [])
+                    .find((u) => Boolean(u));
+                  const esParqueGrande =
+                    /parque|reserva|bicentenario|araucano|metropolitano|higgins|padre hurtado|quinta normal|forestal|ecuador|almagro|alameda/i.test(
+                      plaza.nombre
+                    );
+                  const fotoPlaza =
+                    fotoUsuario ||
+                    (plaza.categoria === "trekking"
+                      ? "/plazas/trekking-chile.jpg"
+                      : esParqueGrande
+                      ? "/plazas/parque-urbano.jpg"
+                      : "/plazas/plaza-barrio.jpg");
                   return (
                     <div
                       key={plaza.id}
-                      className={`bg-white rounded-2xl p-4 border space-y-2 ${
-                        esCritica ? "border-rose-300" : "border-purple-100"
+                      className={`bg-white rounded-3xl overflow-hidden border shadow-sm transition hover:shadow-md ${
+                        esCritica ? "border-rose-300" : "border-emerald-100"
                       }`}
                     >
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="text-xs font-extrabold bg-slate-900 text-white px-2 py-0.5 rounded-md">
-                              #{index + 1}
+                      <div className="relative h-40 sm:h-44 w-full bg-slate-100">
+                        <img
+                          src={fotoPlaza}
+                          alt={plaza.nombre}
+                          loading="lazy"
+                          className="w-full h-full object-cover"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-black/15" />
+                        <div className="absolute top-2.5 left-2.5 flex flex-wrap items-center gap-1.5">
+                          <span className="text-[11px] font-extrabold bg-[#1E1B4B]/90 text-white px-2 py-0.5 rounded-full backdrop-blur-sm">
+                            #{index + 1}
+                          </span>
+                          <span className="text-[10px] font-bold bg-[#10B981] text-white px-2 py-0.5 rounded-full shadow-sm">
+                            {fotoUsuario ? "📸 Foto real familia" : "✓ Verificado"}
+                          </span>
+                          {esParqueGrande && !esCritica && (
+                            <span className="text-[10px] font-bold bg-[#F97316] text-white px-2 py-0.5 rounded-full shadow-sm">
+                              Destacado
                             </span>
-                            <h3 className="font-bold text-slate-900">{plaza.nombre}</h3>
-                            <span className="text-xs font-bold bg-teal-50 text-teal-700 px-2.5 py-0.5 rounded-full">
-                              {plaza.comuna} · Central {seg?.telefono || "133"}
-                            </span>
-                          </div>
-                          <p className="text-xs text-slate-600 mt-1">{plaza.seguridadMunicipal}</p>
+                          )}
                         </div>
                         <div
-                          className={`flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-extrabold ${
+                          className={`absolute top-2.5 right-2.5 flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold shadow-sm backdrop-blur-sm ${
                             esCritica
-                              ? "bg-rose-100 text-rose-800"
-                              : "bg-amber-50 text-amber-900"
+                              ? "bg-rose-600 text-white"
+                              : "bg-white/95 text-[#1E1B4B]"
                           }`}
                         >
                           <Star className="w-3.5 h-3.5 fill-[#FACC15] text-[#FACC15]" />
                           {prom.toFixed(1)}
                         </div>
+                        <div className="absolute bottom-2.5 left-3 right-3 text-white">
+                          <h3 className="font-extrabold text-sm sm:text-base leading-tight truncate drop-shadow">
+                            {plaza.nombre}
+                          </h3>
+                          <p className="text-[11px] text-white/90 truncate drop-shadow">
+                            📍 {plaza.comuna} · Central {seg?.telefono || "133"}
+                          </p>
+                        </div>
                       </div>
+                      <div className="p-3.5 space-y-2">
+                        <p className="text-xs text-slate-600 leading-snug">{plaza.seguridadMunicipal}</p>
 
                       <div className="flex flex-wrap gap-1.5 text-[11px]">
                         <span className="px-2 py-0.5 rounded bg-slate-100">
@@ -4641,7 +4673,7 @@ export default function SafePlayApp() {
                               className={`rounded-xl p-2.5 text-xs space-y-1 border ${
                                 resItem.esReclamoFormal
                                   ? "bg-rose-50 border-rose-300"
-                                  : "bg-[#FFFBF5] border-amber-100"
+                                  : "bg-[#F4F8F6] border-amber-100"
                               }`}
                             >
                               <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
@@ -4686,9 +4718,9 @@ export default function SafePlayApp() {
                           ))}
                         </div>
                       )}
+                      </div>
                     </div>
                   );
-                })}
               {(() => {
                 const totalPlazas = lugaresFiltradosYOrdenados.filter((l) => l.categoria === "plaza" || l.categoria === "trekking").length;
                 return totalPlazas > 6 ? (
@@ -4697,7 +4729,7 @@ export default function SafePlayApp() {
                       <button
                         type="button"
                         onClick={() => setLimitePlazas((prev) => prev + 6)}
-                        className="rounded-2xl bg-[#6D28D9] px-4 py-2 text-xs font-bold text-white hover:bg-violet-800 cursor-pointer"
+                        className="rounded-2xl bg-[#0F766E] px-4 py-2 text-xs font-bold text-white hover:bg-[#115E59] cursor-pointer"
                       >
                         Ver más plazas ({totalPlazas - limitePlazas} restantes)
                       </button>
@@ -4706,7 +4738,7 @@ export default function SafePlayApp() {
                       <button
                         type="button"
                         onClick={() => setLimitePlazas(6)}
-                        className="rounded-2xl border border-purple-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-purple-50 cursor-pointer"
+                        className="rounded-2xl border border-emerald-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-[#EEF2FF] cursor-pointer"
                       >
                         Mostrar solo 6
                       </button>
@@ -4729,7 +4761,7 @@ export default function SafePlayApp() {
         {/* EXPLORAR PLAZAS, COMERCIOS, RECLAMO FORMAL Y CELÍACOS */}
         {pestana === "explorar" && (
           <section className="space-y-4">
-            <div className="rounded-xl bg-purple-50/90 border border-purple-200 px-3 py-1.5 text-[11px] font-medium text-purple-950">
+            <div className="rounded-xl bg-[#EEF2FF]/90 border border-emerald-200 px-3 py-1.5 text-[11px] font-medium text-purple-950">
               💡 <strong>Guía rápida:</strong> Busca locales sin gluten, restaurantes o juegos por nombre o comuna y abre la dirección exacta en Google Maps.
             </div>
             <div className="bg-white border border-rose-100 rounded-2xl p-3 flex flex-wrap items-center gap-1.5 text-[11px]">
@@ -4770,7 +4802,7 @@ export default function SafePlayApp() {
                   value={busqueda}
                   onChange={(e) => setBusqueda(e.target.value)}
                   placeholder="Buscar plaza, cerro/trekking, comuna, restaurante o café..."
-                  className="w-full pl-9 pr-8 py-2.5 text-xs bg-white border border-purple-100 rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#6D28D9]"
+                  className="w-full pl-9 pr-8 py-2.5 text-xs bg-white border border-emerald-100 rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#6D28D9]"
                 />
                 {busqueda.trim() && (
                   <button
@@ -4783,7 +4815,7 @@ export default function SafePlayApp() {
                   </button>
                 )}
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-2 bg-purple-50/70 border border-purple-100 rounded-2xl px-3 py-2 text-[11px]">
+              <div className="flex flex-wrap items-center justify-between gap-2 bg-[#EEF2FF]/70 border border-emerald-100 rounded-2xl px-3 py-2 text-[11px]">
                 <span className="font-bold text-[#4C1D95]">
                   ¿Buscas más opciones en {comunaFiltro === "Todas" ? "todo Chile" : comunaFiltro}?
                 </span>
@@ -4826,8 +4858,8 @@ export default function SafePlayApp() {
                   onClick={() => setCategoria(cat.id)}
                   className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap cursor-pointer ${
                     categoria === cat.id
-                      ? "bg-[#6D28D9] text-white"
-                      : "bg-white text-slate-700 border border-purple-100"
+                      ? "bg-[#0F766E] text-white"
+                      : "bg-white text-slate-700 border border-emerald-100"
                   }`}
                 >
                   {cat.label}
@@ -4835,8 +4867,8 @@ export default function SafePlayApp() {
               ))}
             </div>
 
-            <div className="bg-white rounded-2xl p-3.5 border border-purple-100 space-y-2">
-              <p className="text-xs font-bold text-[#6D28D9] flex items-center gap-1.5">
+            <div className="bg-white rounded-2xl p-3.5 border border-emerald-100 space-y-2">
+              <p className="text-xs font-bold text-[#0F766E] flex items-center gap-1.5">
                 <SlidersHorizontal className="w-3.5 h-3.5" />
                 Filtros de accesibilidad, entorno, niños y celíacos
               </p>
@@ -4845,7 +4877,7 @@ export default function SafePlayApp() {
                   onClick={() => setSoloRampa(!soloRampa)}
                   className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border cursor-pointer ${
                     soloRampa
-                      ? "bg-[#06B6D4] text-white border-[#06B6D4]"
+                      ? "bg-[#0F766E] text-white border-[#06B6D4]"
                       : "bg-slate-50 text-slate-700 border-slate-200"
                   }`}
                 >
@@ -4855,7 +4887,7 @@ export default function SafePlayApp() {
                   onClick={() => setSoloBanosOk(!soloBanosOk)}
                   className={`px-2.5 py-1.5 rounded-xl border cursor-pointer ${
                     soloBanosOk
-                      ? "bg-[#06B6D4] text-white border-[#06B6D4]"
+                      ? "bg-[#0F766E] text-white border-[#06B6D4]"
                       : "bg-slate-50 text-slate-700 border-slate-200"
                   }`}
                 >
@@ -4865,7 +4897,7 @@ export default function SafePlayApp() {
                   onClick={() => setSoloMudador(!soloMudador)}
                   className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border cursor-pointer ${
                     soloMudador
-                      ? "bg-[#06B6D4] text-white border-[#06B6D4]"
+                      ? "bg-[#0F766E] text-white border-[#06B6D4]"
                       : "bg-slate-50 text-slate-700 border-slate-200"
                   }`}
                 >
@@ -4875,7 +4907,7 @@ export default function SafePlayApp() {
                   onClick={() => setSoloSillaBebe(!soloSillaBebe)}
                   className={`px-2.5 py-1.5 rounded-xl border cursor-pointer ${
                     soloSillaBebe
-                      ? "bg-[#06B6D4] text-white border-[#06B6D4]"
+                      ? "bg-[#0F766E] text-white border-[#06B6D4]"
                       : "bg-slate-50 text-slate-700 border-slate-200"
                   }`}
                 >
@@ -4885,7 +4917,7 @@ export default function SafePlayApp() {
                   onClick={() => setSoloMenuNinos(!soloMenuNinos)}
                   className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border cursor-pointer ${
                     soloMenuNinos
-                      ? "bg-[#06B6D4] text-white border-[#06B6D4]"
+                      ? "bg-[#0F766E] text-white border-[#06B6D4]"
                       : "bg-slate-50 text-slate-700 border-slate-200"
                   }`}
                 >
@@ -4905,7 +4937,7 @@ export default function SafePlayApp() {
                   onClick={() => setSoloBajoEstimulo(!soloBajoEstimulo)}
                   className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border cursor-pointer ${
                     soloBajoEstimulo
-                      ? "bg-[#6D28D9] text-white border-[#6D28D9]"
+                      ? "bg-[#0F766E] text-white border-[#6D28D9]"
                       : "bg-slate-50 text-slate-700 border-slate-200"
                   }`}
                 >
@@ -4915,7 +4947,7 @@ export default function SafePlayApp() {
                   onClick={() => setSoloSombraCierre(!soloSombraCierre)}
                   className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border cursor-pointer ${
                     soloSombraCierre
-                      ? "bg-[#6D28D9] text-white border-[#6D28D9]"
+                      ? "bg-[#0F766E] text-white border-[#6D28D9]"
                       : "bg-slate-50 text-slate-700 border-slate-200"
                   }`}
                 >
@@ -4926,7 +4958,7 @@ export default function SafePlayApp() {
 
             <div className="space-y-3">
               {resultadosGoogleMaps.length > 0 && (
-                <div className="mb-3 rounded-xl border border-purple-200 bg-purple-50/70 p-3 text-xs text-slate-800">
+                <div className="mb-3 rounded-xl border border-emerald-200 bg-[#EEF2FF]/70 p-3 text-xs text-slate-800">
                   <div className="flex items-center justify-between mb-2">
                     <span className="font-bold text-[#4C1D95]">
                       Resultados Google Maps ({resultadosGoogleMaps.length})
@@ -4941,7 +4973,7 @@ export default function SafePlayApp() {
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {resultadosGoogleMaps.map((gm) => (
-                      <div key={gm.id} className="rounded-lg border border-purple-100 bg-white p-2.5 flex flex-col gap-1">
+                      <div key={gm.id} className="rounded-lg border border-emerald-100 bg-white p-2.5 flex flex-col gap-1">
                         <div className="font-bold text-slate-900">{gm.nombre}</div>
                         <div className="text-[11px] text-slate-600">{gm.direccion}</div>
                         <div className="flex flex-wrap gap-1 pt-1 text-[10px]">
@@ -4949,7 +4981,7 @@ export default function SafePlayApp() {
                           {evMenuCeliaco && <span className="rounded bg-amber-50 px-1.5 py-0.5 text-amber-800 font-semibold">Menú celíaco</span>}
                           {evRampas && <span className="rounded bg-blue-50 px-1.5 py-0.5 text-blue-800 font-semibold">Rampas</span>}
                           {evBanosOk && <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-emerald-800 font-semibold">Baños OK</span>}
-                          {evMudador && <span className="rounded bg-purple-50 px-1.5 py-0.5 text-purple-800 font-semibold">Mudador</span>}
+                          {evMudador && <span className="rounded bg-[#EEF2FF] px-1.5 py-0.5 text-[#1E1B4B] font-semibold">Mudador</span>}
                           {evCalentarComida && <span className="rounded bg-rose-50 px-1.5 py-0.5 text-rose-800 font-semibold">Calentar comida/mamadera</span>}
                         </div>
                       </div>
@@ -5042,7 +5074,7 @@ export default function SafePlayApp() {
                       setSoloSombraCierre(false);
                       setLimiteExplorar(6);
                     }}
-                    className="text-[11px] font-bold text-[#6D28D9] hover:underline cursor-pointer"
+                    className="text-[11px] font-bold text-[#0F766E] hover:underline cursor-pointer"
                   >
                     Limpiar filtros
                   </button>
@@ -5074,16 +5106,16 @@ export default function SafePlayApp() {
                 return (
                   <div
                     key={lugar.id}
-                    className="bg-white rounded-2xl p-4 border border-purple-100 space-y-2.5"
+                    className="bg-white rounded-2xl p-4 border border-emerald-100 space-y-2.5"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <div className="flex flex-wrap items-center gap-1.5">
                           <h3 className="font-bold text-slate-900">{lugar.nombre}</h3>
-                          <span className="text-xs bg-purple-50 text-[#6D28D9] font-semibold px-2 py-0.5 rounded-full">
+                          <span className="text-xs bg-[#EEF2FF] text-[#0F766E] font-semibold px-2 py-0.5 rounded-full">
                             {lugar.comuna}
                           </span>
-                          <span className="text-xs bg-cyan-50 text-cyan-800 px-2 py-0.5 rounded-full">
+                          <span className="text-xs bg-emerald-50 text-cyan-800 px-2 py-0.5 rounded-full">
                             Edades: {lugar.rangoEdad}
                           </span>
                         </div>
@@ -5098,7 +5130,7 @@ export default function SafePlayApp() {
                           </p>
                         )}
                         {lugar.esAlianzaMunicipal && (
-                          <p className="text-xs font-semibold text-[#6D28D9] mt-1">
+                          <p className="text-xs font-semibold text-[#0F766E] mt-1">
                             Alianza Municipal · {lugar.seguridadMunicipal}
                           </p>
                         )}
@@ -5155,7 +5187,7 @@ export default function SafePlayApp() {
                     </div>
 
                     {lugar.resenas[0] && (
-                      <div className="bg-[#FFFBF5] rounded-xl p-2.5 text-xs space-y-1 border border-amber-100">
+                      <div className="bg-[#F4F8F6] rounded-xl p-2.5 text-xs space-y-1 border border-amber-100">
                         <div className="flex items-center justify-between font-semibold text-slate-700">
                           <span>
                             {lugar.resenas[0].autor} · Edad: {lugar.resenas[0].edadNino} ·{" "}
@@ -5204,7 +5236,7 @@ export default function SafePlayApp() {
                     <button
                       type="button"
                       onClick={() => setLimiteExplorar((prev) => prev + 6)}
-                      className="rounded-2xl bg-[#6D28D9] px-4 py-2 text-xs font-bold text-white hover:bg-[#5B21B6] cursor-pointer"
+                      className="rounded-2xl bg-[#0F766E] px-4 py-2 text-xs font-bold text-white hover:bg-[#5B21B6] cursor-pointer"
                     >
                       Ver más lugares ({listaMostrar.length - limiteExplorar} restantes)
                     </button>
@@ -5213,7 +5245,7 @@ export default function SafePlayApp() {
                     <button
                       type="button"
                       onClick={() => setLimiteExplorar(6)}
-                      className="rounded-2xl border border-purple-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-purple-50 cursor-pointer"
+                      className="rounded-2xl border border-emerald-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-[#EEF2FF] cursor-pointer"
                     >
                       Mostrar solo 6
                     </button>
@@ -5227,10 +5259,10 @@ export default function SafePlayApp() {
 
             <form
               onSubmit={agregarResenaOReclamo}
-              className="bg-white rounded-2xl p-4 border border-purple-100 space-y-3"
+              className="bg-white rounded-2xl p-4 border border-emerald-100 space-y-3"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="font-bold text-sm text-[#6D28D9]">
+                <h3 className="font-bold text-sm text-[#0F766E]">
                   ⭐ Puntuar Plaza, Trekking, Restaurante o Local (y Reclamos)
                 </h3>
                 <button
@@ -5348,7 +5380,7 @@ export default function SafePlayApp() {
                     key={em}
                     type="button"
                     onClick={() => setPositivo((prev) => `${prev}${em}`)}
-                    className="text-xs px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-purple-100 cursor-pointer"
+                    className="text-xs px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-[#E0E7FF] cursor-pointer"
                   >
                     {em}
                   </button>
@@ -5609,7 +5641,7 @@ export default function SafePlayApp() {
                     <button
                       type="button"
                       onClick={() => setTarjetasSeleccionadas(TODOS_BANCOS)}
-                      className="text-[11px] font-extrabold bg-[#6D28D9] text-white px-3 py-1.5 rounded-xl cursor-pointer hover:bg-violet-800"
+                      className="text-[11px] font-extrabold bg-[#0F766E] text-white px-3 py-1.5 rounded-xl cursor-pointer hover:bg-[#115E59]"
                     >
                       ✓ Activar todos los bancos
                     </button>
@@ -5637,7 +5669,7 @@ export default function SafePlayApp() {
                         ? `Todos los bancos y convenios activos (${TODOS_BANCOS.length}/${TODOS_BANCOS.length})`
                         : `Seleccionados (${tarjetasSeleccionadas.length}/${TODOS_BANCOS.length}): ${tarjetasSeleccionadas.slice(0, 3).join(", ")}${tarjetasSeleccionadas.length > 3 ? "…" : ""}`}
                     </span>
-                    <span className="shrink-0 text-[#6D28D9]">
+                    <span className="shrink-0 text-[#0F766E]">
                       {mostrarSelectorBancos ? "▲ Ocultar" : "▼ Desplegar"}
                     </span>
                   </button>
@@ -5729,7 +5761,7 @@ export default function SafePlayApp() {
                       setDescuentoDiaFiltro("Todos");
                       setDescuentoMesFiltro("Todos");
                     }}
-                    className="text-[#6D28D9] font-bold underline cursor-pointer"
+                    className="text-[#0F766E] font-bold underline cursor-pointer"
                   >
                     Restablecer filtros
                   </button>
@@ -5798,7 +5830,7 @@ export default function SafePlayApp() {
                             <span className="text-[10px] font-extrabold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full">
                               {item.banco}
                             </span>
-                            <span className="text-[10px] font-bold bg-purple-50 text-[#6D28D9] px-2 py-0.5 rounded-full">
+                            <span className="text-[10px] font-bold bg-[#EEF2FF] text-[#0F766E] px-2 py-0.5 rounded-full">
                               {item.categoria}
                             </span>
                             <span className="text-[10px] font-bold bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded-full">
@@ -5806,19 +5838,19 @@ export default function SafePlayApp() {
                             </span>
                           </div>
                           <p className="font-extrabold text-xs sm:text-sm text-slate-900 truncate">
-                            {item.local} — <span className="text-[#6D28D9]">{item.titulo}</span>
+                            {item.local} — <span className="text-[#0F766E]">{item.titulo}</span>
                           </p>
                           <p className="text-[10px] text-slate-500">
                             📅 {item.dias.length === 7 ? "Lunes a Domingo" : item.dias.join(", ")} · 🗓️ {item.meses.includes("Todos") ? "Todo el año" : item.meses.join(", ")}
                           </p>
                         </div>
-                        <span className="shrink-0 text-xs font-black text-[#6D28D9] bg-purple-50 rounded-xl px-2.5 py-1">
+                        <span className="shrink-0 text-xs font-black text-[#0F766E] bg-[#EEF2FF] rounded-xl px-2.5 py-1">
                           {abierto ? "▲ Cerrar" : "▼ Ver"}
                         </span>
                       </button>
 
                       {abierto && (
-                        <div className="border-t border-purple-100 bg-purple-50/40 px-4 py-3 space-y-1.5 text-xs text-slate-800">
+                        <div className="border-t border-emerald-100 bg-[#EEF2FF]/40 px-4 py-3 space-y-1.5 text-xs text-slate-800">
                           <p><strong>🏪 Locales válidos:</strong> {item.local}</p>
                           <p><strong>ℹ️ Detalle:</strong> {item.detalle}</p>
                           <div className="rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-[11px] space-y-0.5">
@@ -5841,7 +5873,7 @@ export default function SafePlayApp() {
             <div className="rounded-xl bg-rose-50/90 border border-rose-200 px-3 py-1.5 text-[11px] font-medium text-rose-950">
               💡 <strong>Guía rápida:</strong> Conecta con familias verificadas de tu comuna o todo Chile para coordinar salidas seguras.
             </div>
-            <div className="bg-white border border-purple-100 rounded-2xl p-3 text-xs text-slate-700 flex flex-wrap items-center justify-between gap-2">
+            <div className="bg-white border border-emerald-100 rounded-2xl p-3 text-xs text-slate-700 flex flex-wrap items-center justify-between gap-2">
               <div className="space-y-0.5">
                 <p className="font-bold text-[#4C1D95]">
                   Cobertura nacional activa: {regionFiltro === "Todas" ? "Todas las regiones de Chile" : regionFiltro} · Comuna: {comunaFiltro === "Todas" ? "Todas las comunas" : comunaFiltro}
@@ -5854,14 +5886,14 @@ export default function SafePlayApp() {
                 <button
                   type="button"
                   onClick={() => setPestana("mapa")}
-                  className="px-3 py-1.5 rounded-xl bg-purple-50 text-[#6D28D9] font-bold hover:bg-purple-100 cursor-pointer"
+                  className="px-3 py-1.5 rounded-xl bg-[#EEF2FF] text-[#0F766E] font-bold hover:bg-[#E0E7FF] cursor-pointer"
                 >
                   Ver plazas y alertas
                 </button>
               </div>
             </div>
             <div className="bg-gradient-to-r from-violet-50 to-cyan-50 border border-violet-200 rounded-2xl p-3 text-xs text-slate-700 flex items-center justify-between gap-2">
-              <span className="flex items-center gap-1.5 font-semibold text-[#6D28D9]">
+              <span className="flex items-center gap-1.5 font-semibold text-[#0F766E]">
                 <FileCheck2 className="w-4 h-4 text-teal-600 shrink-0" />
                 Avatar tipo iPhone · Teléfono desbloqueado solo al hacer Match
               </span>
@@ -5913,7 +5945,7 @@ export default function SafePlayApp() {
                   </button>
                 </div>
                 <div className="rounded-2xl bg-white/95 text-slate-800 p-3 space-y-2 shadow-inner">
-                  <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#6D28D9]">
+                  <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#0F766E]">
                     Chat directo de familias que hicieron Match
                   </p>
                   <div className="max-h-36 overflow-y-auto space-y-1.5 text-xs">
@@ -5928,7 +5960,7 @@ export default function SafePlayApp() {
                         key={idx}
                         className={`rounded-xl px-3 py-1.5 ${
                           m.de === "Tú"
-                            ? "bg-purple-100 text-purple-950 ml-6 font-medium"
+                            ? "bg-[#E0E7FF] text-purple-950 ml-6 font-medium"
                             : "bg-slate-100 text-slate-800 mr-6"
                         }`}
                       >
@@ -5981,7 +6013,7 @@ export default function SafePlayApp() {
                     />
                     <button
                       type="submit"
-                      className="rounded-xl bg-[#6D28D9] border-b-4 border-violet-900 px-3.5 py-1.5 text-xs font-extrabold text-white hover:bg-violet-800 active:translate-y-0.5 active:border-b-0 cursor-pointer"
+                      className="rounded-xl bg-[#0F766E] border-b-4 border-violet-900 px-3.5 py-1.5 text-xs font-extrabold text-white hover:bg-[#115E59] active:translate-y-0.5 active:border-b-0 cursor-pointer"
                     >
                       Enviar
                     </button>
@@ -6011,8 +6043,8 @@ export default function SafePlayApp() {
             )}
 
             {perfilActual ? (
-              <div className="bg-white rounded-3xl border border-purple-100 shadow-md overflow-hidden">
-                <div className="bg-gradient-to-br from-[#6D28D9] via-[#7C3AED] to-[#06B6D4] p-6 text-white flex flex-col items-center text-center relative">
+              <div className="bg-white rounded-3xl border border-emerald-100 shadow-md overflow-hidden">
+                <div className="bg-gradient-to-br from-[#1E1B4B] via-[#1E293B] to-[#0F766E] p-6 text-white flex flex-col items-center text-center relative">
                   <span className="absolute top-3 left-3 bg-white/20 backdrop-blur-xs text-[11px] font-bold px-2.5 py-1 rounded-full">
                     {perfilActual.comuna}
                   </span>
@@ -6026,7 +6058,7 @@ export default function SafePlayApp() {
                     {perfilActual.nombreNino}, {perfilActual.edadNino}
                   </h2>
                   <div className="mt-1 inline-flex items-center gap-2 bg-black/20 px-3 py-1 rounded-full text-xs font-semibold">
-                    <span className="w-5 h-5 rounded-full bg-white text-[#6D28D9] text-[10px] font-extrabold flex items-center justify-center">
+                    <span className="w-5 h-5 rounded-full bg-white text-[#0F766E] text-[10px] font-extrabold flex items-center justify-center">
                       {perfilActual.adultoIniciales}
                     </span>
                     <span>
@@ -6048,7 +6080,7 @@ export default function SafePlayApp() {
                       {perfilActual.gustos.map((g) => (
                         <span
                           key={g}
-                          className="text-xs font-semibold bg-cyan-50 text-cyan-800 px-2.5 py-1 rounded-full"
+                          className="text-xs font-semibold bg-emerald-50 text-cyan-800 px-2.5 py-1 rounded-full"
                         >
                           {g}
                         </span>
@@ -6178,7 +6210,7 @@ export default function SafePlayApp() {
                 </div>
               </div>
             ) : (
-              <div className="bg-white rounded-2xl p-6 text-center space-y-3 border border-purple-100">
+              <div className="bg-white rounded-2xl p-6 text-center space-y-3 border border-emerald-100">
                 <p className="text-xs text-slate-600 font-semibold">
                   Aún no hay familias publicadas exactamente en <strong>{comunaFiltro}</strong>.
                 </p>
@@ -6189,7 +6221,7 @@ export default function SafePlayApp() {
                     setRegionFiltro("Todas");
                     setIndiceTarjeta(0);
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#6D28D9] text-white text-xs font-extrabold px-4 py-2 cursor-pointer hover:bg-violet-800"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F766E] text-white text-xs font-extrabold px-4 py-2 cursor-pointer hover:bg-[#115E59]"
                 >
                   🌎 Ver familias en todo Chile
                 </button>
@@ -6197,21 +6229,21 @@ export default function SafePlayApp() {
             )}
 
             {matchesConfirmados.length > 0 && (
-              <div className="bg-white rounded-2xl p-4 border border-purple-100 space-y-2.5">
-                <h3 className="text-xs font-extrabold text-[#6D28D9] flex items-center gap-1.5">
+              <div className="bg-white rounded-2xl p-4 border border-emerald-100 space-y-2.5">
+                <h3 className="text-xs font-extrabold text-[#0F766E] flex items-center gap-1.5">
                   <MessageCircleHeart className="w-4 h-4 text-[#FF5A5F]" />
                   Matches activos (Teléfonos desbloqueados)
                 </h3>
                 {matchesConfirmados.map((m) => (
                   <div
                     key={m.id}
-                    className="flex flex-wrap items-center justify-between gap-2 bg-purple-50/60 p-3 rounded-xl text-xs"
+                    className="flex flex-wrap items-center justify-between gap-2 bg-[#EEF2FF]/60 p-3 rounded-xl text-xs"
                   >
                     <div>
                       <p className="font-bold text-slate-900">
                         {m.nombreNino} · {m.adulto} ({m.comuna})
                       </p>
-                      <p className="text-[#6D28D9] font-semibold">Tel: {m.telefonoAdulto}</p>
+                      <p className="text-[#0F766E] font-semibold">Tel: {m.telefonoAdulto}</p>
                     </div>
                     <div className="flex items-center gap-1.5">
                       <a
@@ -6224,7 +6256,7 @@ export default function SafePlayApp() {
                       </a>
                       <button
                         onClick={() => setPestana("mapa")}
-                        className="text-[11px] font-bold bg-[#06B6D4] text-white px-2.5 py-1 rounded-lg cursor-pointer"
+                        className="text-[11px] font-bold bg-[#0F766E] text-white px-2.5 py-1 rounded-lg cursor-pointer"
                       >
                         Ver plaza
                       </button>
@@ -6242,7 +6274,7 @@ export default function SafePlayApp() {
             <div className="rounded-xl bg-emerald-50/90 border border-emerald-200 px-3 py-1.5 text-[11px] font-medium text-emerald-950">
               💡 <strong>Guía rápida:</strong> Únete o crea grupos para compartir datos, resolver dudas y organizar panoramas en familia.
             </div>
-            <div className="bg-white rounded-2xl p-4 border border-purple-100 space-y-1.5">
+            <div className="bg-white rounded-2xl p-4 border border-emerald-100 space-y-1.5">
               <div className="flex items-center gap-2 text-[#FF5A5F] font-bold text-sm">
                 <HeartHandshake className="w-5 h-5" />
                 La Tribu SafePlay · Todo Chile
@@ -6254,7 +6286,7 @@ export default function SafePlayApp() {
 
             {/* CREAR NUEVO GRUPO DE TRIBU */}
             <div className="bg-white rounded-2xl p-4 border border-violet-200 space-y-3 shadow-2xs">
-              <h3 className="font-extrabold text-sm text-[#6D28D9]">
+              <h3 className="font-extrabold text-sm text-[#0F766E]">
                 ➕ Crear nuevo grupo de Tribu
               </h3>
               <form
@@ -6312,7 +6344,7 @@ export default function SafePlayApp() {
                 />
                 <button
                   type="submit"
-                  className="rounded-xl bg-[#6D28D9] hover:bg-violet-800 text-white font-extrabold text-xs px-4 py-2 cursor-pointer transition"
+                  className="rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white font-extrabold text-xs px-4 py-2 cursor-pointer transition"
                 >
                   Crear grupo
                 </button>
@@ -6539,7 +6571,7 @@ export default function SafePlayApp() {
                     })
                     .slice(0, 6);
                   return (
-                    <div className="mt-1 rounded-xl border border-purple-200 bg-white shadow-md divide-y divide-slate-100 max-h-48 overflow-y-auto">
+                    <div className="mt-1 rounded-xl border border-emerald-200 bg-white shadow-md divide-y divide-slate-100 max-h-48 overflow-y-auto">
                       {coincidencias.length > 0 ? (
                         coincidencias.map((loc) => (
                           <button
@@ -6551,10 +6583,10 @@ export default function SafePlayApp() {
                               setLugarSeleccionadoId(loc.id);
                               setMostrarSugerenciasRec(false);
                             }}
-                            className="w-full px-3 py-2 text-left text-xs hover:bg-purple-50 flex items-center justify-between gap-2 cursor-pointer"
+                            className="w-full px-3 py-2 text-left text-xs hover:bg-[#EEF2FF] flex items-center justify-between gap-2 cursor-pointer"
                           >
                             <span className="font-bold text-slate-900">{loc.nombre}</span>
-                            <span className="text-[11px] text-purple-700 font-semibold whitespace-nowrap">{loc.comuna}</span>
+                            <span className="text-[11px] text-[#3730A3] font-semibold whitespace-nowrap">{loc.comuna}</span>
                           </button>
                         ))
                       ) : (
@@ -6593,7 +6625,7 @@ export default function SafePlayApp() {
                 );
                 return localesComuna.length > 0 ? (
                   <div className="space-y-1.5">
-                    <p className="text-[11px] font-bold text-purple-900">
+                    <p className="text-[11px] font-bold text-[#1E1B4B]">
                       Sugeridos en {nuevoLugarComuna} (toca uno o escribe arriba):
                     </p>
                     <div className="flex flex-wrap gap-1.5">
@@ -6607,7 +6639,7 @@ export default function SafePlayApp() {
                             setLugarSeleccionadoId(loc.id);
                             setMostrarSugerenciasRec(false);
                           }}
-                          className="text-[11px] font-bold px-2.5 py-1 rounded-xl border bg-white text-slate-800 border-purple-200 hover:bg-purple-50 cursor-pointer"
+                          className="text-[11px] font-bold px-2.5 py-1 rounded-xl border bg-white text-slate-800 border-emerald-200 hover:bg-[#EEF2FF] cursor-pointer"
                         >
                           {loc.nombre}
                         </button>
@@ -6899,10 +6931,10 @@ export default function SafePlayApp() {
       {/* MODAL RÁPIDO PARA PUNTUAR Y ESCRIBIR RESEÑA DE PLAZA, TREKKING O COMERCIO */}
       {modalPuntuarLugar && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-5 space-y-3 shadow-2xl border border-purple-200">
+          <div className="bg-white rounded-3xl max-w-md w-full p-5 space-y-3 shadow-2xl border border-emerald-200">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <span className="text-[10px] font-extrabold uppercase bg-purple-100 text-[#6D28D9] px-2.5 py-0.5 rounded-full">
+                <span className="text-[10px] font-extrabold uppercase bg-[#E0E7FF] text-[#0F766E] px-2.5 py-0.5 rounded-full">
                   {modalPuntuarLugar.categoria === "trekking" ? "⛰️ Trekking y Naturaleza" : modalPuntuarLugar.categoria}
                 </span>
                 <h3 className="text-base font-extrabold text-slate-900 mt-1">
@@ -7000,7 +7032,7 @@ export default function SafePlayApp() {
             />
 
             <div className="space-y-1.5">
-              <label className="inline-flex items-center gap-1.5 rounded-xl border border-purple-200 bg-purple-50 hover:bg-purple-100 px-3 py-1.5 text-xs font-bold text-[#6D28D9] cursor-pointer">
+              <label className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-[#EEF2FF] hover:bg-[#E0E7FF] px-3 py-1.5 text-xs font-bold text-[#0F766E] cursor-pointer">
                 📷 Adjuntar foto de evidencia ({fotosReclamo.length}/4)
                 <input
                   type="file"
@@ -7050,7 +7082,7 @@ export default function SafePlayApp() {
                     setMensajeResenaModal("");
                   }, 1000);
                 }}
-                className="flex-1 rounded-xl bg-[#6D28D9] hover:bg-violet-800 text-white text-xs font-extrabold py-2.5 px-4 cursor-pointer"
+                className="flex-1 rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-extrabold py-2.5 px-4 cursor-pointer"
               >
                 Publicar puntuación y reseña
               </button>
@@ -7118,7 +7150,7 @@ export default function SafePlayApp() {
                 </a>
                 <a
                   href={`tel:${SEGURIDAD_COMUNAL[comunaFiltro]?.telefono || "133"}`}
-                  className="rounded-xl bg-violet-600 hover:bg-violet-700 py-2.5 px-3 font-extrabold text-white"
+                  className="rounded-xl bg-violet-600 hover:bg-[#115E59] py-2.5 px-3 font-extrabold text-white"
                 >
                   🛡 Seguridad {SEGURIDAD_COMUNAL[comunaFiltro]?.telefono || "133"}
                 </a>
@@ -7140,12 +7172,12 @@ export default function SafePlayApp() {
         </div>
       )}
 
-      <nav className="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-purple-100 px-2 py-2 shadow-sm">
+      <nav className="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-emerald-100 px-2 py-2 shadow-sm">
         <div className="max-w-3xl mx-auto grid grid-cols-5 gap-1 text-center text-[11px] font-bold">
           <button
             onClick={() => setPestana("mapa")}
             className={`flex flex-col items-center py-1 rounded-xl cursor-pointer ${
-              pestana === "mapa" ? "text-[#06B6D4] bg-cyan-50" : "text-slate-500"
+              pestana === "mapa" ? "text-[#0F766E] bg-emerald-50" : "text-slate-500"
             }`}
           >
             <MapPin className="w-5 h-5 mb-0.5" />
@@ -7154,7 +7186,7 @@ export default function SafePlayApp() {
           <button
             onClick={() => setPestana("explorar")}
             className={`flex flex-col items-center py-1 rounded-xl cursor-pointer ${
-              pestana === "explorar" ? "text-[#6D28D9] bg-purple-50" : "text-slate-500"
+              pestana === "explorar" ? "text-[#0F766E] bg-[#EEF2FF]" : "text-slate-500"
             }`}
           >
             <Search className="w-5 h-5 mb-0.5" />
@@ -7164,7 +7196,7 @@ export default function SafePlayApp() {
             type="button"
             onClick={() => setPestana("descuentos")}
             className={`flex flex-col items-center py-1 rounded-xl cursor-pointer transition ${
-              pestana === "descuentos" ? "text-amber-700 bg-amber-50 font-extrabold" : "text-slate-500 hover:bg-slate-50"
+              pestana === "descuentos" ? "text-[#0F766E] bg-emerald-50 font-extrabold" : "text-slate-500 hover:bg-slate-50"
             }`}
           >
             <span className="text-base leading-none mb-0.5">🤝</span>
@@ -7173,7 +7205,7 @@ export default function SafePlayApp() {
           <button
             onClick={() => setPestana("playmatch")}
             className={`flex flex-col items-center py-1 rounded-xl cursor-pointer ${
-              pestana === "playmatch" ? "text-[#FF5A5F] bg-rose-50" : "text-slate-500"
+              pestana === "playmatch" ? "text-[#EA580C] bg-orange-50 font-extrabold" : "text-slate-500"
             }`}
           >
             <Heart className="w-5 h-5 mb-0.5" />
@@ -7182,7 +7214,7 @@ export default function SafePlayApp() {
           <button
             onClick={() => setPestana("tribu")}
             className={`flex flex-col items-center py-1 rounded-xl cursor-pointer ${
-              pestana === "tribu" ? "text-amber-600 bg-amber-50" : "text-slate-500"
+              pestana === "tribu" ? "text-[#4F46E5] bg-[#EEF2FF] font-extrabold" : "text-slate-500"
             }`}
           >
             <Sparkles className="w-5 h-5 mb-0.5" />
