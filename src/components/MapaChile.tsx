@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import { MapPin, RefreshCw, Plus, Mountain } from "lucide-react";
 
-export type CategoriaMapa = "plaza" | "trekking" | "playa" | "camping" | "restaurante" | "comida" | "juegos";
+export type CategoriaMapa = "plaza" | "trekking" | "playa" | "rio_lago" | "camping" | "restaurante" | "comida" | "juegos";
 
 export interface LugarMapa {
   id: string;
@@ -379,6 +379,8 @@ export default function MapaChile({
           ? "#059669"
           : cat === "playa"
           ? "#0284C7"
+          : cat === "rio_lago"
+          ? "#2563EB"
           : cat === "camping"
           ? "#65A30D"
           : cat === "restaurante"
@@ -405,6 +407,8 @@ export default function MapaChile({
           ? `<span style="font-size:10px;background:#D1FAE5;color:#065F46;padding:2px 6px;border-radius:999px;font-weight:700;">⛰️ Trekking / Naturaleza</span>`
           : cat === "playa"
           ? `<span style="font-size:10px;background:#E0F2FE;color:#075985;padding:2px 6px;border-radius:999px;font-weight:700;">🏖️ Playa Familiar</span>`
+          : cat === "rio_lago"
+          ? `<span style="font-size:10px;background:#DBEAFE;color:#1E40AF;padding:2px 6px;border-radius:999px;font-weight:700;">🌊 Río / Lago</span>`
           : cat === "camping"
           ? `<span style="font-size:10px;background:#ECFCCB;color:#3F6212;padding:2px 6px;border-radius:999px;font-weight:700;">⛺ Camping</span>`
           : cat === "restaurante"
@@ -459,6 +463,7 @@ export default function MapaChile({
         <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-[#0EA5E9]" /> Plazas</span>
         <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-[#059669]" /> Trekking</span>
         <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-[#0284C7]" /> Playas</span>
+        <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-[#2563EB]" /> Ríos y Lagos</span>
         <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-[#65A30D]" /> Camping</span>
         <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-[#E11D48]" /> Restaurantes</span>
         <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-[#D97706]" /> Comida/Cafés</span>
