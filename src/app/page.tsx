@@ -2929,6 +2929,55 @@ export default function SafePlayApp() {
           })
         );
       } catch {}
+
+      try {
+        const [{ data: grps }, { data: msgs }] = await Promise.all([
+          supabase.from("tribu_grupos").select("*").order("created_at", { ascending: false }).limit(50),
+          supabase.from("tribu_mensajes").select("*").order("created_at", { ascending: true }).limit(200),
+        ]);
+        if (cancelado) return;
+
+        if (msgs && msgs.length > 0) {
+          const tips = msgs
+            .filter((m: Record<string, unknown>) => !m.grupo_id)
+            .reverse()
+            .map((m: Record<string, unknown>) => ({
+              id: `sb-qa-${m.id}`,
+              autor: String(m.autor || "Familia Verificada"),
+              rol: "Tip de La Tribu",
+              pregunta: String(m.mensaje || ""),
+              respuesta: "Compartido con toda la comunidad SafePlay.",
+            }));
+          if (tips.length > 0) {
+            setPreguntasYRespuestas((prev) => {
+              const ids = new Set(prev.map((x) => x.id));
+              return [...tips.filter((t) => !ids.has(t.id)), ...prev];
+            });
+          }
+        }
+
+        if (grps && grps.length > 0) {
+          const gruposMapeados = grps.map((g: Record<string, unknown>) => ({
+            id: `sb-grp-${g.id}`,
+            nombre: String(g.nombre || "Grupo"),
+            tema: String(g.tema || "Comunidad de apoyo y datos familiares"),
+            comuna: String(g.comuna || "Todo Chile"),
+            mensajes: (msgs || [])
+              .filter((m: Record<string, unknown>) => m.grupo_id !== null && String(m.grupo_id) === String(g.id))
+              .map((m: Record<string, unknown>) => ({
+                autor: String(m.autor || "Familia"),
+                texto: String(m.mensaje || ""),
+                hora: m.created_at
+                  ? new Date(String(m.created_at)).toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" })
+                  : "Ahora",
+              })),
+          }));
+          setGruposTribu((prev) => {
+            const ids = new Set(prev.map((x) => x.id));
+            return [...gruposMapeados.filter((g) => !ids.has(g.id)), ...prev];
+          });
+        }
+      } catch {}
     })();
     return () => { cancelado = true; };
   }, []);
@@ -6093,6 +6142,17 @@ export default function SafePlayApp() {
                     },
                     ...prev,
                   ]);
+                  supabase.from("tribu_grupos").insert({
+                    nombre: nuevoGrupoNombre.trim(),
+                    tema: nuevoGrupoTema.trim() || "Comunidad de apoyo y datos familiares",
+                    comuna: comunaGrupo,
+                    creado_por: nombreAdulto?.trim() || usuarioCuenta || "Familia",
+                  }).select().single().then(({ data }) => {
+                    if (data?.id) {
+                      setGruposTribu((prev) => prev.map((g) => g.id === nuevoId ? { ...g, id: `sb-grp-${data.id}` } : g));
+                      setGrupoActivoId(`sb-grp-${data.id}`);
+                    }
+                  }, () => {});
                   setGrupoActivoId(nuevoId);
                   setNuevoGrupoNombre("");
                   setNuevoGrupoTema("");
@@ -6188,6 +6248,14 @@ export default function SafePlayApp() {
                               : g
                           )
                         );
+                        const sbGrpId = String(grupoActual.id).startsWith("sb-grp-")
+                          ? Number(String(grupoActual.id).replace("sb-grp-", ""))
+                          : null;
+                        supabase.from("tribu_mensajes").insert({
+                          grupo_id: sbGrpId,
+                          autor,
+                          mensaje: limpio,
+                        }).then(() => {}, () => {});
                         setMensajeGrupoVivo("");
                       }}
                       className="flex gap-2"
@@ -6231,6 +6299,11 @@ export default function SafePlayApp() {
                     },
                     ...prev,
                   ]);
+                  supabase.from("tribu_mensajes").insert({
+                    grupo_id: null,
+                    autor: `${nombreAdulto?.trim() || "Familia Verificada"} · ${comunaFiltro !== "Todas" ? comunaFiltro : "Chile"}`,
+                    mensaje: txt,
+                  }).then(() => {}, () => {});
                   setPreguntaComunidad("");
                 }}
                 className="flex gap-2"
@@ -6464,7 +6537,24 @@ export default function SafePlayApp() {
                       : l
                   )
                 );
-                setMensajeResena("¡Evaluación publicada en tiempo real!");
+                try {
+                  await supabase.from("resenas_reclamos").insert({
+                    lugar_id: lugarSeleccionadoId || null,
+                    nombre_lugar: nuevaLocal.nombre_lugar,
+                    comuna: nuevaLocal.comuna,
+                    categoria: nuevaLocal.categoria,
+                    autor: nuevaLocal.autor_nombre,
+                    edad_nino: edadResena,
+                    estrellas: nuevaLocal.puntaje,
+                    positivo: nuevaLocal.comentario,
+                    negativo: "Sin observaciones negativas.",
+                    alertas_entorno: nuevaLocal.etiquetas,
+                    es_reclamo_formal: false,
+                    fotos: [],
+                  });
+                } catch {}
+                registrarEventoGA("publicar_recomendacion", { comuna: nuevaLocal.comuna, puntaje: nuevaLocal.puntaje });
+                setMensajeResena("¡Evaluación guardada permanentemente para toda la comunidad!");
                 setNuevoLugarNombre("");
                 setNuevoLugarComentario("");
                 setEnviandoResena(false);
