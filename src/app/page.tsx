@@ -85,6 +85,9 @@ interface Lugar {
   aptoCeliacos: boolean;
   bajoEstimulo: boolean;
   sombraCierre: boolean;
+  salaLactancia?: boolean;
+  mudadorMixto?: boolean;
+  ascensorCoche?: boolean;
   resenas: Resena[];
 }
 
@@ -154,6 +157,7 @@ const COMUNAS_SANTIAGO = [
 ];
 
 const SEGURIDAD_COMUNAL: Record<string, { telefono: string; central: string }> = {
+  "Antofagasta": { telefono: "133", central: "Seguridad Municipal Antofagasta / 133" },
   "Punitaqui": { telefono: "53 273 1020", central: "Seguridad Municipal Punitaqui" },
   "Combarbalá": { telefono: "53 274 1030", central: "Seguridad Municipal Combarbalá" },
   "Monte Patria": { telefono: "53 271 1020", central: "Seguridad Municipal Monte Patria" },
@@ -2969,6 +2973,161 @@ const LUGARES_INICIALES: Lugar[] = [
     resenas: [{ id: "r-tr-com-2", autor: "Familia Verificada SafePlay", edadNino: "0-12", estrellas: 5, positivo: "Entorno natural muy tranquilo de los valles del Limarí.", negativo: "Sin servicios básicos, ir preparado.", alertasEntorno: [] }],
   },
   {
+    id: "pl-ant-col",
+    nombre: "Plaza Colón de Antofagasta",
+    comuna: "Antofagasta",
+    direccion: "Arturo Prat con Washington, Antofagasta",
+    categoria: "plaza",
+    rangoEdad: "0-12",
+    esAlianzaMunicipal: true,
+    seguridadMunicipal: "Seguridad Municipal Antofagasta / 133",
+    rampa: true,
+    banosBuenEstado: true,
+    mudador: false,
+    sillaBebe: false,
+    menuNinos: false,
+    aptoCeliacos: false,
+    bajoEstimulo: false,
+    sombraCierre: true,
+    resenas: [{ id: "r-pl-ant-col", autor: "Familia Verificada SafePlay", edadNino: "0-12", estrellas: 5, positivo: "Plaza histórica central con sombra de árboles y vista al reloj.", negativo: "Mucha circulación en hora punta; preferir día.", alertasEntorno: [] }],
+  },
+  {
+    id: "pl-ant-cro",
+    nombre: "Parque Croata",
+    comuna: "Antofagasta",
+    direccion: "Av. República de Croacia, Antofagasta",
+    categoria: "plaza",
+    rangoEdad: "0-12",
+    esAlianzaMunicipal: true,
+    seguridadMunicipal: "Patrullaje borde costero Antofagasta",
+    rampa: true,
+    banosBuenEstado: true,
+    mudador: false,
+    sillaBebe: false,
+    menuNinos: false,
+    aptoCeliacos: false,
+    bajoEstimulo: true,
+    sombraCierre: true,
+    resenas: [{ id: "r-pl-ant-cro", autor: "Familia Verificada SafePlay", edadNino: "0-12", estrellas: 5, positivo: "Junto al mar, amplio césped para correr con niños y brisa rica.", negativo: "Viento fuerte por la tarde; llevar cortavientos.", alertasEntorno: [] }],
+  },
+  {
+    id: "pl-ant-ntir",
+    nombre: "Parque Nicolás Tirado",
+    comuna: "Antofagasta",
+    direccion: "Av. Pedro Aguirre Cerda, Sector Norte, Antofagasta",
+    categoria: "plaza",
+    rangoEdad: "0-12",
+    esAlianzaMunicipal: true,
+    seguridadMunicipal: "Seguridad sector norte / 133",
+    rampa: true,
+    banosBuenEstado: true,
+    mudador: false,
+    sillaBebe: false,
+    menuNinos: false,
+    aptoCeliacos: false,
+    bajoEstimulo: false,
+    sombraCierre: true,
+    resenas: [{ id: "r-pl-ant-ntir", autor: "Familia Verificada SafePlay", edadNino: "0-12", estrellas: 5, positivo: "Punto familiar clave en el sector norte con juegos y áreas verdes.", negativo: "Vigilar zonas cercanas a calles de alto tráfico.", alertasEntorno: [] }],
+  },
+  {
+    id: "py-ant-bal",
+    nombre: "Balneario Municipal de Antofagasta",
+    comuna: "Antofagasta",
+    direccion: "Av. Balmaceda / Grecia, Antofagasta",
+    categoria: "playa",
+    rangoEdad: "0-12",
+    esAlianzaMunicipal: true,
+    seguridadMunicipal: "Salvavidas / Armada en temporada estival",
+    rampa: true,
+    banosBuenEstado: true,
+    mudador: false,
+    sillaBebe: false,
+    menuNinos: false,
+    aptoCeliacos: false,
+    bajoEstimulo: true,
+    sombraCierre: true,
+    resenas: [{ id: "r-py-ant-bal", autor: "Familia Verificada SafePlay", edadNino: "0-12", estrellas: 5, positivo: "Poza protegida con aguas tranquilas, ideal para familias y niños chicos.", negativo: "Suele llenarse los fines de semana de verano.", alertasEntorno: [] }],
+  },
+  {
+    id: "py-ant-tro",
+    nombre: "Playa El Trocadero",
+    comuna: "Antofagasta",
+    direccion: "Av. Pérez Zujovic, Sector Norte, Antofagasta",
+    categoria: "playa",
+    rangoEdad: "0-12",
+    esAlianzaMunicipal: true,
+    seguridadMunicipal: "Salvavidas temporada estival",
+    rampa: true,
+    banosBuenEstado: true,
+    mudador: false,
+    sillaBebe: false,
+    menuNinos: false,
+    aptoCeliacos: false,
+    bajoEstimulo: true,
+    sombraCierre: true,
+    resenas: [{ id: "r-py-ant-tro", autor: "Familia Verificada SafePlay", edadNino: "0-12", estrellas: 5, positivo: "Playa artificial amplia, tranquila y con servicios en el sector norte.", negativo: "Poca sombra natural; llevar quitasol.", alertasEntorno: [] }],
+  },
+  {
+    id: "py-ant-par",
+    nombre: "Playa Paraíso",
+    comuna: "Antofagasta",
+    direccion: "Av. Balmaceda sector centro, Antofagasta",
+    categoria: "playa",
+    rangoEdad: "0-12",
+    esAlianzaMunicipal: true,
+    seguridadMunicipal: "Armada / Salvavidas temporada estival",
+    rampa: true,
+    banosBuenEstado: true,
+    mudador: false,
+    sillaBebe: false,
+    menuNinos: false,
+    aptoCeliacos: false,
+    bajoEstimulo: true,
+    sombraCierre: false,
+    resenas: [{ id: "r-py-ant-par", autor: "Familia Verificada SafePlay", edadNino: "0-12", estrellas: 5, positivo: "Aguas calmas y paseo costero cercano al centro.", negativo: "Revisar estado de limpieza antes de instalar toallas.", alertasEntorno: [] }],
+  },
+  {
+    id: "py-ant-jlo",
+    nombre: "Playa Juan López",
+    comuna: "Antofagasta",
+    direccion: "Ruta B-446, Balneario Juan López, Antofagasta",
+    categoria: "playa",
+    rangoEdad: "0-12",
+    esAlianzaMunicipal: true,
+    seguridadMunicipal: "Armada / Carabineros temporada estival",
+    rampa: false,
+    banosBuenEstado: true,
+    mudador: false,
+    sillaBebe: false,
+    menuNinos: false,
+    aptoCeliacos: false,
+    bajoEstimulo: true,
+    sombraCierre: false,
+    resenas: [{ id: "r-py-ant-jlo", autor: "Familia Verificada SafePlay", edadNino: "0-12", estrellas: 5, positivo: "Bahía espectacular de aguas claras al norte de la ciudad.", negativo: "Sin servicios continuos fuera de temporada.", alertasEntorno: [] }],
+  },
+  {
+    id: "ju-ant-mpa",
+    nombre: "Mallplaza Antofagasta (Zona Familia)",
+    comuna: "Antofagasta",
+    direccion: "Av. Balmaceda 2355, Antofagasta",
+    categoria: "juegos",
+    rangoEdad: "0-12",
+    esAlianzaMunicipal: true,
+    seguridadMunicipal: "Guardias privados + cámaras 24/7",
+    rampa: true,
+    banosBuenEstado: true,
+    mudador: true,
+    sillaBebe: false,
+    menuNinos: false,
+    aptoCeliacos: false,
+    bajoEstimulo: false,
+    sombraCierre: true,
+    salaLactancia: true,
+    mudadorMixto: true,
+    ascensorCoche: true,
+    resenas: [{ id: "r-ju-ant-mpa", autor: "Familia Verificada SafePlay", edadNino: "0-12", estrellas: 5, positivo: "Ascensores amplios, patio de comidas frente al mar y sala de lactancia.", negativo: "Estacionamiento y filas en días festivos.", alertasEntorno: [] }],
+  },
+  {
     id: "tr-lse-1",
     nombre: "Quebrada de Talca",
     comuna: "La Serena",
@@ -3840,6 +3999,38 @@ export default function SafePlayApp() {
   const [filtroPlazaTexto, setFiltroPlazaTexto] = useState("");
   const [plazaExpandidaId, setPlazaExpandidaId] = useState<string | null>(null);
   const [tipoVistaMapaPlaza, setTipoVistaMapaPlaza] = useState<"k" | "m">("k");
+  type EstadoVivoItem = { tipo: "tranquila" | "llena" | "incidencia" | "bano_ok" | "ascensor_ok"; etiqueta: string; timestamp: number; autor: string };
+  const [estadosEnVivo, setEstadosEnVivo] = useState<Record<string, EstadoVivoItem>>({});
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("safeplay_estados_vivos_v1");
+      if (saved) {
+        const parsed = JSON.parse(saved) as Record<string, EstadoVivoItem>;
+        const ahora = Date.now();
+        const vigentes: Record<string, EstadoVivoItem> = {};
+        Object.entries(parsed).forEach(([k, v]) => {
+          if (v && ahora - v.timestamp < 2 * 60 * 60 * 1000) vigentes[k] = v;
+        });
+        setEstadosEnVivo(vigentes);
+      }
+    } catch {}
+  }, []);
+  const registrarEstadoVivo = (lugarId: string, lugarNombre: string, tipo: EstadoVivoItem["tipo"], etiqueta: string) => {
+    const nuevo: EstadoVivoItem = {
+      tipo,
+      etiqueta,
+      timestamp: Date.now(),
+      autor: nombreAdulto || usuarioCuenta || "Familia SafePlay",
+    };
+    setEstadosEnVivo((prev) => {
+      const next = { ...prev, [lugarId]: nuevo };
+      try {
+        window.localStorage.setItem("safeplay_estados_vivos_v1", JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+    registrarEventoGA("estado_tiempo_real", { lugar: lugarNombre, estado: tipo });
+  };
   const [fotosReclamo, setFotosReclamo] = useState<string[]>([]);
   const [panicoActivo, setPanicoActivo] = useState(false);
   const audioCtxPanicoRef = useRef<AudioContext | null>(null);
@@ -5820,6 +6011,37 @@ export default function SafePlayApp() {
                               ✓ TEA friendly
                             </span>
                           )}
+                          {plaza.salaLactancia && (
+                            <span className="px-2 py-0.5 rounded-full bg-pink-50 text-pink-800 font-semibold border border-pink-100">
+                              🤱 Lactancia
+                            </span>
+                          )}
+                          {plaza.mudadorMixto && (
+                            <span className="px-2 py-0.5 rounded-full bg-sky-50 text-sky-800 font-semibold border border-sky-100">
+                              🚼 Mudador mixto
+                            </span>
+                          )}
+                          {plaza.ascensorCoche && (
+                            <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-[#0F766E] font-semibold border border-emerald-200">
+                              🛗 Ascensor coche
+                            </span>
+                          )}
+                          {(() => {
+                            const ev = estadosEnVivo[plaza.id];
+                            if (!ev) return null;
+                            const mins = Math.max(1, Math.round((Date.now() - ev.timestamp) / 60000));
+                            const cls =
+                              ev.tipo === "incidencia"
+                                ? "bg-rose-100 text-rose-800 border-rose-200"
+                                : ev.tipo === "llena"
+                                ? "bg-amber-100 text-amber-900 border-amber-200"
+                                : "bg-emerald-100 text-emerald-900 border-emerald-200";
+                            return (
+                              <span className={`px-2 py-0.5 rounded-full font-extrabold border ${cls}`}>
+                                {ev.etiqueta} · hace {mins} min
+                              </span>
+                            );
+                          })()}
                         </div>
 
                         <div className="flex flex-wrap items-center gap-2 pt-0.5">
@@ -5877,6 +6099,44 @@ export default function SafePlayApp() {
                                 </div>
                               </div>
                             )}
+
+                            <div className="rounded-2xl bg-[#F4F8F6] border border-emerald-200 p-3 space-y-2">
+                              <div className="flex flex-wrap items-center justify-between gap-1">
+                                <p className="text-[11px] font-extrabold text-[#1E1B4B]">
+                                  ⚡ Estado ahora mismo (expira en 2 h)
+                                </p>
+                                {estadosEnVivo[plaza.id] && (
+                                  <span className="text-[10px] font-bold text-[#0F766E]">
+                                    Último reporte: {estadosEnVivo[plaza.id].etiqueta}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="flex flex-wrap gap-1.5">
+                                {[
+                                  { tipo: "tranquila" as const, etiqueta: "🟢 Tranquila" },
+                                  { tipo: "llena" as const, etiqueta: "🟡 Concurrida" },
+                                  { tipo: "incidencia" as const, etiqueta: "🔴 Incidencia" },
+                                  { tipo: "bano_ok" as const, etiqueta: "🧻 Baño limpio" },
+                                  { tipo: "ascensor_ok" as const, etiqueta: "🛗 Ascensor OK" },
+                                ].map((op) => {
+                                  const activo = estadosEnVivo[plaza.id]?.tipo === op.tipo;
+                                  return (
+                                    <button
+                                      key={op.tipo}
+                                      type="button"
+                                      onClick={() => registrarEstadoVivo(plaza.id, plaza.nombre, op.tipo, op.etiqueta)}
+                                      className={`text-[11px] font-bold px-2.5 py-1 rounded-xl cursor-pointer border transition ${
+                                        activo
+                                          ? "bg-[#1E1B4B] text-white border-[#1E1B4B]"
+                                          : "bg-white text-slate-700 border-emerald-200 hover:bg-emerald-50"
+                                      }`}
+                                    >
+                                      {op.etiqueta}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
 
                             <div className="space-y-1.5">
                               <div className="flex flex-wrap items-center justify-between gap-2">
