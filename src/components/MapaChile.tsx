@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import { MapPin, RefreshCw, Plus, Mountain } from "lucide-react";
 
-export type CategoriaMapa = "plaza" | "trekking" | "restaurante" | "comida" | "juegos";
+export type CategoriaMapa = "plaza" | "trekking" | "playa" | "camping" | "restaurante" | "comida" | "juegos";
 
 export interface LugarMapa {
   id: string;
@@ -377,6 +377,10 @@ export default function MapaChile({
       const color =
         cat === "trekking"
           ? "#059669"
+          : cat === "playa"
+          ? "#0284C7"
+          : cat === "camping"
+          ? "#65A30D"
           : cat === "restaurante"
           ? "#E11D48"
           : cat === "comida"
@@ -399,6 +403,10 @@ export default function MapaChile({
       const badge =
         cat === "trekking"
           ? `<span style="font-size:10px;background:#D1FAE5;color:#065F46;padding:2px 6px;border-radius:999px;font-weight:700;">⛰️ Trekking / Naturaleza</span>`
+          : cat === "playa"
+          ? `<span style="font-size:10px;background:#E0F2FE;color:#075985;padding:2px 6px;border-radius:999px;font-weight:700;">🏖️ Playa Familiar</span>`
+          : cat === "camping"
+          ? `<span style="font-size:10px;background:#ECFCCB;color:#3F6212;padding:2px 6px;border-radius:999px;font-weight:700;">⛺ Camping</span>`
           : cat === "restaurante"
           ? `<span style="font-size:10px;background:#FFE4E6;color:#9F1239;padding:2px 6px;border-radius:999px;font-weight:700;">🍽️ Restaurante</span>`
           : cat === "comida"
@@ -449,7 +457,9 @@ export default function MapaChile({
 
       <div className="px-3 py-2 bg-white border-t border-slate-100 flex flex-wrap items-center gap-3 text-[11px] font-semibold text-slate-600">
         <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-[#0EA5E9]" /> Plazas</span>
-        <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-[#059669]" /> Trekking/Cerros</span>
+        <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-[#059669]" /> Trekking</span>
+        <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-[#0284C7]" /> Playas</span>
+        <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-[#65A30D]" /> Camping</span>
         <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-[#E11D48]" /> Restaurantes</span>
         <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-[#D97706]" /> Comida/Cafés</span>
         <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-[#7C3AED]" /> Juegos</span>
