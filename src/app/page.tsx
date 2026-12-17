@@ -13,6 +13,15 @@ const MapaChile = dynamic(() => import("@/components/MapaChile"), {
     </div>
   ),
 });
+import type { ReporteWaze, TipoReporteWaze } from "@/components/MapaWazePlazas";
+const MapaWazePlazas = dynamic(() => import("@/components/MapaWazePlazas"), {
+  ssr: false,
+  loading: () => (
+    <div className="h-[380px] rounded-3xl bg-slate-100 animate-pulse flex items-center justify-center text-xs font-bold text-slate-500">
+      Cargando tu plaza en tiempo real...
+    </div>
+  ),
+});
 import {
   MapPin,
   Search,
@@ -49,7 +58,7 @@ import {
 } from "lucide-react";
 
 type Categoria = "plaza" | "trekking" | "playa" | "rio_lago" | "camping" | "restaurante" | "juegos" | "comida";
-type Pestana = "playmatch" | "explorar" | "mapa" | "tribu" | "descuentos";
+type Pestana = "playmatch" | "explorar" | "mapa" | "waze" | "tribu" | "descuentos";
 type ModoAcceso = "registro" | "login";
 
 interface Resena {
@@ -5477,6 +5486,75 @@ export default function SafePlayApp() {
   const [pinReporteInput, setPinReporteInput] = useState("");
   const [errorPinReporte, setErrorPinReporte] = useState("");
   const [comunaReporteMunicipal, setComunaReporteMunicipal] = useState<string>("Todas");
+  const [reportesWaze, setReportesWaze] = useState<ReporteWaze[]>([]);
+
+  const cargarReportesWaze = async () => {
+    try {
+      const { data } = await supabase
+        .from("resenas_reclamos")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(150);
+      if (!data) return;
+      const ahoraMs = Date.now();
+      const parsed: ReporteWaze[] = [];
+      data.forEach((r: Record<string, unknown>) => {
+        const pos = String(r.positivo || "");
+        const m = pos.match(/^\[WAZE_PLAZA:([a-z_]+)\|(-?\d+(?:\.\d+)?)\|(-?\d+(?:\.\d+)?)\]\s*(.*)$/);
+        if (!m) return;
+        const ts = r.created_at ? new Date(String(r.created_at)).getTime() : 0;
+        if (!ts || ahoraMs - ts > 2 * 60 * 60 * 1000) return;
+        parsed.push({
+          id: String(r.id),
+          tipo: m[1] as TipoReporteWaze,
+          lat: Number(m[2]),
+          lng: Number(m[3]),
+          comuna: String(r.comuna || "Chile"),
+          detalle: m[4] ? m[4].trim() : undefined,
+          autor: String(r.autor || "Familia SafePlay"),
+          timestamp: ts,
+        });
+      });
+      setReportesWaze(parsed);
+    } catch {}
+  };
+
+  const publicarReporteWaze = async (payload: {
+    tipo: TipoReporteWaze;
+    lat: number;
+    lng: number;
+    comuna: string;
+    detalle?: string;
+  }) => {
+    const autor = nombreAdulto || usuarioCuenta || "Familia SafePlay";
+    const tempId = `wz-${Date.now()}`;
+    const nuevo: ReporteWaze = {
+      id: tempId,
+      tipo: payload.tipo,
+      lat: payload.lat,
+      lng: payload.lng,
+      comuna: payload.comuna || "Chile",
+      detalle: payload.detalle,
+      autor,
+      timestamp: Date.now(),
+    };
+    setReportesWaze((prev) => [nuevo, ...prev]);
+    try {
+      await supabase.from("resenas_reclamos").insert({
+        lugar_id: `waze-${payload.tipo}`,
+        nombre_lugar: "Tu plaza en tiempo real",
+        comuna: payload.comuna || "Chile",
+        categoria: "plaza",
+        autor,
+        edad_nino: "En vivo",
+        estrellas: payload.tipo === "gente_tomando" || payload.tipo === "plaza_sucia" ? 2 : 5,
+        positivo: `[WAZE_PLAZA:${payload.tipo}|${payload.lat}|${payload.lng}] ${payload.detalle || ""}`.trim(),
+        negativo: "Sin observaciones negativas.",
+        alertas_entorno: ["waze_plaza", payload.tipo],
+        es_reclamo_formal: payload.tipo === "gente_tomando",
+      });
+    } catch {}
+  };
   const [respuestasOficiales, setRespuestasOficiales] = useState<Record<string, { autor: string; texto: string; fecha: string }>>({});
   const [respondiendoResenaId, setRespondiendoResenaId] = useState<string | null>(null);
   const [autorRespuestaOficial, setAutorRespuestaOficial] = useState("");
@@ -5803,6 +5881,7 @@ export default function SafePlayApp() {
             const pos = String(r.positivo || "");
             const esVivo = pos.startsWith("[ESTADO_VIVO:");
             const esRespOf = pos.startsWith("[RESPUESTA_OFICIAL:");
+            const esWaze = pos.startsWith("[WAZE_PLAZA:");
             const esRec = Boolean(r.es_reclamo_formal);
             return {
               id: String(r.id),
@@ -5812,12 +5891,14 @@ export default function SafePlayApp() {
               categoria: String(r.categoria || "Espacio"),
               estrellas: Number(r.estrellas || 5),
               autor: String(r.autor || "Familia Verificada"),
-              tipo: esRespOf ? "Respuesta oficial" : esVivo ? "Estado en vivo" : esRec ? "Reclamo formal" : "Reseña",
-              comentario: esRespOf
-                ? pos.replace(/^\[RESPUESTA_OFICIAL:[^\]]+\]\s*/, "")
-                : esVivo
-                  ? pos.replace(/^\[ESTADO_VIVO:[^\]]+\]\s*/, "")
-                  : String(r.negativo && r.negativo !== "Sin observaciones negativas." ? `${pos} · ${r.negativo}` : pos),
+              tipo: esWaze ? "Waze en vivo" : esRespOf ? "Respuesta oficial" : esVivo ? "Estado en vivo" : esRec ? "Reclamo formal" : "Reseña",
+              comentario: esWaze
+                ? pos.replace(/^\[WAZE_PLAZA:[^\]]+\]\s*/, "") || "Aviso en mapa"
+                : esRespOf
+                  ? pos.replace(/^\[RESPUESTA_OFICIAL:[^\]]+\]\s*/, "")
+                  : esVivo
+                    ? pos.replace(/^\[ESTADO_VIVO:[^\]]+\]\s*/, "")
+                    : String(r.negativo && r.negativo !== "Sin observaciones negativas." ? `${pos} · ${r.negativo}` : pos),
               folio: r.folio_reclamo ? String(r.folio_reclamo) : "",
             };
           })
@@ -5871,9 +5952,32 @@ export default function SafePlayApp() {
           setRespuestasOficiales((prev) => ({ ...respSB, ...prev }));
         }
 
+        // Sincronizar avisos Waze de "Tu plaza en tiempo real" (expiran en 2 h)
+        const wazeSB: ReporteWaze[] = [];
+        data.forEach((r: Record<string, unknown>) => {
+          const pos = String(r.positivo || "");
+          const m = pos.match(/^\[WAZE_PLAZA:([a-z_]+)\|(-?\d+(?:\.\d+)?)\|(-?\d+(?:\.\d+)?)\]\s*(.*)$/);
+          if (!m) return;
+          const ts = r.created_at ? new Date(String(r.created_at)).getTime() : 0;
+          if (!ts || ahoraMs - ts > 2 * 60 * 60 * 1000) return;
+          wazeSB.push({
+            id: String(r.id),
+            tipo: m[1] as TipoReporteWaze,
+            lat: Number(m[2]),
+            lng: Number(m[3]),
+            comuna: String(r.comuna || "Chile"),
+            detalle: m[4] ? m[4].trim() : undefined,
+            autor: String(r.autor || "Familia SafePlay"),
+            timestamp: ts,
+          });
+        });
+        if (wazeSB.length > 0) {
+          setReportesWaze(wazeSB);
+        }
+
         const dataResenasNormales = data.filter((r: Record<string, unknown>) => {
           const pos = String(r.positivo || "");
-          return !pos.startsWith("[ESTADO_VIVO:") && !pos.startsWith("[RESPUESTA_OFICIAL:");
+          return !pos.startsWith("[ESTADO_VIVO:") && !pos.startsWith("[RESPUESTA_OFICIAL:") && !pos.startsWith("[WAZE_PLAZA:");
         });
 
         setResenasComunidad(
@@ -8181,6 +8285,17 @@ export default function SafePlayApp() {
         )}
 
         {/* EXPLORAR PLAZAS, COMERCIOS, RECLAMO FORMAL Y CELÍACOS */}
+        {pestana === "waze" && (
+          <section className="space-y-4">
+            <MapaWazePlazas
+              reportes={reportesWaze}
+              comunaActiva={comunaFiltro}
+              onNuevoReporte={publicarReporteWaze}
+              onRefrescar={cargarReportesWaze}
+            />
+          </section>
+        )}
+
         {pestana === "explorar" && (
           <section className="space-y-4">
             <div className="rounded-xl bg-[#EEF2FF]/90 border border-emerald-200 px-3 py-1.5 text-[11px] font-medium text-purple-950">
@@ -11220,15 +11335,25 @@ ${reclamos.length === 0 ? "<tr><td colspan='4'>Sin reclamos formales registrados
       )}
 
       <nav className="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-emerald-100 px-2 py-2 shadow-sm">
-        <div className="max-w-3xl mx-auto grid grid-cols-5 gap-1 text-center text-[11px] font-bold">
+        <div className="max-w-3xl mx-auto grid grid-cols-6 gap-0.5 text-center text-[10px] font-bold">
           <button
             onClick={() => setPestana("mapa")}
             className={`flex flex-col items-center py-1 rounded-xl cursor-pointer ${
               pestana === "mapa" ? "text-[#0F766E] bg-emerald-50" : "text-slate-500"
             }`}
           >
-            <MapPin className="w-5 h-5 mb-0.5" />
+            <MapPin className="w-4 h-4 mb-0.5" />
             Lugares
+          </button>
+          <button
+            type="button"
+            onClick={() => setPestana("waze")}
+            className={`flex flex-col items-center py-1 rounded-xl cursor-pointer ${
+              pestana === "waze" ? "text-white bg-[#1E1B4B] font-extrabold" : "text-[#0F766E] hover:bg-emerald-50"
+            }`}
+          >
+            <span className="text-sm leading-none mb-0.5">🧍</span>
+            En vivo
           </button>
           <button
             onClick={() => setPestana("explorar")}
