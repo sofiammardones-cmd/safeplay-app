@@ -4734,6 +4734,10 @@ export default function SafePlayApp() {
   const [soloCeliacos, setSoloCeliacos] = useState(false);
   const [soloBajoEstimulo, setSoloBajoEstimulo] = useState(false);
   const [soloSombraCierre, setSoloSombraCierre] = useState(false);
+  const [soloLactancia, setSoloLactancia] = useState(false);
+  const [soloMudadorMixto, setSoloMudadorMixto] = useState(false);
+  const [soloAscensorCoche, setSoloAscensorCoche] = useState(false);
+  const [soloSelloVerificado, setSoloSelloVerificado] = useState(false);
 
   const [lugarSeleccionadoId, setLugarSeleccionadoId] = useState<string>("5");
   const [estrellas, setEstrellas] = useState<number>(3);
@@ -4872,6 +4876,10 @@ export default function SafePlayApp() {
       if (soloCeliacos && !l.aptoCeliacos) return false;
       if (soloBajoEstimulo && !l.bajoEstimulo) return false;
       if (soloSombraCierre && !l.sombraCierre) return false;
+      if (soloLactancia && !l.salaLactancia) return false;
+      if (soloMudadorMixto && !l.mudadorMixto) return false;
+      if (soloAscensorCoche && !l.ascensorCoche) return false;
+      if (soloSelloVerificado && !(l.esAlianzaMunicipal || l.selloSafePlayPro)) return false;
       return true;
     });
 
@@ -4895,6 +4903,10 @@ export default function SafePlayApp() {
     soloCeliacos,
     soloBajoEstimulo,
     soloSombraCierre,
+    soloLactancia,
+    soloMudadorMixto,
+    soloAscensorCoche,
+    soloSelloVerificado,
   ]);
 
   const handleAdjuntarFotosReclamo = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -5136,7 +5148,7 @@ export default function SafePlayApp() {
                       <img
                         src={fotoAdultoPreview}
                         alt="Foto adulto verificado"
-                        className="w-12 h-12 rounded-full object-cover border-2 border-[#6D28D9]"
+                        className="w-12 h-12 rounded-full object-cover border-2 border-[#0F766E]"
                       />
                     ) : (
                       <div className="w-12 h-12 rounded-full bg-[#E0E7FF] text-[#0F766E] flex items-center justify-center shrink-0">
@@ -6643,7 +6655,7 @@ export default function SafePlayApp() {
             <div className="bg-white rounded-2xl p-3.5 border border-emerald-100 space-y-2">
               <p className="text-xs font-bold text-[#0F766E] flex items-center gap-1.5">
                 <SlidersHorizontal className="w-3.5 h-3.5" />
-                Filtros de accesibilidad, entorno tranquilo, niños y celíacos (🇨🇱 Todo Chile)
+                12 filtros de accesibilidad, entorno tranquilo, niños y celíacos (🇨🇱 Todo Chile)
               </p>
               <div className="flex flex-wrap gap-1.5 text-xs">
                 <button
@@ -6710,7 +6722,7 @@ export default function SafePlayApp() {
                   onClick={() => setSoloBajoEstimulo(!soloBajoEstimulo)}
                   className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border cursor-pointer ${
                     soloBajoEstimulo
-                      ? "bg-[#0F766E] text-white border-[#6D28D9]"
+                      ? "bg-[#0F766E] text-white border-[#0F766E]"
                       : "bg-slate-50 text-slate-700 border-slate-200"
                   }`}
                 >
@@ -6720,11 +6732,51 @@ export default function SafePlayApp() {
                   onClick={() => setSoloSombraCierre(!soloSombraCierre)}
                   className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border cursor-pointer ${
                     soloSombraCierre
-                      ? "bg-[#0F766E] text-white border-[#6D28D9]"
+                      ? "bg-[#0F766E] text-white border-[#0F766E]"
                       : "bg-slate-50 text-slate-700 border-slate-200"
                   }`}
                 >
                   <Sun className="w-3.5 h-3.5" /> Sombra / cierre
+                </button>
+                <button
+                  onClick={() => setSoloLactancia(!soloLactancia)}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border cursor-pointer ${
+                    soloLactancia
+                      ? "bg-[#0F766E] text-white border-[#0F766E]"
+                      : "bg-slate-50 text-slate-700 border-slate-200"
+                  }`}
+                >
+                  🤱 Sala lactancia
+                </button>
+                <button
+                  onClick={() => setSoloMudadorMixto(!soloMudadorMixto)}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border cursor-pointer ${
+                    soloMudadorMixto
+                      ? "bg-[#0F766E] text-white border-[#0F766E]"
+                      : "bg-slate-50 text-slate-700 border-slate-200"
+                  }`}
+                >
+                  🚼 Mudador mixto
+                </button>
+                <button
+                  onClick={() => setSoloAscensorCoche(!soloAscensorCoche)}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border cursor-pointer ${
+                    soloAscensorCoche
+                      ? "bg-[#0F766E] text-white border-[#0F766E]"
+                      : "bg-slate-50 text-slate-700 border-slate-200"
+                  }`}
+                >
+                  🛗 Ascensor coche
+                </button>
+                <button
+                  onClick={() => setSoloSelloVerificado(!soloSelloVerificado)}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border cursor-pointer ${
+                    soloSelloVerificado
+                      ? "bg-[#1E1B4B] text-white border-[#1E1B4B]"
+                      : "bg-slate-50 text-slate-700 border-slate-200"
+                  }`}
+                >
+                  🛡️ Alianza / Verificado
                 </button>
               </div>
             </div>
@@ -6764,7 +6816,7 @@ export default function SafePlayApp() {
               )}
               {(() => {
                 const hayFiltrosAcc =
-                  soloRampa || soloBanosOk || soloMudador || soloSillaBebe || soloMenuNinos || soloCeliacos || soloBajoEstimulo || soloSombraCierre;
+                  soloRampa || soloBanosOk || soloMudador || soloSillaBebe || soloMenuNinos || soloCeliacos || soloBajoEstimulo || soloSombraCierre || soloLactancia || soloMudadorMixto || soloAscensorCoche || soloSelloVerificado;
                 const puntajeCoincidencia = (l: Lugar) =>
                   (soloRampa && l.rampa ? 1 : 0) +
                   (soloBanosOk && l.banosBuenEstado ? 1 : 0) +
@@ -6773,7 +6825,11 @@ export default function SafePlayApp() {
                   (soloMenuNinos && l.menuNinos ? 1 : 0) +
                   (soloCeliacos && l.aptoCeliacos ? 1 : 0) +
                   (soloBajoEstimulo && l.bajoEstimulo ? 1 : 0) +
-                  (soloSombraCierre && l.sombraCierre ? 1 : 0);
+                  (soloSombraCierre && l.sombraCierre ? 1 : 0) +
+                  (soloLactancia && l.salaLactancia ? 1 : 0) +
+                  (soloMudadorMixto && l.mudadorMixto ? 1 : 0) +
+                  (soloAscensorCoche && l.ascensorCoche ? 1 : 0) +
+                  (soloSelloVerificado && (l.esAlianzaMunicipal || l.selloSafePlayPro) ? 1 : 0);
 
                 let listaMostrar = lugaresFiltradosYOrdenados;
                 let modoRespaldo: "" | "nacional_exacto" | "nacional_parcial" = "";
@@ -6800,6 +6856,10 @@ export default function SafePlayApp() {
                     if (soloCeliacos && !l.aptoCeliacos) return false;
                     if (soloBajoEstimulo && !l.bajoEstimulo) return false;
                     if (soloSombraCierre && !l.sombraCierre) return false;
+                    if (soloLactancia && !l.salaLactancia) return false;
+                    if (soloMudadorMixto && !l.mudadorMixto) return false;
+                    if (soloAscensorCoche && !l.ascensorCoche) return false;
+                    if (soloSelloVerificado && !(l.esAlianzaMunicipal || l.selloSafePlayPro)) return false;
                     return true;
                   });
                   if (exactoNac.length > 0) {
@@ -6844,7 +6904,7 @@ export default function SafePlayApp() {
                       setSoloMenuNinos(false);
                       setSoloCeliacos(false);
                       setSoloBajoEstimulo(false);
-                      setSoloSombraCierre(false);
+                      setSoloSombraCierre(false); setSoloLactancia(false); setSoloMudadorMixto(false); setSoloAscensorCoche(false); setSoloSelloVerificado(false);
                       setLimiteExplorar(6);
                     }}
                     className="text-[11px] font-bold text-[#0F766E] hover:underline cursor-pointer"
