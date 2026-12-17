@@ -3015,6 +3015,7 @@ export default function SafePlayApp() {
   const [descuentoDiaFiltro, setDescuentoDiaFiltro] = useState<string>("Todos");
   const [descuentoMesFiltro, setDescuentoMesFiltro] = useState<string>("Todos");
   const [descuentosExpandidos, setDescuentosExpandidos] = useState<Record<string, boolean>>({});
+  const [mostrarSelectorBancos, setMostrarSelectorBancos] = useState(false);
   const [modalPuntuarLugar, setModalPuntuarLugar] = useState<Lugar | null>(null);
   const [mensajeResenaModal, setMensajeResenaModal] = useState<string>("");
   const [filtrosNegativosActivos, setFiltrosNegativosActivos] = useState<string[]>([]);
@@ -5407,6 +5408,11 @@ export default function SafePlayApp() {
             "MACH (Bci)",
             "Tarjeta Ripley",
             "Cencosud Scotiabank",
+            "Banco BICE",
+            "Movistar",
+            "Claro",
+            "Coopeuch",
+            "Copec Pay",
           ];
           const DIAS_SEMANA = ["Todos", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
           const MESES_ANIO = ["Todos", "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
@@ -5554,6 +5560,26 @@ export default function SafePlayApp() {
             { banco: "Cencosud Scotiabank", categoria: "Restaurantes", local: "Kato / Piegari / La Cabrera / Kiara / Jerónimo / Cuerovaca", titulo: "40% a 50% dcto. Ruta del Sabor", detalle: "Tope $40.000 por cuenta (Kato lun, Piegari mar, La Cabrera mié, Kiara jue, Jerónimo vie, Cuerovaca sáb).", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"], meses: ["Todos"], metodo: "Tarjeta Cencosud", comoUsar: "Indica el beneficio Ruta del Sabor al pedir la cuenta y paga con tu Tarjeta Cencosud Scotiabank." },
             { banco: "Cencosud Scotiabank", categoria: "Farmacias y Tiendas", local: "Farmacias Cruz Verde", titulo: "25% dcto. Medicamentos y Vitaminas", detalle: "Todos los jueves para socios Club Cruz Verde.", dias: ["Jueves"], meses: ["Todos"], metodo: "Código: CRUZVERDEAON25", comoUsar: "En tienda física indica ser Club Cruz Verde, da el código CRUZVERDEAON25 y paga con tu tarjeta (máx. 4 un./producto)." },
             { banco: "Cencosud Scotiabank", categoria: "Parques y Trekking", local: "Cabify Aeropuerto / Gasconnect / Paris", titulo: "30% Cabify · 20% Gasconnect · 20% Paris", detalle: "Cabify jue/vie; Gasconnect en cargas 11/15 kg.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"], metodo: "Código: APPCABIFYAON2026", comoUsar: "En Cabify ingresa el código APPCABIFYAON2026 (jue/vie); en Gasconnect paga directo con tu tarjeta." },
+
+            // Banco BICE
+            { banco: "Banco BICE", categoria: "Restaurantes", local: "La Santoría / Restaurantes Adheridos BICE", titulo: "Hasta 40% dcto. en Restaurantes", detalle: "Descuento con Tarjetas de Crédito Banco BICE según día.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"], metodo: "Tarjeta Banco BICE", comoUsar: "Indica el beneficio BICE al pedir la cuenta y paga presencialmente con tu Tarjeta de Crédito Banco BICE." },
+            { banco: "Banco BICE", categoria: "Cafés y Comida", local: "Cafeterías y Pastelerías Adheridas BICE", titulo: "30% dcto. en Cafés y Dulces", detalle: "Con Tarjetas Banco BICE en locales adheridos.", dias: ["Martes", "Miércoles", "Jueves"], meses: ["Todos"], metodo: "Tarjeta Banco BICE", comoUsar: "Paga directamente con tu tarjeta Banco BICE en caja." },
+            { banco: "Banco BICE", categoria: "Juegos y Cines", local: "Cinemark / Cinépolis (BICE)", titulo: "Beneficios en Cines y Panoramas", detalle: "Descuento o canje Dólares BICE en entretención.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"], metodo: "Tarjeta / Portal BICE", comoUsar: "Canjea el código en tu portal Banco BICE o paga con tu tarjeta en boletería." },
+
+            // Club Movistar
+            { banco: "Movistar", categoria: "Juegos y Cines", local: "Cinemark / Cinépolis", titulo: "Hasta 40% dcto. Entradas Cine", detalle: "Para clientes Movistar con código desde la App Mi Movistar.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"], metodo: "Cupón en App Mi Movistar", comoUsar: "Abre App Mi Movistar → Club Movistar, genera el código y aplícalo al comprar online o en boletería." },
+            { banco: "Movistar", categoria: "Restaurantes", local: "Cadenas de Comida Familiar y Cafés", titulo: "20% a 30% dcto. con Club Movistar", detalle: "Cupones rotativos mensuales en App Mi Movistar.", dias: ["Lunes", "Martes", "Miércoles", "Jueves"], meses: ["Todos"], metodo: "Cupón en App Mi Movistar", comoUsar: "Descarga el cupón desde Club Movistar en tu App y muéstralo en caja." },
+
+            // Claro Club
+            { banco: "Claro", categoria: "Juegos y Cines", local: "Cinemark / Cinépolis", titulo: "Descuentos en Entradas 2D y Confitería", detalle: "Con cupón generado en la App Mi Claro → Claro Club.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"], metodo: "Cupón en App Mi Claro", comoUsar: "Abre App Mi Claro → Claro Club, copia el código y úsalo en la web o boletería del cine." },
+            { banco: "Claro", categoria: "Restaurantes", local: "Comida Rápida y Cafeterías Adheridas", titulo: "20% a 30% dcto. Claro Club", detalle: "Promos vigentes mensuales en App Mi Claro.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes"], meses: ["Todos"], metodo: "Cupón en App Mi Claro", comoUsar: "Genera el cupón en Claro Club y preséntalo en caja antes de pagar." },
+
+            // Coopeuch
+            { banco: "Coopeuch", categoria: "Parques y Trekking", local: "Parques, Cines y Panoramas Coopeuch", titulo: "Beneficios y Cuotas Sin Interés", detalle: "Para socios con Tarjeta de Crédito Coopeuch.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"], metodo: "Tarjeta Coopeuch", comoUsar: "Paga con tu tarjeta Coopeuch y revisa convenios activos en tu portal de beneficios." },
+
+            // Copec Pay (verificado dic 2026)
+            { banco: "Copec Pay", categoria: "Juegos y Cines", local: "Cinépolis", titulo: "50% dcto. en Entradas Cinépolis", detalle: "Vigente diciembre 2026 pagando con Copec Pay.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"], metodo: "Tarjeta Copec Pay", comoUsar: "Compra en cinepolis.cl o App Cinépolis y paga con tu tarjeta física o virtual Copec Pay." },
+            { banco: "Copec Pay", categoria: "Parques y Trekking", local: "Estaciones Copec / Pronto Copec", titulo: "Descuentos en Bencina y Cafés Pronto", detalle: "Beneficios exclusivos desde App Copec.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"], metodo: "App Copec / Copec Pay", comoUsar: "Enrola tu Copec Pay en la App Copec y activa el cupón antes de cargar combustible o comprar en Pronto." },
           ];
 
           const descuentosFiltrados = CATALOGO_DESCUENTOS.filter((d) => {
@@ -5597,30 +5623,51 @@ export default function SafePlayApp() {
                   </div>
                 </div>
 
-                {/* Selector de Bancos y Cajas */}
-                <div className="flex flex-wrap gap-1.5">
-                  {TODOS_BANCOS.map((banco) => {
-                    const activo = tarjetasSeleccionadas.includes(banco);
-                    return (
-                      <button
-                        key={banco}
-                        type="button"
-                        onClick={() =>
-                          setTarjetasSeleccionadas((prev) =>
-                            prev.includes(banco) ? prev.filter((b) => b !== banco) : [...prev, banco]
-                          )
-                        }
-                        className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border-b-4 transition-all active:translate-y-0.5 active:border-b-0 cursor-pointer flex items-center gap-1.5 ${
-                          activo
-                            ? "bg-amber-500 border-amber-700 text-white shadow-2xs"
-                            : "bg-white border-slate-300 text-slate-700 hover:bg-amber-50"
-                        }`}
-                      >
-                        <span>{activo ? "☑" : "☐"}</span>
-                        <span>{banco}</span>
-                      </button>
-                    );
-                  })}
+                {/* Selector Desplegable de Bancos, Tarjetas y Convenios */}
+                <div className="space-y-2">
+                  <button
+                    type="button"
+                    onClick={() => setMostrarSelectorBancos((prev) => !prev)}
+                    className="w-full flex items-center justify-between gap-2 rounded-xl border border-amber-300 bg-white hover:bg-amber-50 px-3.5 py-2.5 text-xs font-extrabold text-slate-900 cursor-pointer"
+                  >
+                    <span className="truncate">
+                      🏦 {tarjetasSeleccionadas.length === 0
+                        ? `Elegir bancos, tarjetas y convenios (Todos · ${TODOS_BANCOS.length})`
+                        : tarjetasSeleccionadas.length === TODOS_BANCOS.length
+                        ? `Todos los bancos y convenios activos (${TODOS_BANCOS.length}/${TODOS_BANCOS.length})`
+                        : `Seleccionados (${tarjetasSeleccionadas.length}/${TODOS_BANCOS.length}): ${tarjetasSeleccionadas.slice(0, 3).join(", ")}${tarjetasSeleccionadas.length > 3 ? "…" : ""}`}
+                    </span>
+                    <span className="shrink-0 text-[#6D28D9]">
+                      {mostrarSelectorBancos ? "▲ Ocultar" : "▼ Desplegar"}
+                    </span>
+                  </button>
+
+                  {mostrarSelectorBancos && (
+                    <div className="flex flex-wrap gap-1.5 rounded-2xl border border-amber-200 bg-white/90 p-2.5 max-h-56 overflow-y-auto">
+                      {TODOS_BANCOS.map((banco) => {
+                        const activo = tarjetasSeleccionadas.includes(banco);
+                        return (
+                          <button
+                            key={banco}
+                            type="button"
+                            onClick={() =>
+                              setTarjetasSeleccionadas((prev) =>
+                                prev.includes(banco) ? prev.filter((b) => b !== banco) : [...prev, banco]
+                              )
+                            }
+                            className={`px-2.5 py-1.5 rounded-xl text-xs font-extrabold border transition cursor-pointer flex items-center gap-1.5 ${
+                              activo
+                                ? "bg-amber-500 border-amber-600 text-white shadow-2xs"
+                                : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-amber-50"
+                            }`}
+                          >
+                            <span>{activo ? "☑" : "☐"}</span>
+                            <span>{banco}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
 
                 {/* Filtros por Categoría, Día (Lunes a Domingo) y Mes */}
