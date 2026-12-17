@@ -7719,7 +7719,7 @@ export default function SafePlayApp() {
 
             {!mostrarListaPlazas && (
               <div className="rounded-2xl border border-dashed border-emerald-200 bg-white/85 p-3.5 text-center text-xs text-slate-600">
-                Escribe arriba para buscar una plaza específica o toca <strong>Filtrar y desplegar</strong>. Las fotos reales, vista satelital y Street View se cargan <strong>solo al abrir la plaza que elijas</strong>.
+                Escribe arriba para buscar una plaza específica o toca <strong>Filtrar y desplegar</strong>. Cada tarjeta muestra una <strong>vista real satelital en miniatura</strong> y acceso directo a <strong>Street View 360°</strong>.
               </div>
             )}
 
@@ -7765,6 +7765,25 @@ export default function SafePlayApp() {
                           : "border-emerald-100"
                       }`}
                     >
+                      {!estaExpandida && (
+                        <div className="relative h-28 w-full overflow-hidden bg-slate-100 border-b border-emerald-100">
+                          <iframe
+                            title={`Vista previa satelital de ${plaza.nombre}`}
+                            src={`https://maps.google.com/maps?q=${encodeURIComponent(queryLugar)}&t=k&z=17&ie=UTF8&iwloc=&output=embed`}
+                            className="w-full h-full border-0 pointer-events-none scale-[1.06]"
+                            loading="lazy"
+                            referrerPolicy="no-referrer-when-downgrade"
+                          />
+                          <a
+                            href={urlGoogleMaps}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="absolute bottom-2 right-2 text-[10px] font-extrabold bg-[#1E1B4B]/90 hover:bg-[#0F766E] text-white px-2.5 py-1 rounded-full shadow-sm backdrop-blur-xs"
+                          >
+                            🧭 Street View / Fotos ↗
+                          </a>
+                        </div>
+                      )}
                       <div className="p-3.5 space-y-2.5">
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
@@ -8639,6 +8658,24 @@ export default function SafePlayApp() {
                           ✓ Celíacos / Sin gluten
                         </span>
                       )}
+                    </div>
+
+                    <div className="relative h-28 w-full overflow-hidden rounded-2xl bg-slate-100 border border-emerald-100">
+                      <iframe
+                        title={`Vista real de ${lugar.nombre}`}
+                        src={`https://maps.google.com/maps?q=${encodeURIComponent(lugar.direccion ? `${lugar.nombre}, ${lugar.direccion}, ${lugar.comuna}, Chile` : `${lugar.nombre}, ${lugar.comuna}, Chile`)}&t=k&z=17&ie=UTF8&iwloc=&output=embed`}
+                        className="w-full h-full border-0 pointer-events-none scale-[1.06]"
+                        loading="lazy"
+                        referrerPolicy="no-referrer-when-downgrade"
+                      />
+                      <a
+                        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lugar.direccion ? `${lugar.nombre}, ${lugar.direccion}, ${lugar.comuna}, Chile` : `${lugar.nombre}, ${lugar.comuna}, Chile`)}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="absolute bottom-2 right-2 text-[10px] font-extrabold bg-[#1E1B4B]/90 hover:bg-[#0F766E] text-white px-2.5 py-1 rounded-full shadow-sm backdrop-blur-xs"
+                      >
+                        🧭 Street View / Fotos ↗
+                      </a>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 pt-1">
