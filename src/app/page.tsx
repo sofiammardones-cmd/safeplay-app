@@ -2727,12 +2727,22 @@ export default function SafePlayApp() {
     }
   };
 
+  const registrarEventoGA = (evento: string, params?: Record<string, string | number | boolean>) => {
+    try {
+      const w = window as unknown as { gtag?: (...args: unknown[]) => void };
+      if (typeof w.gtag === "function") {
+        w.gtag("event", evento, params || {});
+      }
+    } catch {}
+  };
+
   const activarAlarmaPanico = () => {
     if (panicoActivo) {
       detenerAlarmaPanico();
       return;
     }
     setPanicoActivo(true);
+    registrarEventoGA("activar_panico", { comuna: comunaFiltro });
     try {
       const a = new Audio("/sirena-panico.wav");
       a.loop = true;
@@ -2859,6 +2869,10 @@ export default function SafePlayApp() {
   const [errorRegistro, setErrorRegistro] = useState<string>("");
 
   const [pestana, setPestana] = useState<Pestana>("mapa");
+
+  useEffect(() => {
+    registrarEventoGA("ver_pestana", { pestana });
+  }, [pestana]);
   const [modoIngreso, setModoIngreso] = useState<"biometria" | "correo_clave">("correo_clave");
   const [lugares, setLugares] = useState<Lugar[]>(LUGARES_INICIALES);
   const [comunaFiltro, setComunaFiltro] = useState<string>("Todas");
@@ -3031,6 +3045,7 @@ export default function SafePlayApp() {
     setErrorRegistro("");
     setErrorNormas("");
     setCuentaVerificada(true);
+    registrarEventoGA("acceso_cuenta", { modo: modoAcceso });
     if (modoAcceso === "login") {
       return;
     }
@@ -3041,6 +3056,7 @@ export default function SafePlayApp() {
     }
     setErrorNormas("");
     setCuentaVerificada(true);
+    registrarEventoGA("acceso_cuenta", { modo: modoAcceso });
     fetch("/api/notificar", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -3130,6 +3146,7 @@ export default function SafePlayApp() {
 
   const agregarResenaOReclamo = (e: React.FormEvent) => {
     e.preventDefault();
+    registrarEventoGA(esReclamoFormal ? "enviar_reclamo" : "publicar_resena", { estrellas, con_foto: fotosReclamo.length > 0 });
     const folio = esReclamoFormal ? `REC-${Math.floor(100000 + Math.random() * 900000)}` : undefined;
 
     setLugares((prev) =>
