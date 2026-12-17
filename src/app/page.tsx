@@ -5402,6 +5402,11 @@ export default function SafePlayApp() {
             "WOM",
             "MetLife",
             "Consorcio",
+            "Tenpo",
+            "Mercado Pago",
+            "MACH (Bci)",
+            "Tarjeta Ripley",
+            "Cencosud Scotiabank",
           ];
           const DIAS_SEMANA = ["Todos", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
           const MESES_ANIO = ["Todos", "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
@@ -5513,6 +5518,42 @@ export default function SafePlayApp() {
             { banco: "Consorcio", categoria: "Restaurantes", local: "Restaurantes Casacostanera y Adheridos", titulo: "50% dcto. en Restaurantes", detalle: "Con Tarjeta de Crédito Banco Consorcio (tope devolución $40.000/mes).", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"] },
             { banco: "Consorcio", categoria: "Farmacias y Tiendas", local: "Comercios Nacionales Adheridos", titulo: "3 Cuotas Sin Interés Todo Chile", detalle: "Con Tarjeta de Crédito Banco Consorcio en comercios Transbank.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"] },
             { banco: "Consorcio", categoria: "Parques y Trekking", local: "Estacionamiento Casacostanera", titulo: "100% Devolución Estacionamiento", detalle: "Pagando con Tarjeta Banco Consorcio según condiciones.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"] },
+
+            // Tenpo (verificado dic 2026)
+            { banco: "Tenpo", categoria: "Cafés y Comida", local: "Juan Valdez Café", titulo: "Bebidas preparadas a $3.000", detalle: "Martes y jueves con Débito o Crédito Tenpo.", dias: ["Martes", "Jueves"], meses: ["Todos"], metodo: "Tarjeta Tenpo", comoUsar: "Pide tu bebida preparada en caja y paga con tu tarjeta física o digital Tenpo." },
+            { banco: "Tenpo", categoria: "Cafés y Comida", local: "Pronto Copec", titulo: "Completo palta a $2.000", detalle: "Todos los miércoles con tarjeta Tenpo.", dias: ["Miércoles"], meses: ["Todos"], metodo: "Tarjeta Tenpo", comoUsar: "Indica la promoción Tenpo en caja y paga con tu tarjeta Débito o Crédito Tenpo." },
+            { banco: "Tenpo", categoria: "Cafés y Comida", local: "We Are Four Café", titulo: "20% dcto. en Café de Grano Online", detalle: "Comprando en wearefour.cl con Tenpo.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"], metodo: "Código (6 primeros dígitos)", comoUsar: "Ingresa los 6 primeros dígitos de tu tarjeta Tenpo como cupón en wearefour.cl y paga con Tenpo." },
+            { banco: "Tenpo", categoria: "Restaurantes", local: "Papa John's", titulo: "25% dcto. en Papa John's", detalle: "Domingos pagando con tarjeta Tenpo Mastercard.", dias: ["Domingo"], meses: ["Todos"], metodo: "Tarjeta Tenpo", comoUsar: "Compra en tienda o web y selecciona pago con tarjeta Tenpo Mastercard." },
+            { banco: "Tenpo", categoria: "Restaurantes", local: "Streat Burger / Sbarro", titulo: "Combo West $8.000 (lun) · Promo Sbarro $4.500 (vie)", detalle: "Promociones semanales con Débito o Crédito Tenpo.", dias: ["Lunes", "Viernes"], meses: ["Todos"], metodo: "Tarjeta Tenpo", comoUsar: "Pide la promo Tenpo del día en caja y paga con tu tarjeta Tenpo." },
+            { banco: "Tenpo", categoria: "Restaurantes", local: "Ruca Bar / Bar Sociedad / Expendio / Porfirio", titulo: "20% a 25% dcto. en Restaurantes", detalle: "Ruca Bar 25% todos los días; Bar Sociedad mié; Expendio y Porfirio mar–dom.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"], metodo: "Tarjeta Tenpo", comoUsar: "Avisa al pedir la cuenta y paga presencialmente con tu tarjeta Tenpo." },
+            { banco: "Tenpo", categoria: "Parques y Trekking", local: "FlixBus / Sky Airlines / Apps Bencina", titulo: "15% FlixBus · $300/lt Bencina (vie)", detalle: "Descuentos en viajes y combustible pagando con Tenpo.", dias: ["Lunes", "Viernes"], meses: ["Todos"], metodo: "App / Tarjeta Tenpo", comoUsar: "Activa el beneficio en la App Tenpo (si pide inscripción) y paga con tu tarjeta Tenpo." },
+            { banco: "Tenpo", categoria: "Farmacias y Tiendas", local: "Petrizzio / Sokobox / Greenglass / Jumbo Prime", titulo: "15% a 50% dcto. Tiendas y Online", detalle: "Incluye 3 cuotas sin interés en todo el comercio.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"], metodo: "Código / Tarjeta Tenpo", comoUsar: "En compras online ingresa los 6 primeros dígitos de tu tarjeta Tenpo o el cupón desde App Tenpo." },
+
+            // Mercado Pago (verificado dic 2026)
+            { banco: "Mercado Pago", categoria: "Juegos y Cines", local: "Cinépolis", titulo: "Entradas y combos desde $8.990", detalle: "Pagando con saldo o tarjeta Mercado Pago.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"], metodo: "App / Tarjeta Mercado Pago", comoUsar: "Revisa el beneficio activo en la sección Beneficios de tu App Mercado Pago y paga con tu cuenta o tarjeta." },
+            { banco: "Mercado Pago", categoria: "Parques y Trekking", local: "Lipigas / Gasco / Gasconnect", titulo: "Hasta 50% dcto. en Gas y Recargas", detalle: "Beneficio vigente diciembre 2026 en App Mercado Pago.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"], metodo: "Cupón en App Mercado Pago", comoUsar: "Abre la App Mercado Pago → Beneficios, activa el cupón y paga con tu saldo o tarjeta prepago." },
+            { banco: "Mercado Pago", categoria: "Parques y Trekking", local: "Shell (App Micopiloto) / Estaciones Adheridas", titulo: "$50 dcto. por litro los lunes y martes", detalle: "Lunes pagando con App Shell; martes con tarjeta física prepago.", dias: ["Lunes", "Martes"], meses: ["Todos"], metodo: "App / Tarjeta Mercado Pago", comoUsar: "Enrola tu tarjeta Mercado Pago en la App Shell o paga con tu tarjeta física en caja." },
+            { banco: "Mercado Pago", categoria: "Restaurantes", local: "Cabify / Restaurantes con QR Mercado Pago", titulo: "Hasta 50% dcto. Cabify y cashback QR", detalle: "Promos variables en App Mercado Pago.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"], metodo: "QR / App Mercado Pago", comoUsar: "Activa el cupón en la App Mercado Pago antes de pedir tu viaje o pagar con código QR." },
+
+            // MACH (Bci) (verificado dic 2026)
+            { banco: "MACH (Bci)", categoria: "Restaurantes", local: "McDonald's App", titulo: "20% dcto. en App McDonald's", detalle: "Todos los martes (vigente dic 2026).", dias: ["Martes"], meses: ["Todos"], metodo: "Tarjeta MACH en App", comoUsar: "Enrola tu tarjeta virtual o física MACH en la App McDonald's y pide retiro o McDelivery los martes." },
+            { banco: "MACH (Bci)", categoria: "Cafés y Comida", local: "Starbucks / Locales con BciPlus+", titulo: "Hasta 20% cashback en Cafés y Comida", detalle: "Pagando con tarjeta MACH en comercios adheridos.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"], metodo: "Cashback en App MACH", comoUsar: "Activa la campaña en la App MACH → Beneficios antes de pagar con tu tarjeta MACH." },
+            { banco: "MACH (Bci)", categoria: "Juegos y Cines", local: "Cinépolis / Entretención Online", titulo: "Descuentos y Cashback en Entradas", detalle: "Beneficios rotativos mensuales en la App MACH.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"], metodo: "Cupón / Cashback MACH", comoUsar: "Abre App MACH → Beneficios, revisa el cupón del mes y paga con tu tarjeta MACH." },
+            { banco: "MACH (Bci)", categoria: "Farmacias y Tiendas", local: "Tiendas Online y Suscripciones", titulo: "Cashback mensual en comercios adheridos", detalle: "Descuento devuelto directo a tu cuenta MACH.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"], metodo: "Cashback App MACH", comoUsar: "Activa el beneficio en App MACH → BciPlus+ y compra con tu tarjeta virtual MACH." },
+
+            // Tarjeta Ripley
+            { banco: "Tarjeta Ripley", categoria: "Restaurantes", local: "Restaurantes Familiares y Fast Food Adheridos", titulo: "30% a 40% dcto. con Tarjeta Ripley", detalle: "Descuentos semanales con Tarjeta Ripley o Banco Ripley.", dias: ["Lunes", "Miércoles", "Jueves", "Viernes"], meses: ["Todos"], metodo: "Tarjeta Ripley", comoUsar: "Avisa en caja que pagas con Tarjeta Ripley Mastercard y realiza el pago directo (o en app de la cadena)." },
+            { banco: "Tarjeta Ripley", categoria: "Juegos y Cines", local: "Cinemark / Cinépolis (Ripley Puntos)", titulo: "2x1 o Canje con Ripley Puntos Go", detalle: "Entradas y confitería con Tarjeta Ripley.", dias: ["Martes", "Miércoles", "Sábado", "Domingo"], meses: ["Todos"], metodo: "Tarjeta / Puntos Ripley Go", comoUsar: "Canjea tu código en la App Banco Ripley → Ripley Puntos Go o paga en boletería con Tarjeta Ripley." },
+            { banco: "Tarjeta Ripley", categoria: "Farmacias y Tiendas", local: "Ripley Infantil / Farmacias Adheridas", titulo: "Hasta 30% dcto. y 3 cuotas sin interés", detalle: "Especial vestuario niños, escolar y farmacias.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"], metodo: "Tarjeta Ripley", comoUsar: "Paga con tu Tarjeta Ripley presencial o en ripley.cl para aplicar el precio tarjeta automático." },
+
+            // Cencosud Scotiabank (verificado dic 2026)
+            { banco: "Cencosud Scotiabank", categoria: "Juegos y Cines", local: "Cineplanet", titulo: "50% dcto. en Entradas Cineplanet", detalle: "Todos los días con Tarjeta Cencosud Scotiabank.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"], metodo: "Tarjeta Cencosud", comoUsar: "Compra en cineplanet.cl o boletería y selecciona pago con Tarjeta Cencosud Scotiabank." },
+            { banco: "Cencosud Scotiabank", categoria: "Restaurantes", local: "McDonald's App", titulo: "40% dcto. en McDonald's App", detalle: "Todos los miércoles con Tarjeta Cencosud Scotiabank.", dias: ["Miércoles"], meses: ["Todos"], metodo: "App McDonald's + Tarjeta", comoUsar: "Enrola tu Tarjeta Cencosud Scotiabank en la App McDonald's y aplica la promo de los miércoles." },
+            { banco: "Cencosud Scotiabank", categoria: "Restaurantes", local: "Melt Pizzas", titulo: "35% dcto. en Melt Pizzas", detalle: "Todos los miércoles con Tarjeta Cencosud Scotiabank.", dias: ["Miércoles"], meses: ["Todos"], metodo: "Tarjeta / Web Melt", comoUsar: "Ingresa los 6 primeros dígitos de tu tarjeta o paga directo con Tarjeta Cencosud los miércoles." },
+            { banco: "Cencosud Scotiabank", categoria: "Restaurantes", local: "PedidosYa", titulo: "Cupón 30% dcto. en PedidosYa", detalle: "Todos los viernes pidiendo comida y restaurantes.", dias: ["Viernes"], meses: ["Todos"], metodo: "Cupón en PedidosYa", comoUsar: "En PedidosYa selecciona tu Tarjeta Cencosud Scotiabank y activa el cupón del viernes antes de pagar." },
+            { banco: "Cencosud Scotiabank", categoria: "Restaurantes", local: "Kato / Piegari / La Cabrera / Kiara / Jerónimo / Cuerovaca", titulo: "40% a 50% dcto. Ruta del Sabor", detalle: "Tope $40.000 por cuenta (Kato lun, Piegari mar, La Cabrera mié, Kiara jue, Jerónimo vie, Cuerovaca sáb).", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"], meses: ["Todos"], metodo: "Tarjeta Cencosud", comoUsar: "Indica el beneficio Ruta del Sabor al pedir la cuenta y paga con tu Tarjeta Cencosud Scotiabank." },
+            { banco: "Cencosud Scotiabank", categoria: "Farmacias y Tiendas", local: "Farmacias Cruz Verde", titulo: "25% dcto. Medicamentos y Vitaminas", detalle: "Todos los jueves para socios Club Cruz Verde.", dias: ["Jueves"], meses: ["Todos"], metodo: "Código: CRUZVERDEAON25", comoUsar: "En tienda física indica ser Club Cruz Verde, da el código CRUZVERDEAON25 y paga con tu tarjeta (máx. 4 un./producto)." },
+            { banco: "Cencosud Scotiabank", categoria: "Parques y Trekking", local: "Cabify Aeropuerto / Gasconnect / Paris", titulo: "30% Cabify · 20% Gasconnect · 20% Paris", detalle: "Cabify jue/vie; Gasconnect en cargas 11/15 kg.", dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"], meses: ["Todos"], metodo: "Código: APPCABIFYAON2026", comoUsar: "En Cabify ingresa el código APPCABIFYAON2026 (jue/vie); en Gasconnect paga directo con tu tarjeta." },
           ];
 
           const descuentosFiltrados = CATALOGO_DESCUENTOS.filter((d) => {
@@ -5648,33 +5689,53 @@ export default function SafePlayApp() {
                 )}
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-2">
                 {descuentosFiltrados.map((d, idx) => {
                   const keyId = `${d.banco}-${idx}`;
                   const abierto = !!descuentosExpandidos[keyId];
+                  const item = d as {
+                    banco: string;
+                    categoria: string;
+                    local: string;
+                    titulo: string;
+                    detalle: string;
+                    dias: string[];
+                    meses: string[];
+                    metodo?: string;
+                    comoUsar?: string;
+                  };
+                  const metodoAuto =
+                    item.metodo ||
+                    (item.banco === "Caja Los Andes" || item.banco === "Caja La Araucana"
+                      ? "RUT Afiliado"
+                      : item.banco === "Entel" || item.banco === "WOM"
+                      ? "Cupón en App"
+                      : item.banco === "MetLife"
+                      ? "Código / Beneficio Asegurado"
+                      : item.detalle.toLowerCase().includes("cashback")
+                      ? "Cashback en App"
+                      : item.detalle.toLowerCase().includes("cupón") || item.detalle.toLowerCase().includes("código")
+                      ? "Cupón / Código"
+                      : `Tarjeta ${item.banco}`);
+                  const comoUsarAuto =
+                    item.comoUsar ||
+                    (item.banco === "Caja Los Andes" || item.banco === "Caja La Araucana"
+                      ? `Presenta tu RUT de afiliado ${item.banco} en caja o en la web del comercio antes de pagar.`
+                      : item.banco === "Entel"
+                      ? "Abre la App Entel → Club Entel, genera el código del comercio y muéstralo en caja o ingrésalo online."
+                      : item.banco === "WOM"
+                      ? "Abre la App MiWOM → Beneficios, copia el cupón del comercio y úsalo en tienda o web."
+                      : item.banco === "MetLife"
+                      ? "Revisa el código o credencial de asegurado en la App/portal MetLife y preséntalo en caja o en la web."
+                      : `Avisa en caja que aplicarás el beneficio ${item.banco} y paga con tu tarjeta ${item.banco} (débito o crédito según corresponda).`);
+
                   return (
-                    <div key={keyId} className="rounded-2xl border border-amber-200 bg-white p-4 space-y-2 shadow-2xs">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-extrabold bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full">
-                          {d.banco}
-                        </span>
-                        <span className="text-[10px] font-bold bg-purple-50 text-[#6D28D9] px-2 py-0.5 rounded-full">
-                          {d.categoria}
-                        </span>
-                      </div>
-                      <p className="text-xs font-extrabold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-2.5 py-1.5">
-                        🏪 Locales: {d.local}
-                      </p>
-                      <h3 className="font-extrabold text-sm text-slate-900">{d.titulo}</h3>
-                      <p className="text-xs text-slate-600">{d.detalle}</p>
-                      <div className="flex flex-wrap gap-1 pt-1">
-                        <span className="text-[10px] font-bold bg-cyan-50 text-cyan-800 px-2 py-0.5 rounded-lg">
-                          📅 Días: {d.dias.length === 7 ? "Lunes a Domingo" : d.dias.join(", ")}
-                        </span>
-                        <span className="text-[10px] font-bold bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded-lg">
-                          🗓️ Mes: {d.meses.includes("Todos") ? "Todo el año" : d.meses.join(", ")}
-                        </span>
-                      </div>
+                    <div
+                      key={keyId}
+                      className={`rounded-2xl border bg-white transition overflow-hidden ${
+                        abierto ? "border-[#6D28D9] shadow-sm" : "border-amber-200 hover:border-purple-300"
+                      }`}
+                    >
                       <button
                         type="button"
                         onClick={() =>
@@ -5683,15 +5744,40 @@ export default function SafePlayApp() {
                             [keyId]: !prev[keyId],
                           }))
                         }
-                        className="inline-flex items-center justify-center w-full rounded-xl bg-[#6D28D9] hover:bg-violet-800 text-white text-xs font-extrabold py-2 px-3 transition cursor-pointer"
+                        className="w-full px-3.5 py-3 flex items-center justify-between gap-3 text-left cursor-pointer"
                       >
-                        {abierto ? "▲ Ocultar condiciones de uso" : "▼ Ver cómo aplicar en caja"}
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="text-[10px] font-extrabold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full">
+                              {item.banco}
+                            </span>
+                            <span className="text-[10px] font-bold bg-purple-50 text-[#6D28D9] px-2 py-0.5 rounded-full">
+                              {item.categoria}
+                            </span>
+                            <span className="text-[10px] font-bold bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded-full">
+                              {metodoAuto}
+                            </span>
+                          </div>
+                          <p className="font-extrabold text-xs sm:text-sm text-slate-900 truncate">
+                            {item.local} — <span className="text-[#6D28D9]">{item.titulo}</span>
+                          </p>
+                          <p className="text-[10px] text-slate-500">
+                            📅 {item.dias.length === 7 ? "Lunes a Domingo" : item.dias.join(", ")} · 🗓️ {item.meses.includes("Todos") ? "Todo el año" : item.meses.join(", ")}
+                          </p>
+                        </div>
+                        <span className="shrink-0 text-xs font-black text-[#6D28D9] bg-purple-50 rounded-xl px-2.5 py-1">
+                          {abierto ? "▲ Cerrar" : "▼ Ver"}
+                        </span>
                       </button>
+
                       {abierto && (
-                        <div className="rounded-xl bg-amber-50/70 border border-amber-200 p-3 space-y-1 text-[11px] text-slate-800">
-                          <p><strong>Locales válidos:</strong> {d.local}</p>
-                          <p><strong>Cómo usarlo:</strong> Indica en caja que pagas con tu tarjeta/convenio <strong>{d.banco}</strong>.</p>
-                          <p><strong>Vigencia:</strong> {d.dias.length === 7 ? "Lunes a Domingo" : d.dias.join(", ")} · {d.meses.includes("Todos") ? "Todo el año" : d.meses.join(", ")}</p>
+                        <div className="border-t border-purple-100 bg-purple-50/40 px-4 py-3 space-y-1.5 text-xs text-slate-800">
+                          <p><strong>🏪 Locales válidos:</strong> {item.local}</p>
+                          <p><strong>ℹ️ Detalle:</strong> {item.detalle}</p>
+                          <div className="rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-[11px] space-y-0.5">
+                            <p className="font-extrabold text-amber-950">🎯 Método: {metodoAuto}</p>
+                            <p className="text-slate-800"><strong>Paso a paso:</strong> {comoUsarAuto}</p>
+                          </div>
                         </div>
                       )}
                     </div>
