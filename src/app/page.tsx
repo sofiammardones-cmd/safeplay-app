@@ -14,6 +14,7 @@ const MapaChile = dynamic(() => import("@/components/MapaChile"), {
   ),
 });
 import type { ReporteWaze, TipoReporteWaze } from "@/components/MapaWazePlazas";
+import PlayMatchExtra, { type FamiliaCercanaGPS } from "@/components/PlayMatchExtra";
 const MapaWazePlazas = dynamic(() => import("@/components/MapaWazePlazas"), {
   ssr: false,
   loading: () => (
@@ -6274,7 +6275,39 @@ export default function SafePlayApp() {
   const [estadoAlertaNacional, setEstadoAlertaNacional] = useState<string>("");
   const [resultadosGoogleMaps, setResultadosGoogleMaps] = useState<Array<{ id: string; nombre: string; categoria: string; comuna: string; region: string; direccion: string; lat: number; lng: number }>>([]);
   const [buscandoGoogleMaps, setBuscandoGoogleMaps] = useState<boolean>(false);
-  const [chatsPorMatch, setChatsPorMatch] = useState<Record<string, Array<{ de: string; texto: string; hora: string }>>>({});
+  const [chatsPorMatch, setChatsPorMatch] = useState<Record<string, Array<{ de: string; texto: string; hora: string }>>>(() => {
+    if (typeof window === "undefined") return {};
+    try {
+      const s = localStorage.getItem("safeplay_chats_match_v1");
+      return s ? (JSON.parse(s) as Record<string, Array<{ de: string; texto: string; hora: string }>>) : {};
+    } catch {
+      return {};
+    }
+  });
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      localStorage.setItem("safeplay_chats_match_v1", JSON.stringify(chatsPorMatch));
+    } catch {}
+  }, [chatsPorMatch]);
+  const [misGustosPM, setMisGustosPM] = useState<string[]>(() => {
+    if (typeof window === "undefined") return ["Animales y mascotas 🐶", "Plazas tranquilas 🌳"];
+    try {
+      const s = localStorage.getItem("safeplay_mi_gustos_v1");
+      return s ? (JSON.parse(s) as string[]) : ["Animales y mascotas 🐶", "Plazas tranquilas 🌳"];
+    } catch {
+      return ["Animales y mascotas 🐶", "Plazas tranquilas 🌳"];
+    }
+  });
+  const [misValoresPM, setMisValoresPM] = useState<string[]>(() => {
+    if (typeof window === "undefined") return ["Crianza respetuosa", "Empatía y paciencia"];
+    try {
+      const s = localStorage.getItem("safeplay_mi_valores_v1");
+      return s ? (JSON.parse(s) as string[]) : ["Crianza respetuosa", "Empatía y paciencia"];
+    } catch {
+      return ["Crianza respetuosa", "Empatía y paciencia"];
+    }
+  });
   const [borradorChatMatch, setBorradorChatMatch] = useState<string>("");
   const [preguntaComunidad, setPreguntaComunidad] = useState<string>("");
   const [sugerenciaMejoraApp, setSugerenciaMejoraApp] = useState<string>("");
@@ -9728,12 +9761,51 @@ export default function SafePlayApp() {
             <div className="bg-gradient-to-r from-violet-50 to-cyan-50 border border-violet-200 rounded-2xl p-3 text-xs text-slate-700 flex items-center justify-between gap-2">
               <span className="flex items-center gap-1.5 font-semibold text-[#0F766E]">
                 <FileCheck2 className="w-4 h-4 text-teal-600 shrink-0" />
-                Avatar tipo iPhone · Teléfono desbloqueado solo al hacer Match
+                Avatar infantil · Chat privado en la app (sin exponer tu teléfono)
               </span>
               <span className="bg-white px-2.5 py-1 rounded-full font-bold text-[#FF5A5F] shadow-2xs shrink-0">
                 {matchesConfirmados.length} Matches
               </span>
             </div>
+
+            <PlayMatchExtra
+              supabase={supabase}
+              miNombre={nombreAdulto || usuarioCuenta || "Familia"}
+              miComuna={comunaFiltro && comunaFiltro !== "Todas" ? comunaFiltro : "Chile"}
+              misGustos={misGustosPM}
+              setMisGustos={setMisGustosPM}
+              misValores={misValoresPM}
+              setMisValores={setMisValoresPM}
+              onHacerMatchCercano={(fam: FamiliaCercanaGPS) => {
+                const nuevoPerfil: PerfilTinderFamiliar = {
+                  id: `gps-${fam.id}`,
+                  adulto: fam.alias,
+                  adultoIniciales: fam.alias.slice(0, 2).toUpperCase(),
+                  telefonoAdulto: "",
+                  nombreNino: "Peque cercano",
+                  edadNino: "Cerca por GPS",
+                  comuna: fam.comuna,
+                  condicion: "Familia verificada",
+                  resenaNino: `Se conectaron por GPS (~${fam.distanciaM} m). ¡Saluden por el chat privado dentro de SafePlay!`,
+                  gustos: fam.gustos,
+                  valores: fam.valores,
+                  avatarConfig: {
+                    fondo: "from-cyan-400 to-emerald-500",
+                    piel: "#F5CBA7",
+                    peloColor: "#4A2C2A",
+                    peinado: "corto",
+                    accesorio: "ninguno",
+                    expresion: "feliz",
+                  },
+                };
+                setMatchesConfirmados((prev) =>
+                  prev.some((m) => m.adulto === nuevoPerfil.adulto && m.comuna === nuevoPerfil.comuna)
+                    ? prev
+                    : [...prev, nuevoPerfil]
+                );
+                setUltimoMatchModal(nuevoPerfil);
+              }}
+            />
 
             {matchesConfirmados.length > 0 && (
               <div className="bg-white border border-rose-100 rounded-2xl p-3 space-y-2">
@@ -9766,8 +9838,8 @@ export default function SafePlayApp() {
                       {ultimoMatchModal.adulto} ({ultimoMatchModal.nombreNino},{" "}
                       {ultimoMatchModal.edadNino} · {ultimoMatchModal.comuna})
                     </p>
-                    <p className="text-xs font-bold mt-1 bg-black/20 inline-block px-2.5 py-1 rounded-lg">
-                      Teléfono verificado: {ultimoMatchModal.telefonoAdulto}
+                    <p className="text-[11px] font-bold mt-1 bg-black/20 inline-block px-2.5 py-1 rounded-lg">
+                      🔒 Chat privado en SafePlay · Tu teléfono nunca se comparte
                     </p>
                   </div>
                   <button
@@ -9852,26 +9924,9 @@ export default function SafePlayApp() {
                     </button>
                   </form>
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  <a
-                    href={`https://wa.me/${ultimoMatchModal.telefonoAdulto.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(
-                      `Hola ${ultimoMatchModal.adulto}, hicimos Match en SafePlay para coordinar una cita de juegos entre ${nombreHijo} y ${ultimoMatchModal.nombreNino}.`
-                    )}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl"
-                  >
-                    <MessageCircle className="w-3.5 h-3.5" />
-                    Escribir por WhatsApp
-                  </a>
-                  <a
-                    href={`tel:${ultimoMatchModal.telefonoAdulto.replace(/\s+/g, "")}`}
-                    className="inline-flex items-center gap-1.5 bg-white text-slate-900 text-xs font-bold px-3 py-1.5 rounded-xl"
-                  >
-                    <Phone className="w-3.5 h-3.5" />
-                    Llamar
-                  </a>
-                </div>
+                <p className="text-[11px] text-white/95 bg-black/15 rounded-xl px-3 py-1.5">
+                  🛡️ Por tu seguridad y la de tu hij@, toda la conversación queda dentro de SafePlay sin desbloquear teléfonos ni WhatsApp.
+                </p>
               </div>
             )}
 
