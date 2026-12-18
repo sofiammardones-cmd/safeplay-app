@@ -6803,12 +6803,15 @@ export default function SafePlayApp() {
         !matchedIds.has(p.id) &&
         !pasadosSet.has(p.id)
     );
-    // STRICT proximity: NEVER flash random comunas like Huechuraba when you're in Macul/Pucón!
-    if (comunaFiltro === "Todas" && !ignorarGpsPM) {
-      if (!gpsComunaPM) return [];
-      return base.filter(
-        (p) => p.comuna.toLowerCase().trim() === gpsComunaPM.toLowerCase().trim()
-      );
+    // True Google-Maps-style behavior: do NOT block other comunas — just place families in your
+    // current GPS comuna FIRST, while the Radar GPS alerts automatically by real distance (500 m - 3 km) anywhere in Chile!
+    if (comunaFiltro === "Todas" && gpsComunaPM) {
+      const target = gpsComunaPM.toLowerCase().trim();
+      return [...base].sort((a, b) => {
+        const aOk = a.comuna.toLowerCase().trim() === target ? 0 : 1;
+        const bOk = b.comuna.toLowerCase().trim() === target ? 0 : 1;
+        return aOk - bOk;
+      });
     }
     return base;
   }, [comunaFiltro, matchesConfirmados, perfilesPasadosIds, gpsComunaPM, ignorarGpsPM]);

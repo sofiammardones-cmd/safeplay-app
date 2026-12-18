@@ -153,6 +153,16 @@ export default function PlayMatchExtra({
   });
   const ultimoBeaconRef = useRef<number>(0);
   const ultimaGeoRef = useRef<string>("");
+  const ultimoBeaconPosRef = useRef<[number, number] | null>(null);
+  const [radioM, setRadioM] = useState<number>(() => {
+    if (typeof window === "undefined") return 1500;
+    try {
+      const s = Number(localStorage.getItem("safeplay_playmatch_radio_m") || "1500");
+      return [500, 1500, 3000].includes(s) ? s : 1500;
+    } catch {
+      return 1500;
+    }
+  });
 
   const toggleRadar = () => {
     const next = !radarActivo;
@@ -265,8 +275,12 @@ export default function PlayMatchExtra({
 
     const enviarBeacon = async () => {
       const ahora = Date.now();
-      if (ahora - ultimoBeaconRef.current < 120000) return; // every 2 min max
+      const movido =
+        !ultimoBeaconPosRef.current ||
+        haversineM(ultimoBeaconPosRef.current, miGPS) >= 200;
+      if (!movido && ahora - ultimoBeaconRef.current < 120000) return;
       ultimoBeaconRef.current = ahora;
+      ultimoBeaconPosRef.current = miGPS;
       // Round to 3 decimals (~110 m grid) so exact position is NEVER exposed
       const latR = Number(miGPS[0].toFixed(3));
       const lngR = Number(miGPS[1].toFixed(3));
@@ -307,7 +321,7 @@ export default function PlayMatchExtra({
           const otherAlias = m[1].trim();
           if (otherAlias.toLowerCase() === alias.toLowerCase()) return;
           const dist = haversineM(miGPS, [Number(m[2]), Number(m[3])]);
-          if (dist > 1500) return; // Only alert within 1.5 km
+          if (dist > radioM) return; // True moving GPS radius
           const key = `${otherAlias}-${m[2]}-${m[3]}`;
           if (mapa.has(key)) return;
           mapa.set(key, {
@@ -351,7 +365,7 @@ export default function PlayMatchExtra({
         } catch {}
       }
     };
-  }, [radarActivo, miGPS, supabase, miNombre, miComuna, misGustos, misValores]);
+  }, [radarActivo, miGPS, radioM, supabase, miNombre, miComuna, misGustos, misValores]);
 
   // First non-dismissed nearby family alert
   const sugeridaGPS = useMemo(() => {
@@ -425,6 +439,43 @@ export default function PlayMatchExtra({
               Mis gustos ({misGustos.length + misValores.length})
             </button>
           </div>
+        </div>
+
+        {/* Compact Google-Maps-style distance radius pills */}
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-100 text-[10px]">
+          <div className="flex items-center gap-1">
+            <span className="font-bold text-slate-500">Radio GPS:</span>
+            {[
+              { v: 500, label: "500 m" },
+              { v: 1500, label: "1,5 km" },
+              { v: 3000, label: "3 km" },
+            ].map((opt) => (
+              <button
+                key={opt.v}
+                type="button"
+                onClick={() => {
+                  setRadioM(opt.v);
+                  try {
+                    localStorage.setItem("safeplay_playmatch_radio_m", String(opt.v));
+                  } catch {}
+                }}
+                className={`px-2 py-0.5 rounded-full font-bold cursor-pointer transition ${
+                  radioM === opt.v
+                    ? "bg-[#0F766E] text-white"
+                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+          <span className="font-bold text-emerald-700">
+            {radarActivo
+              ? cercanas.length > 0
+                ? `${cercanas.length} ${cercanas.length === 1 ? "familia cerca" : "familias cerca"}`
+                : `Escaneando en ${radioM >= 1000 ? `${radioM / 1000} km` : `${radioM} m`}...`
+              : "Radar apagado"}
+          </span>
         </div>
 
         {/* Collapsible Interests & Family Values picker */}
