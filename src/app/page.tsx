@@ -7864,7 +7864,7 @@ export default function SafePlayApp() {
           </button>
         </div>
 
-        {/* PLAZAS, RANKING Y ALERTA EN TIEMPO REAL A SEGURIDAD CIUDADANA */}
+        {/* PLAZAS, RANKING Y REPORTE COMUNITARIO DE SEGURIDAD */}
         {pestana === "mapa" && (
           <section className="space-y-3">
             <div className="rounded-xl bg-emerald-50/90 border border-cyan-200 px-3 py-1.5 text-[11px] font-medium text-cyan-950">
@@ -7996,7 +7996,7 @@ export default function SafePlayApp() {
                       const data = await r.json();
                       if (data?.ok) {
                         setEstadoAlertaNacional(
-                          `Alerta enviada a ${data.conexion?.canalSeguridad || "Seguridad Ciudadana + Carabineros 133"} (Tel. ${data.conexion?.telefonoSeguridad || "1402"} / ${data.conexion?.telefonoCarabineros || "133"})`
+                          `Aviso comunitario publicado. Para despacho real llama o escribe a ${data.conexion?.canalSeguridad || "Seguridad Municipal / Carabineros 133"} (Tel. ${data.conexion?.telefonoSeguridad || "1402"} / ${data.conexion?.telefonoCarabineros || "133"})`
                         );
                       }
                     } catch {}
