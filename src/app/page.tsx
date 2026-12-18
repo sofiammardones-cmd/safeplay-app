@@ -5497,6 +5497,16 @@ export default function SafePlayApp() {
         .limit(150);
       if (!data) return;
       const ahoraMs = Date.now();
+      const votosMap: Record<string, { si: number; no: number }> = {};
+      data.forEach((r: Record<string, unknown>) => {
+        const pos = String(r.positivo || "");
+        const vm = pos.match(/^\[WAZE_VOTO:([^|]+)\|(si|no)\]$/);
+        if (!vm) return;
+        const rid = vm[1];
+        if (!votosMap[rid]) votosMap[rid] = { si: 0, no: 0 };
+        if (vm[2] === "si") votosMap[rid].si += 1;
+        else votosMap[rid].no += 1;
+      });
       const parsed: ReporteWaze[] = [];
       data.forEach((r: Record<string, unknown>) => {
         const pos = String(r.positivo || "");
@@ -5504,8 +5514,10 @@ export default function SafePlayApp() {
         if (!m) return;
         const ts = r.created_at ? new Date(String(r.created_at)).getTime() : 0;
         if (!ts || ahoraMs - ts > 2 * 60 * 60 * 1000) return;
+        const idStr = String(r.id);
+        const v = votosMap[idStr] || { si: 0, no: 0 };
         parsed.push({
-          id: String(r.id),
+          id: idStr,
           tipo: m[1] as TipoReporteWaze,
           lat: Number(m[2]),
           lng: Number(m[3]),
@@ -5513,6 +5525,8 @@ export default function SafePlayApp() {
           detalle: m[4] ? m[4].trim() : undefined,
           autor: String(r.autor || "Familia SafePlay"),
           timestamp: ts,
+          siCount: v.si,
+          noCount: v.no,
         });
       });
       setReportesWaze(parsed);
@@ -5536,6 +5550,21 @@ export default function SafePlayApp() {
           (payload) => {
             const r = (payload.new || {}) as Record<string, unknown>;
             const pos = String(r.positivo || "");
+            const vm = pos.match(/^\[WAZE_VOTO:([^|]+)\|(si|no)\]$/);
+            if (vm) {
+              setReportesWaze((prev) =>
+                prev.map((x) =>
+                  x.id === vm[1]
+                    ? {
+                        ...x,
+                        siCount: (x.siCount || 0) + (vm[2] === "si" ? 1 : 0),
+                        noCount: (x.noCount || 0) + (vm[2] === "no" ? 1 : 0),
+                      }
+                    : x
+                )
+              );
+              return;
+            }
             const m = pos.match(/^\[WAZE_PLAZA:([a-z_]+)\|(-?\d+(?:\.\d+)?)\|(-?\d+(?:\.\d+)?)\]\s*(.*)$/);
             if (!m) return;
             const ts = r.created_at ? new Date(String(r.created_at)).getTime() : Date.now();
@@ -5563,6 +5592,35 @@ export default function SafePlayApp() {
       }
     };
   }, [pestana]);
+
+  const votarReporteWaze = async (reporteId: string, voto: "si" | "no") => {
+    setReportesWaze((prev) =>
+      prev.map((r) =>
+        r.id === reporteId
+          ? {
+              ...r,
+              siCount: (r.siCount || 0) + (voto === "si" ? 1 : 0),
+              noCount: (r.noCount || 0) + (voto === "no" ? 1 : 0),
+            }
+          : r
+      )
+    );
+    try {
+      await supabase.from("resenas_reclamos").insert({
+        lugar_id: `waze-voto-${reporteId}`,
+        nombre_lugar: "Confirmación en vivo",
+        comuna: comunaFiltro && comunaFiltro !== "Todas" ? comunaFiltro : "Chile",
+        categoria: "plaza",
+        autor: nombreAdulto || usuarioCuenta || "Familia SafePlay",
+        edad_nino: "En vivo",
+        estrellas: voto === "si" ? 5 : 2,
+        positivo: `[WAZE_VOTO:${reporteId}|${voto}]`,
+        negativo: "Sin observaciones negativas.",
+        alertas_entorno: ["waze_voto", voto],
+        es_reclamo_formal: false,
+      });
+    } catch {}
+  };
 
   const publicarReporteWaze = async (payload: {
     tipo: TipoReporteWaze;
@@ -6022,7 +6080,7 @@ export default function SafePlayApp() {
 
         const dataResenasNormales = data.filter((r: Record<string, unknown>) => {
           const pos = String(r.positivo || "");
-          return !pos.startsWith("[ESTADO_VIVO:") && !pos.startsWith("[RESPUESTA_OFICIAL:") && !pos.startsWith("[WAZE_PLAZA:");
+          return !pos.startsWith("[ESTADO_VIVO:") && !pos.startsWith("[RESPUESTA_OFICIAL:") && !pos.startsWith("[WAZE_PLAZA:") && !pos.startsWith("[WAZE_VOTO:");
         });
 
         setResenasComunidad(
@@ -8336,6 +8394,7 @@ export default function SafePlayApp() {
               reportes={reportesWaze}
               comunaActiva={comunaFiltro}
               onNuevoReporte={publicarReporteWaze}
+              onVotarReporte={votarReporteWaze}
               onRefrescar={cargarReportesWaze}
             />
           </section>

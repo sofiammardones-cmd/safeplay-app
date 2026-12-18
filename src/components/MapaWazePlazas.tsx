@@ -44,6 +44,8 @@ export interface ReporteWaze {
   detalle?: string;
   autor: string;
   timestamp: number;
+  siCount?: number;
+  noCount?: number;
 }
 
 interface ResultadoBusqueda {
@@ -102,6 +104,7 @@ interface Props {
     comuna: string;
     detalle?: string;
   }) => Promise<void> | void;
+  onVotarReporte?: (reporteId: string, voto: "si" | "no") => Promise<void> | void;
   onRefrescar?: () => void;
 }
 
@@ -187,7 +190,7 @@ function crearMiniPinPOI(emoji: string, color: string) {
   });
 }
 
-export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte, onRefrescar }: Props) {
+export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte, onVotarReporte, onRefrescar }: Props) {
   const mapDivRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const layerReportesRef = useRef<L.LayerGroup | null>(null);
@@ -230,6 +233,25 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
   const [tipoSel, setTipoSel] = useState<TipoReporteWaze>("tranquila_familiar");
   const [detalleSel, setDetalleSel] = useState("");
   const [enviando, setEnviando] = useState(false);
+  const [alertaCercana, setAlertaCercana] = useState<{ rep: ReporteWaze; distM: number } | null>(null);
+  const [votosLocales, setVotosLocales] = useState<Record<string, "si" | "no">>(() => {
+    if (typeof window === "undefined") return {};
+    try {
+      return JSON.parse(localStorage.getItem("safeplay_waze_votos") || "{}");
+    } catch {
+      return {};
+    }
+  });
+
+  const registrarVoto = async (repId: string, voto: "si" | "no") => {
+    const next = { ...votosLocales, [repId]: voto };
+    setVotosLocales(next);
+    try {
+      localStorage.setItem("safeplay_waze_votos", JSON.stringify(next));
+    } catch {}
+    if (alertaCercana?.rep.id === repId) setAlertaCercana(null);
+    if (onVotarReporte) await onVotarReporte(repId, voto);
+  };
 
   useEffect(() => {
     seguirGPSRef.current = seguirGPS;
@@ -565,11 +587,27 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
     mapRef.current.fitBounds(line.getBounds(), { padding: [45, 45], maxZoom: 17 });
   }, [destino, rutas, modoRuta]);
 
+  // Detección automática por proximidad estilo Waze (<= 180 m): "¿Aún está aquí?"
+  useEffect(() => {
+    if (!miUbicacion || reportes.length === 0) return;
+    let mejor: { rep: ReporteWaze; distM: number } | null = null;
+    for (const rep of reportes) {
+      if (votosLocales[rep.id]) continue;
+      if ((rep.noCount || 0) >= 2 && (rep.noCount || 0) > (rep.siCount || 0)) continue;
+      const distM = haversineKm(miUbicacion, [rep.lat, rep.lng]) * 1000;
+      if (distM <= 180 && (!mejor || distM < mejor.distM)) {
+        mejor = { rep, distM: Math.round(distM) };
+      }
+    }
+    setAlertaCercana(mejor);
+  }, [miUbicacion, reportes, votosLocales]);
+
   // Render live report personita markers
   useEffect(() => {
     if (!layerReportesRef.current) return;
     layerReportesRef.current.clearLayers();
-    const filtrados = filtroTipo === "todos" ? reportes : reportes.filter((r) => r.tipo === filtroTipo);
+    const activos = reportes.filter((r) => !((r.noCount || 0) >= 2 && (r.noCount || 0) > (r.siCount || 0)));
+    const filtrados = filtroTipo === "todos" ? activos : activos.filter((r) => r.tipo === filtroTipo);
 
     filtrados.forEach((rep) => {
       const meta = CATALOGO_WAZE.find((c) => c.tipo === rep.tipo) || CATALOGO_WAZE[0];
@@ -581,7 +619,8 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
           <div style="font-weight:800;font-size:13px;color:#1E1B4B;">${meta.emoji} ${meta.label}</div>
           <div style="font-size:11px;color:#475569;margin-top:2px;">📍 ${rep.comuna || "Chile"} · ${tiempoHace(rep.timestamp)}</div>
           ${rep.detalle ? `<div style="font-size:11px;color:#0f172a;margin-top:4px;padding:4px 6px;background:#f1f5f9;border-radius:6px;">${rep.detalle.replace(/</g, "&lt;")}</div>` : ""}
-          <div style="font-size:10px;color:#64748b;margin-top:4px;">Reportado por ${rep.autor} · expira en 2 h</div>
+          <div style="font-size:10px;color:#0F766E;font-weight:700;margin-top:4px;">👍 ${rep.siCount || 0} confirman · 👎 ${rep.noCount || 0} dicen no</div>
+          <div style="font-size:10px;color:#64748b;margin-top:2px;">Reportado por ${rep.autor} · expira en 2 h</div>
         </div>
       `);
       marker.addTo(layerReportesRef.current!);
@@ -662,7 +701,8 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
   };
 
   const rutaActiva = rutas[modoRuta];
-  const filtrados = filtroTipo === "todos" ? reportes : reportes.filter((r) => r.tipo === filtroTipo);
+  const reportesActivos = reportes.filter((r) => !((r.noCount || 0) >= 2 && (r.noCount || 0) > (r.siCount || 0)));
+  const filtrados = filtroTipo === "todos" ? reportesActivos : reportesActivos.filter((r) => r.tipo === filtroTipo);
 
   return (
     <div className="space-y-2.5">
@@ -905,6 +945,59 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
         </button>
       </div>
 
+      {/* Aviso automático por proximidad estilo Waze: "¿Aún sigue aquí?" */}
+      {alertaCercana && (() => {
+        const meta = CATALOGO_WAZE.find((c) => c.tipo === alertaCercana.rep.tipo) || CATALOGO_WAZE[0];
+        return (
+          <div
+            className="rounded-3xl border-2 p-3.5 shadow-lg space-y-2.5 animate-pulse-once"
+            style={{ backgroundColor: meta.bg, borderColor: meta.color }}
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <span className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-xl border-2 shrink-0" style={{ borderColor: meta.color }}>
+                  {meta.emoji}
+                </span>
+                <div>
+                  <p className="text-[10px] font-extrabold uppercase tracking-wider" style={{ color: meta.color }}>
+                    Estás a ~{alertaCercana.distM} m · Confirmación en vivo
+                  </p>
+                  <h3 className="text-sm font-extrabold text-slate-900">
+                    ¿Aún hay {meta.label.toLowerCase()}?
+                  </h3>
+                  <p className="text-[11px] text-slate-600">
+                    {tiempoHace(alertaCercana.rep.timestamp)} · 👍 {alertaCercana.rep.siCount || 0} confirman · 👎 {alertaCercana.rep.noCount || 0} ya no
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setAlertaCercana(null)}
+                className="text-slate-500 hover:text-slate-800 p-1 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => registrarVoto(alertaCercana.rep.id, "si")}
+                className="rounded-2xl bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-extrabold py-2.5 cursor-pointer shadow-xs"
+              >
+                ✅ Sí, sigue aquí
+              </button>
+              <button
+                type="button"
+                onClick={() => registrarVoto(alertaCercana.rep.id, "no")}
+                className="rounded-2xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-300 text-xs font-extrabold py-2.5 cursor-pointer"
+              >
+                ❌ Ya no está
+              </button>
+            </div>
+          </div>
+        );
+      })()}
+
       {/* Metros cercanos detectados */}
       {metrosCercanos.length > 0 && (
         <div className="rounded-2xl bg-rose-50 border border-rose-200 px-3 py-2 space-y-1">
@@ -1051,11 +1144,40 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
                       <p className="text-[11px] text-slate-600 truncate">
                         📍 {rep.comuna} {rep.detalle ? `· ${rep.detalle}` : ""}
                       </p>
+                      <p className="text-[10px] font-bold text-[#0F766E] mt-0.5">
+                        👍 {rep.siCount || 0} confirman · 👎 {rep.noCount || 0} dicen no
+                      </p>
                     </div>
                   </div>
-                  <span className="text-[10px] font-extrabold text-slate-600 bg-white px-2 py-1 rounded-full shrink-0 border border-slate-200">
-                    {tiempoHace(rep.timestamp)}
-                  </span>
+                  <div className="flex flex-col items-end gap-1 shrink-0">
+                    <span className="text-[10px] font-extrabold text-slate-600 bg-white px-2 py-0.5 rounded-full border border-slate-200">
+                      {tiempoHace(rep.timestamp)}
+                    </span>
+                    <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                      <button
+                        type="button"
+                        onClick={() => registrarVoto(rep.id, "si")}
+                        className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full border cursor-pointer ${
+                          votosLocales[rep.id] === "si"
+                            ? "bg-[#0F766E] text-white border-[#0F766E]"
+                            : "bg-white text-emerald-700 border-emerald-200 hover:bg-emerald-50"
+                        }`}
+                      >
+                        Sigue
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => registrarVoto(rep.id, "no")}
+                        className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full border cursor-pointer ${
+                          votosLocales[rep.id] === "no"
+                            ? "bg-rose-600 text-white border-rose-600"
+                            : "bg-white text-rose-700 border-rose-200 hover:bg-rose-50"
+                        }`}
+                      >
+                        Ya no
+                      </button>
+                    </div>
+                  </div>
                 </button>
               );
             })}
