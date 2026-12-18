@@ -226,6 +226,8 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
   const [rutas, setRutas] = useState<Partial<Record<ModoRuta, RutaInfo>>>({});
   const [calculandoRuta, setCalculandoRuta] = useState(false);
   const [mostrarPasos, setMostrarPasos] = useState(false);
+  const [navegandoEnVivo, setNavegandoEnVivo] = useState(false);
+  const [pasoActualIdx, setPasoActualIdx] = useState(0);
 
   // Nearby POIs layers
   const [capasPOI, setCapasPOI] = useState({ comida: true, plazas: true, metro: true, ciclovia: false });
@@ -904,7 +906,7 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
                 <button
                   key={m}
                   type="button"
-                  onClick={() => setModoRuta(m)}
+                  onClick={() => { setModoRuta(m); setPasoActualIdx(0); }}
                   className={`py-2.5 px-0.5 transition cursor-pointer ${act ? "text-white" : "bg-white text-slate-800 hover:bg-slate-50"}`}
                   style={act ? { backgroundColor: col } : undefined}
                 >
@@ -947,24 +949,41 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
                 </ul>
               )}
               <div className="flex items-center justify-between gap-2 pt-1">
-                <a
-                  href={`https://www.google.com/maps/dir/?api=1&destination=${destino.coords[0]},${destino.coords[1]}&travelmode=${modoRuta === "pie" ? "walking" : modoRuta === "bici" ? "bicycling" : modoRuta === "auto" ? "driving" : "transit"}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-[10px] font-extrabold bg-[#1E1B4B] text-white px-2.5 py-1 rounded-lg"
-                >
-                  Abrir guía en Google Maps ↗
-                </a>
                 <button
                   type="button"
                   onClick={() => {
+                    const nextNav = !navegandoEnVivo;
+                    setNavegandoEnVivo(nextNav);
+                    if (nextNav) {
+                      setPasoActualIdx(0);
+                      setSeguirGPS(true);
+                      if (miUbicacion && mapRef.current) {
+                        mapRef.current.setView(miUbicacion, 17, { animate: true });
+                      } else if (mapRef.current) {
+                        mapRef.current.setView(rutaActiva.coords[0], 17, { animate: true });
+                      }
+                    }
+                  }}
+                  className={`text-[11px] font-extrabold px-3.5 py-1.5 rounded-xl cursor-pointer ${
+                    navegandoEnVivo
+                      ? "bg-[#0F766E] text-white"
+                      : "bg-[#1E1B4B] hover:bg-[#0F766E] text-white"
+                  }`}
+                >
+                  {navegandoEnVivo ? "● Navegando en vivo" : "▶ Iniciar ruta aquí"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setNavegandoEnVivo(false);
+                    setPasoActualIdx(0);
                     setDestino(null);
                     setRutas({});
                     setMostrarPasos(false);
                   }}
                   className="text-[10px] font-bold text-rose-600 cursor-pointer"
                 >
-                  ✕ Terminar ruta
+                  ✕ Terminar
                 </button>
               </div>
             </div>
@@ -975,7 +994,54 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
       {/* Mapa principal interactivo */}
       <div className="relative rounded-3xl overflow-hidden border border-emerald-200 shadow-sm bg-slate-100">
         <div ref={mapDivRef} className="w-full h-[420px] sm:h-[470px] z-0" />
-        <div className="absolute top-2.5 left-2.5 right-14 z-[400] flex flex-col gap-1 items-start pointer-events-none">
+        {navegandoEnVivo && rutaActiva && (
+          <div className="absolute top-2.5 left-2.5 right-2.5 z-[450] rounded-2xl bg-[#1E1B4B]/95 text-white p-3 shadow-xl border border-emerald-400/50 space-y-1.5">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <CornerUpRight className="w-6 h-6 text-[#34D399] shrink-0" />
+                <div className="min-w-0">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+                    {modoRuta === "pie" ? "🚶 A pie" : modoRuta === "bici" ? "🚲 Bicicleta" : modoRuta === "auto" ? "🚗 Auto" : "🚇 Metro"} · {rutaActiva.minutos} min ({rutaActiva.km} km)
+                  </p>
+                  <p className="text-xs font-extrabold leading-snug">
+                    {rutaActiva.pasos[pasoActualIdx] || rutaActiva.pasos[0] || "Sigue la línea trazada en el mapa"}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setNavegandoEnVivo(false)}
+                className="text-xs font-extrabold bg-white/15 hover:bg-white/25 px-2 py-1 rounded-lg cursor-pointer shrink-0"
+              >
+                ✕
+              </button>
+            </div>
+            {rutaActiva.pasos.length > 1 && (
+              <div className="flex items-center justify-between text-[10px] pt-0.5">
+                <button
+                  type="button"
+                  disabled={pasoActualIdx === 0}
+                  onClick={() => setPasoActualIdx((i) => Math.max(0, i - 1))}
+                  className="font-bold text-indigo-200 disabled:opacity-40 cursor-pointer"
+                >
+                  ← Paso anterior
+                </button>
+                <span className="text-indigo-200 font-semibold">
+                  Paso {pasoActualIdx + 1} de {rutaActiva.pasos.length}
+                </span>
+                <button
+                  type="button"
+                  disabled={pasoActualIdx >= rutaActiva.pasos.length - 1}
+                  onClick={() => setPasoActualIdx((i) => Math.min(rutaActiva.pasos.length - 1, i + 1))}
+                  className="font-extrabold text-emerald-300 disabled:opacity-40 cursor-pointer"
+                >
+                  Siguiente →
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+        <div className={`absolute ${navegandoEnVivo && rutaActiva ? "top-28" : "top-2.5"} left-2.5 right-14 z-[400] flex flex-col gap-1 items-start pointer-events-none`}>
           {lugarActualCercano && (
             <div
               className="pointer-events-auto text-white text-[11px] font-extrabold px-3 py-1.5 rounded-2xl shadow-lg inline-flex items-center gap-1.5"
