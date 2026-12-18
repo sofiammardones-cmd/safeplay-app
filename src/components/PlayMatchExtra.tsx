@@ -386,6 +386,28 @@ export default function PlayMatchExtra({
     setAlertaActiva(null);
   };
 
+  const activarEjemploGPS = () => {
+    const demo: FamiliaCercanaGPS = {
+      id: `demo-gps-${Date.now()}`,
+      alias: "Valentina (Ejemplo)",
+      comuna: miComuna && miComuna !== "Todas" ? miComuna : "Tu sector",
+      distanciaM: 250,
+      gustos: [
+        "Animales y mascotas 🐶",
+        "Plazas tranquilas 🌳",
+        "Picnics 🍎",
+        "Naturaleza y trekking 🌿",
+      ],
+      valores: [
+        "Crianza respetuosa",
+        "Empatía y paciencia",
+        "Amor por los animales",
+      ],
+      timestamp: Date.now(),
+    };
+    setAlertaActiva(demo);
+  };
+
   const responderSi = (fam: FamiliaCercanaGPS) => {
     const next = { ...descartadas, [fam.id]: true };
     setDescartadas(next);
@@ -469,13 +491,23 @@ export default function PlayMatchExtra({
               </button>
             ))}
           </div>
-          <span className="font-bold text-emerald-700">
-            {radarActivo
-              ? cercanas.length > 0
-                ? `${cercanas.length} ${cercanas.length === 1 ? "familia cerca" : "familias cerca"}`
-                : `Escaneando en ${radioM >= 1000 ? `${radioM / 1000} km` : `${radioM} m`}...`
-              : "Radar apagado"}
-          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={activarEjemploGPS}
+              className="px-2 py-0.5 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold cursor-pointer border border-amber-300"
+              title="Ver cómo funciona una alerta GPS de PlayMatch (marcha blanca)"
+            >
+              🎯 Probar ejemplo
+            </button>
+            <span className="font-bold text-emerald-700">
+              {radarActivo
+                ? cercanas.length > 0
+                  ? `${cercanas.length} ${cercanas.length === 1 ? "familia cerca" : "familias cerca"}`
+                  : `Escaneando en ${radioM >= 1000 ? `${radioM / 1000} km` : `${radioM} m`}...`
+                : "Radar apagado"}
+            </span>
+          </div>
         </div>
 
         {/* Collapsible Interests & Family Values picker */}
@@ -607,7 +639,7 @@ export default function PlayMatchExtra({
           <div className="flex items-start justify-between gap-2">
             <div>
               <p className="text-[11px] font-extrabold uppercase text-[#0F766E]">
-                📍 Familia cerca por GPS (~{alertaActiva.distanciaM} m)
+                {alertaActiva.id.startsWith("demo-") ? "🎯 Ejemplo de prueba (Marcha blanca) · " : "📍 "}Familia cerca por GPS (~{alertaActiva.distanciaM} m)
               </p>
               <h3 className="text-base font-extrabold text-slate-900">
                 {alertaActiva.alias} · {alertaActiva.comuna}

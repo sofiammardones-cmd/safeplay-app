@@ -10309,7 +10309,7 @@ export default function SafePlayApp() {
             ) : (
               <div className="bg-white rounded-2xl p-6 text-center space-y-3 border border-emerald-100">
                 <p className="text-xs text-slate-600 font-semibold">
-                  Aún no hay familias publicadas exactamente en <strong>{comunaFiltro}</strong>.
+                  {comunaFiltro === "Todas" ? "¡Ya viste o hiciste Match con todas las familias disponibles!" : (<>Aún no hay familias publicadas exactamente en <strong>{comunaFiltro}</strong>.</>)}
                 </p>
                 <button
                   type="button"
