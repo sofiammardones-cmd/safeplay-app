@@ -18,6 +18,7 @@ import {
   Trees,
   ArrowRight,
   CornerUpRight,
+  Car,
 } from "lucide-react";
 
 export type TipoReporteWaze =
@@ -33,7 +34,7 @@ export type TipoReporteWaze =
   | "ciclovia_mala"
   | "sin_ciclovia";
 
-export type ModoRuta = "pie" | "bici" | "metro";
+export type ModoRuta = "pie" | "bici" | "metro" | "auto";
 
 export interface ReporteWaze {
   id: string;
@@ -186,10 +187,10 @@ function crearIconoPersonita(emoji: string, color: string, label: string, esUsua
   });
 }
 
-function crearMiniPinPOI(emoji: string, color: string) {
+function crearMiniPinPOI(emoji: string) {
   return L.divIcon({
     className: "safeplay-waze-personita",
-    html: `<div style="width:26px;height:26px;border-radius:9999px;background:#fff;border:2px solid ${color};display:flex;align-items:center;justify-content:center;font-size:13px;box-shadow:0 2px 6px rgba(0,0,0,0.2);transform:translate(-50%,-50%);">${emoji}</div>`,
+    html: `<div style="font-size:21px;line-height:1;filter:drop-shadow(0 2px 3px rgba(15,23,42,0.35));transform:translate(-50%,-50%);">${emoji}</div>`,
     iconSize: [0, 0],
     iconAnchor: [0, 0],
   });
@@ -227,7 +228,7 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
   const [mostrarPasos, setMostrarPasos] = useState(false);
 
   // Nearby POIs layers
-  const [capasPOI, setCapasPOI] = useState({ comida: false, plazas: true, metro: true, ciclovia: false });
+  const [capasPOI, setCapasPOI] = useState({ comida: true, plazas: true, metro: true, ciclovia: false });
   const [cargandoPOI, setCargandoPOI] = useState(false);
   const [metrosCercanos, setMetrosCercanos] = useState<EstacionMetro[]>([]);
   const [poisDetectados, setPoisDetectados] = useState<Array<{ nombre: string; tipo: "metro" | "plaza" | "juego"; lat: number; lng: number }>>([]);
@@ -420,22 +421,23 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
           const distKm = haversineKm(centro, [lat, lng]);
           metrosEncontrados.push({ nombre, lat, lng, distKm });
           listaPoisProx.push({ nombre: nombre.startsWith("Metro") ? nombre : `Metro ${nombre}`, tipo: "metro", lat, lng });
-          const m = L.marker([lat, lng], { icon: crearMiniPinPOI("🚇", "#DC2626") });
+          const m = L.marker([lat, lng], { icon: crearMiniPinPOI("🚇") });
           m.bindPopup(`<b>🚇 Metro ${nombre}</b><br/><span style="font-size:11px;">A ${(distKm * 1000).toFixed(0)} m (${Math.max(1, Math.round(distKm * 13))} min a pie)</span>`);
           m.addTo(layerPOIsRef.current);
         } else if (tags.leisure === "playground") {
           listaPoisProx.push({ nombre, tipo: "juego", lat, lng });
-          const m = L.marker([lat, lng], { icon: crearMiniPinPOI("🛝", "#F97316") });
+          const m = L.marker([lat, lng], { icon: crearMiniPinPOI("🛝") });
           m.bindPopup(`<b>🛝 ${nombre}</b><br/><span style="font-size:11px;">Zona de juegos infantiles</span>`);
           m.addTo(layerPOIsRef.current);
         } else if (tags.leisure === "park") {
           listaPoisProx.push({ nombre, tipo: "plaza", lat, lng });
-          const m = L.marker([lat, lng], { icon: crearMiniPinPOI("🌳", "#0F766E") });
+          const m = L.marker([lat, lng], { icon: crearMiniPinPOI("🌳") });
           m.bindPopup(`<b>🌳 ${nombre}</b><br/><span style="font-size:11px;">Plaza / Parque</span>`);
           m.addTo(layerPOIsRef.current);
         } else if (tags.amenity) {
-          const m = L.marker([lat, lng], { icon: crearMiniPinPOI("🍽️", "#4F46E5") });
-          m.bindPopup(`<b>🍽️ ${nombre}</b><br/><span style="font-size:11px;">Local de comida / café</span>`);
+          const emComida = tags.amenity === "cafe" ? "☕" : tags.amenity === "fast_food" ? "🍔" : tags.amenity === "ice_cream" ? "🍦" : "🍽️";
+          const m = L.marker([lat, lng], { icon: crearMiniPinPOI(emComida) });
+          m.bindPopup(`<b>${emComida} ${nombre}</b><br/><span style="font-size:11px;">Local de comida / café</span>`);
           m.addTo(layerPOIsRef.current);
         }
       });
@@ -497,7 +499,7 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
 
     const nuevasRutas: Partial<Record<ModoRuta, RutaInfo>> = {};
 
-    const fetchOSRM = async (perfil: "foot" | "bike", modo: ModoRuta, velKmhFallback: number) => {
+    const fetchOSRM = async (perfil: "foot" | "bike" | "driving", modo: ModoRuta, velKmhFallback: number) => {
       try {
         const url = `https://router.project-osrm.org/route/v1/${perfil}/${origen[1]},${origen[0]};${destCoords[1]},${destCoords[0]}?overview=full&geometries=geojson&steps=true`;
         const res = await fetch(url);
@@ -532,6 +534,7 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
     await Promise.all([
       fetchOSRM("foot", "pie", 4.5),
       fetchOSRM("bike", "bici", 14),
+      fetchOSRM("driving", "auto", 30),
     ]);
 
     // Metro estimate using nearest subway stations to origin and destination
@@ -584,7 +587,7 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
     const activa = rutas[modoRuta];
     if (!activa) return;
 
-    const color = modoRuta === "pie" ? "#0F766E" : modoRuta === "bici" ? "#7C3AED" : "#DC2626";
+    const color = modoRuta === "pie" ? "#0F766E" : modoRuta === "bici" ? "#7C3AED" : modoRuta === "auto" ? "#1E1B4B" : "#DC2626";
     const line = L.polyline(activa.coords, {
       color,
       weight: 6,
@@ -892,24 +895,25 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
       {/* Barra comparadora de rutas estilo Waze (A pie / Bicicleta / Metro) */}
       {destino && (
         <div className="rounded-3xl bg-white border-2 border-[#0F766E] shadow-md overflow-hidden">
-          <div className="grid grid-cols-3 divide-x divide-slate-200 text-center">
-            {(["pie", "bici", "metro"] as ModoRuta[]).map((m) => {
+          <div className="grid grid-cols-4 divide-x divide-slate-200 text-center">
+            {(["pie", "bici", "metro", "auto"] as ModoRuta[]).map((m) => {
               const r = rutas[m];
               const act = modoRuta === m;
-              const col = m === "pie" ? "#0F766E" : m === "bici" ? "#7C3AED" : "#DC2626";
+              const col = m === "pie" ? "#0F766E" : m === "bici" ? "#7C3AED" : m === "auto" ? "#1E1B4B" : "#DC2626";
               return (
                 <button
                   key={m}
                   type="button"
                   onClick={() => setModoRuta(m)}
-                  className={`py-2.5 px-1 transition cursor-pointer ${act ? "text-white" : "bg-white text-slate-800 hover:bg-slate-50"}`}
+                  className={`py-2.5 px-0.5 transition cursor-pointer ${act ? "text-white" : "bg-white text-slate-800 hover:bg-slate-50"}`}
                   style={act ? { backgroundColor: col } : undefined}
                 >
-                  <div className="flex items-center justify-center gap-1 text-[11px] font-extrabold">
+                  <div className="flex items-center justify-center gap-1 text-[10px] font-extrabold">
                     {m === "pie" && <Footprints className="w-3.5 h-3.5" />}
                     {m === "bici" && <Bike className="w-3.5 h-3.5" />}
                     {m === "metro" && <TrainFront className="w-3.5 h-3.5" />}
-                    <span>{m === "pie" ? "A pie" : m === "bici" ? "Bici" : "Metro"}</span>
+                    {m === "auto" && <Car className="w-3.5 h-3.5" />}
+                    <span>{m === "pie" ? "Pie" : m === "bici" ? "Bici" : m === "auto" ? "Auto" : "Metro"}</span>
                   </div>
                   <p className="text-sm font-black mt-0.5">{calculandoRuta ? "..." : r ? `${r.minutos} min` : "—"}</p>
                   <p className={`text-[10px] ${act ? "text-white/90" : "text-slate-500"}`}>{r ? `${r.km} km` : ""}</p>
@@ -944,7 +948,7 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
               )}
               <div className="flex items-center justify-between gap-2 pt-1">
                 <a
-                  href={`https://www.google.com/maps/dir/?api=1&destination=${destino.coords[0]},${destino.coords[1]}&travelmode=${modoRuta === "pie" ? "walking" : modoRuta === "bici" ? "bicycling" : "transit"}`}
+                  href={`https://www.google.com/maps/dir/?api=1&destination=${destino.coords[0]},${destino.coords[1]}&travelmode=${modoRuta === "pie" ? "walking" : modoRuta === "bici" ? "bicycling" : modoRuta === "auto" ? "driving" : "transit"}`}
                   target="_blank"
                   rel="noreferrer"
                   className="text-[10px] font-extrabold bg-[#1E1B4B] text-white px-2.5 py-1 rounded-lg"
