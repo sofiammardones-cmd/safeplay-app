@@ -5486,7 +5486,22 @@ export default function SafePlayApp() {
   const [pinReporteInput, setPinReporteInput] = useState("");
   const [errorPinReporte, setErrorPinReporte] = useState("");
   const [comunaReporteMunicipal, setComunaReporteMunicipal] = useState<string>("Todas");
-  const [reportesWaze, setReportesWaze] = useState<ReporteWaze[]>([]);
+  const [reportesWaze, setReportesWaze] = useState<ReporteWaze[]>(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      const saved = localStorage.getItem("safeplay_waze_reportes_v1");
+      return saved ? (JSON.parse(saved) as ReporteWaze[]) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      localStorage.setItem("safeplay_waze_reportes_v1", JSON.stringify(reportesWaze));
+    } catch {}
+  }, [reportesWaze]);
 
   const cargarReportesWaze = async () => {
     try {
@@ -5527,7 +5542,22 @@ export default function SafePlayApp() {
           noCount: v.no,
         });
       });
-      setReportesWaze(parsed);
+      setReportesWaze((prev) => {
+        const mapById = new Map<string, ReporteWaze>();
+        parsed.forEach((pItem) => mapById.set(pItem.id, pItem));
+        prev.forEach((localItem) => {
+          if (localItem.id.startsWith("wz-")) {
+            const yaEnSB = parsed.some(
+              (sb) =>
+                sb.tipo === localItem.tipo &&
+                Math.abs(sb.lat - localItem.lat) < 0.0002 &&
+                Math.abs(sb.lng - localItem.lng) < 0.0002
+            );
+            if (!yaEnSB) mapById.set(localItem.id, localItem);
+          }
+        });
+        return Array.from(mapById.values()).sort((a, b) => b.timestamp - a.timestamp);
+      });
     } catch {}
   };
 
@@ -5639,20 +5669,29 @@ export default function SafePlayApp() {
       timestamp: Date.now(),
     };
     setReportesWaze((prev) => [nuevo, ...prev]);
+    const esRiesgo = ["gente_tomando", "plaza_sucia", "motochorros", "portonazo", "lanzaso", "robos"].includes(payload.tipo);
     try {
-      await supabase.from("resenas_reclamos").insert({
-        lugar_id: `waze-${payload.tipo}`,
-        nombre_lugar: "Tu plaza en tiempo real",
-        comuna: payload.comuna || "Chile",
-        categoria: "plaza",
-        autor,
-        edad_nino: "En vivo",
-        estrellas: payload.tipo === "gente_tomando" || payload.tipo === "plaza_sucia" ? 2 : 5,
-        positivo: `[WAZE_PLAZA:${payload.tipo}|${payload.lat}|${payload.lng}] ${payload.detalle || ""}`.trim(),
-        negativo: "Sin observaciones negativas.",
-        alertas_entorno: ["waze_plaza", payload.tipo],
-        es_reclamo_formal: payload.tipo === "gente_tomando",
-      });
+      const { data: insData, error: insErr } = await supabase
+        .from("resenas_reclamos")
+        .insert({
+          lugar_id: `waze-${payload.tipo}`,
+          nombre_lugar: "Tu plaza en tiempo real",
+          comuna: payload.comuna || "Chile",
+          categoria: "plaza",
+          autor,
+          edad_nino: "En vivo",
+          estrellas: esRiesgo ? 1 : 5,
+          positivo: `[WAZE_PLAZA:${payload.tipo}|${payload.lat}|${payload.lng}] ${payload.detalle || ""}`.trim(),
+          negativo: "Sin observaciones negativas.",
+          alertas_entorno: ["waze_plaza", payload.tipo],
+          es_reclamo_formal: esRiesgo,
+        })
+        .select("id")
+        .single();
+      if (!insErr && insData && insData.id !== undefined) {
+        const realId = String(insData.id);
+        setReportesWaze((prev) => prev.map((x) => (x.id === tempId ? { ...x, id: realId } : x)));
+      }
     } catch {}
   };
   const [respuestasOficiales, setRespuestasOficiales] = useState<Record<string, { autor: string; texto: string; fecha: string }>>({});

@@ -32,7 +32,13 @@ export type TipoReporteWaze =
   | "situacion_calle"
   | "ciclovia_ok"
   | "ciclovia_mala"
-  | "sin_ciclovia";
+  | "sin_ciclovia"
+  | "motochorros"
+  | "portonazo"
+  | "lanzaso"
+  | "robos"
+  | "plaza_perros"
+  | "sin_plaza_perros";
 
 export type ModoRuta = "pie" | "bici" | "metro" | "auto";
 
@@ -93,6 +99,12 @@ export const CATALOGO_WAZE: Array<{
   { tipo: "ciclovia_ok", label: "Ciclovía buena", short: "Ciclo OK", emoji: "🚲", color: "#059669", bg: "#ECFDF5", grupo: "ciclovia" },
   { tipo: "ciclovia_mala", label: "Ciclovía dañada", short: "Ciclo mala", emoji: "⚠️", color: "#D97706", bg: "#FEF3C7", grupo: "ciclovia" },
   { tipo: "sin_ciclovia", label: "Sin ciclovía", short: "Sin ciclo", emoji: "🚫", color: "#DC2626", bg: "#FEF2F2", grupo: "ciclovia" },
+  { tipo: "motochorros", label: "Motochorros", short: "Motochorros", emoji: "🏍️", color: "#991B1B", bg: "#FEE2E2", grupo: "seguridad" },
+  { tipo: "portonazo", label: "Portonazo", short: "Portonazo", emoji: "🚗", color: "#B91C1C", bg: "#FEE2E2", grupo: "seguridad" },
+  { tipo: "lanzaso", label: "Lanzaso", short: "Lanzaso", emoji: "🏃", color: "#DC2626", bg: "#FEF2F2", grupo: "seguridad" },
+  { tipo: "robos", label: "Robos", short: "Robos", emoji: "🚨", color: "#E11D48", bg: "#FFE4E6", grupo: "seguridad" },
+  { tipo: "plaza_perros", label: "Plaza de perros", short: "Con perros", emoji: "🐕", color: "#0F766E", bg: "#ECFDF5", grupo: "entorno" },
+  { tipo: "sin_plaza_perros", label: "Sin plaza de perros", short: "Sin perros", emoji: "🚫", color: "#475569", bg: "#F1F5F9", grupo: "entorno" },
 ];
 
 interface Props {
