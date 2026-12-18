@@ -5716,7 +5716,7 @@ export default function SafePlayApp() {
       } catch {}
       return next;
     });
-    const esRiesgo = ["gente_tomando", "plaza_sucia", "motochorros", "portonazo", "lanzaso", "robos"].includes(payload.tipo);
+    const esRiesgo = ["gente_tomando", "plaza_sucia", "motochorros", "portonazo", "lanzaso", "robos", "robo_telefono", "suciedad"].includes(payload.tipo);
     try {
       const { data: insData, error: insErr } = await supabase
         .from("resenas_reclamos")

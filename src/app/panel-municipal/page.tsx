@@ -35,6 +35,8 @@ const ETIQUETAS_TIPO: Record<string, string> = {
   portonazo: "Portonazo",
   lanzaso: "Lanzaso",
   robos: "Robos / asalto",
+  robo_telefono: "Robo de teléfono",
+  suciedad: "Suciedad / vidrios",
   gente_tomando: "Personas tomando / consumo",
   plaza_sucia: "Suciedad / basura",
   sit_calle: "Personas en situación de calle",

@@ -40,7 +40,9 @@ export type TipoReporteWaze =
   | "lanzaso"
   | "robos"
   | "plaza_perros"
-  | "sin_plaza_perros";
+  | "sin_plaza_perros"
+  | "robo_telefono"
+  | "suciedad";
 
 export type ModoRuta = "pie" | "bici" | "metro" | "auto";
 
@@ -210,6 +212,8 @@ export const CATALOGO_WAZE: Array<{
   { tipo: "robos", label: "Robos", short: "Robos", emoji: "🚨", color: "#E11D48", bg: "#FFE4E6", grupo: "seguridad" },
   { tipo: "plaza_perros", label: "Plaza de perros", short: "Con perros", emoji: "🐕", color: "#0F766E", bg: "#ECFDF5", grupo: "entorno" },
   { tipo: "sin_plaza_perros", label: "Sin plaza de perros", short: "Sin perros", emoji: "🚫", color: "#475569", bg: "#F1F5F9", grupo: "entorno" },
+  { tipo: "robo_telefono", label: "Robo de teléfono", short: "Robo cel.", emoji: "📱", color: "#BE123C", bg: "#FFE4E6", grupo: "seguridad" },
+  { tipo: "suciedad", label: "Suciedad / vidrios", short: "Suciedad", emoji: "🧹", color: "#92400E", bg: "#FEF3C7", grupo: "limpieza" },
 ];
 
 interface Props {
