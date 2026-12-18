@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import L from "leaflet";
-import { MapPin, Navigation, RefreshCw, Plus, X, Clock } from "lucide-react";
+import { MapPin, Navigation, RefreshCw, Plus, X, Clock, LocateFixed } from "lucide-react";
 
 export type TipoReporteWaze =
   | "tranquila_familiar"
@@ -99,17 +99,17 @@ function tiempoHace(ts: number): string {
 
 function crearIconoPersonita(emoji: string, color: string, label: string, esUsuario = false) {
   const ring = esUsuario
-    ? `<span style="position:absolute;inset:-6px;border-radius:9999px;border:3px solid ${color};opacity:0.45;animation:sp-pulse 1.8s infinite;"></span>`
+    ? `<span style="position:absolute;inset:-7px;border-radius:9999px;border:3px solid ${color};opacity:0.55;animation:sp-pulse 1.5s infinite;"></span>`
     : `<span style="position:absolute;inset:-4px;border-radius:9999px;border:2px solid ${color};opacity:0.35;animation:sp-pulse 2.6s infinite;"></span>`;
   return L.divIcon({
     className: "safeplay-waze-personita",
     html: `
       <div style="position:relative;display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-88%);">
-        <div style="position:relative;width:36px;height:36px;border-radius:9999px;background:#ffffff;border:3px solid ${color};box-shadow:0 6px 14px rgba(15,23,42,0.22);display:flex;align-items:center;justify-content:center;font-size:18px;line-height:1;">
+        <div style="position:relative;width:${esUsuario ? 42 : 36}px;height:${esUsuario ? 42 : 36}px;border-radius:9999px;background:#ffffff;border:3px solid ${color};box-shadow:0 6px 14px rgba(15,23,42,0.25);display:flex;align-items:center;justify-content:center;font-size:${esUsuario ? 21 : 18}px;line-height:1;">
           ${ring}
           <span>${emoji}</span>
         </div>
-        <div style="margin-top:2px;background:${color};color:#fff;font-size:9px;font-weight:800;padding:1px 6px;border-radius:9999px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.2);">
+        <div style="margin-top:2px;background:${color};color:#fff;font-size:9px;font-weight:800;padding:1px 6px;border-radius:9999px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.22);">
           ${label}
         </div>
         <div style="width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid ${color};margin-top:-1px;"></div>
@@ -125,16 +125,27 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
   const mapRef = useRef<L.Map | null>(null);
   const layerRef = useRef<L.LayerGroup | null>(null);
   const userMarkerRef = useRef<L.Marker | null>(null);
+  const accuracyCircleRef = useRef<L.Circle | null>(null);
   const pendingMarkerRef = useRef<L.Marker | null>(null);
+  const watchIdRef = useRef<number | null>(null);
+  const primerFixRef = useRef<boolean>(false);
+  const seguirGPSRef = useRef<boolean>(true);
 
   const [filtroTipo, setFiltroTipo] = useState<string>("todos");
   const [miUbicacion, setMiUbicacion] = useState<[number, number] | null>(null);
+  const [precisionGps, setPrecisionGps] = useState<number | null>(null);
+  const [seguirGPS, setSeguirGPS] = useState<boolean>(true);
+  const [estadoGps, setEstadoGps] = useState<"conectando" | "activo" | "denegado" | "no_soportado">("conectando");
   const [puntoElegido, setPuntoElegido] = useState<[number, number] | null>(null);
   const [mostrarPanelReporte, setMostrarPanelReporte] = useState(false);
   const [tipoSel, setTipoSel] = useState<TipoReporteWaze>("tranquila_familiar");
   const [detalleSel, setDetalleSel] = useState("");
   const [enviando, setEnviando] = useState(false);
-  const [avisoGps, setAvisoGps] = useState("");
+
+  // Sync ref for watchPosition callback
+  useEffect(() => {
+    seguirGPSRef.current = seguirGPS;
+  }, [seguirGPS]);
 
   // Inject pulsing keyframe once
   useEffect(() => {
@@ -144,20 +155,20 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
     style.id = "sp-waze-style";
     style.innerHTML = `
       @keyframes sp-pulse {
-        0% { transform: scale(0.95); opacity: 0.65; }
-        70% { transform: scale(1.4); opacity: 0; }
-        100% { transform: scale(1.4); opacity: 0; }
+        0% { transform: scale(0.95); opacity: 0.7; }
+        70% { transform: scale(1.45); opacity: 0; }
+        100% { transform: scale(1.45); opacity: 0; }
       }
       .safeplay-waze-personita { background: transparent !important; border: none !important; }
     `;
     document.head.appendChild(style);
   }, []);
 
-  // Init Leaflet map once
+  // Init Leaflet map once (starts closer instead of tiny far Chile)
   useEffect(() => {
     if (!mapDivRef.current || mapRef.current) return;
-    const inicio = COORDS_CHILE_WAZE[comunaActiva] || COORDS_CHILE_WAZE.Todas;
-    const zoomInicial = comunaActiva && comunaActiva !== "Todas" ? 13 : 5;
+    const inicio = COORDS_CHILE_WAZE[comunaActiva] || COORDS_CHILE_WAZE.Santiago;
+    const zoomInicial = 15;
 
     const map = L.map(mapDivRef.current, {
       center: inicio,
@@ -172,6 +183,11 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
 
     layerRef.current = L.layerGroup().addTo(map);
 
+    // If user drags map manually, pause follow mode so they can explore freely
+    map.on("dragstart", () => {
+      setSeguirGPS(false);
+    });
+
     map.on("click", (e: L.LeafletMouseEvent) => {
       const coords: [number, number] = [e.latlng.lat, e.latlng.lng];
       setPuntoElegido(coords);
@@ -185,13 +201,56 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
     };
   }, []);
 
-  // Center map when comuna changes (if user hasn't locked GPS)
-  useEffect(() => {
-    if (!mapRef.current || miUbicacion) return;
-    if (comunaActiva && COORDS_CHILE_WAZE[comunaActiva]) {
-      mapRef.current.setView(COORDS_CHILE_WAZE[comunaActiva], comunaActiva === "Todas" ? 5 : 13, { animate: true });
+  // Auto-start CONTINUOUS GPS tracking (watchPosition) like Waze!
+  const iniciarSeguimientoGPS = () => {
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      setEstadoGps("no_soportado");
+      return;
     }
-  }, [comunaActiva, miUbicacion]);
+    if (watchIdRef.current !== null) {
+      navigator.geolocation.clearWatch(watchIdRef.current);
+      watchIdRef.current = null;
+    }
+    setEstadoGps("conectando");
+    setSeguirGPS(true);
+    watchIdRef.current = navigator.geolocation.watchPosition(
+      (pos) => {
+        const coords: [number, number] = [pos.coords.latitude, pos.coords.longitude];
+        setMiUbicacion(coords);
+        setPrecisionGps(Math.round(pos.coords.accuracy || 0));
+        setEstadoGps("activo");
+
+        if (mapRef.current && seguirGPSRef.current) {
+          if (!primerFixRef.current) {
+            primerFixRef.current = true;
+            // First GPS lock: zoom right into street/plaza level like Waze!
+            mapRef.current.setView(coords, 17, { animate: true });
+          } else {
+            // Subsequent movements while walking: glide smoothly with the user
+            mapRef.current.panTo(coords, { animate: true, duration: 0.6 });
+          }
+        }
+      },
+      () => {
+        setEstadoGps("denegado");
+      },
+      {
+        enableHighAccuracy: true,
+        maximumAge: 3000,
+        timeout: 12000,
+      }
+    );
+  };
+
+  useEffect(() => {
+    iniciarSeguimientoGPS();
+    return () => {
+      if (watchIdRef.current !== null && typeof navigator !== "undefined" && navigator.geolocation) {
+        navigator.geolocation.clearWatch(watchIdRef.current);
+        watchIdRef.current = null;
+      }
+    };
+  }, []);
 
   // Render live report personita markers
   useEffect(() => {
@@ -216,18 +275,34 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
     });
   }, [reportes, filtroTipo]);
 
-  // Render user avatar ("mini personita")
+  // Render user avatar ("mini personita") + accuracy circle moving in real time
   useEffect(() => {
     if (!mapRef.current) return;
-    if (userMarkerRef.current) {
-      userMarkerRef.current.remove();
-      userMarkerRef.current = null;
-    }
     if (!miUbicacion) return;
-    userMarkerRef.current = L.marker(miUbicacion, {
-      icon: crearIconoPersonita("🧒", "#0F766E", "Tú", true),
-    }).addTo(mapRef.current);
-  }, [miUbicacion]);
+
+    if (!userMarkerRef.current) {
+      userMarkerRef.current = L.marker(miUbicacion, {
+        icon: crearIconoPersonita("🧒", "#0F766E", "Tú (GPS)", true),
+        zIndexOffset: 1000,
+      }).addTo(mapRef.current);
+    } else {
+      userMarkerRef.current.setLatLng(miUbicacion);
+    }
+
+    const radio = precisionGps && precisionGps > 5 && precisionGps < 200 ? precisionGps : 25;
+    if (!accuracyCircleRef.current) {
+      accuracyCircleRef.current = L.circle(miUbicacion, {
+        radius: radio,
+        color: "#0F766E",
+        fillColor: "#10B981",
+        fillOpacity: 0.14,
+        weight: 1.5,
+      }).addTo(mapRef.current);
+    } else {
+      accuracyCircleRef.current.setLatLng(miUbicacion);
+      accuracyCircleRef.current.setRadius(radio);
+    }
+  }, [miUbicacion, precisionGps]);
 
   // Render selected pin preview
   useEffect(() => {
@@ -243,29 +318,22 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
     }).addTo(mapRef.current);
   }, [puntoElegido, mostrarPanelReporte, tipoSel]);
 
-  const usarMiGPS = () => {
-    if (typeof navigator === "undefined" || !navigator.geolocation) {
-      setAvisoGps("Tu navegador no permite GPS. Toca directamente en el mapa para elegir tu plaza.");
-      return;
+  const recentrarEnMi = () => {
+    setSeguirGPS(true);
+    if (miUbicacion && mapRef.current) {
+      mapRef.current.setView(miUbicacion, 17, { animate: true });
+    } else {
+      iniciarSeguimientoGPS();
     }
-    setAvisoGps("Buscando tu ubicación...");
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const coords: [number, number] = [pos.coords.latitude, pos.coords.longitude];
-        setMiUbicacion(coords);
-        setPuntoElegido(coords);
-        setAvisoGps("");
-        if (mapRef.current) mapRef.current.setView(coords, 15, { animate: true });
-      },
-      () => {
-        setAvisoGps("No se pudo obtener el GPS. Puedes tocar cualquier punto del mapa para reportar.");
-      },
-      { enableHighAccuracy: true, timeout: 8000 }
-    );
   };
 
   const confirmarReporte = async () => {
-    const target = puntoElegido || miUbicacion || (mapRef.current ? [mapRef.current.getCenter().lat, mapRef.current.getCenter().lng] as [number, number] : [-33.4489, -70.6693]);
+    const target =
+      puntoElegido ||
+      miUbicacion ||
+      (mapRef.current
+        ? ([mapRef.current.getCenter().lat, mapRef.current.getCenter().lng] as [number, number])
+        : [-33.4489, -70.6693]);
     setEnviando(true);
     try {
       await onNuevoReporte({
@@ -278,7 +346,7 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
       setDetalleSel("");
       setMostrarPanelReporte(false);
       setPuntoElegido(null);
-      if (mapRef.current) mapRef.current.setView(target, Math.max(mapRef.current.getZoom(), 14), { animate: true });
+      if (mapRef.current) mapRef.current.setView(target, Math.max(mapRef.current.getZoom(), 16), { animate: true });
     } finally {
       setEnviando(false);
     }
@@ -293,32 +361,48 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <p className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300">
-              Mapa comunitario · todo Chile
+              GPS en vivo · todo Chile
             </p>
             <h2 className="text-base font-extrabold leading-tight">
               🧍 Tu plaza en tiempo real
             </h2>
           </div>
-          <span className="text-[11px] font-extrabold bg-[#0F766E] px-2.5 py-1 rounded-full">
-            {reportes.length} aviso{reportes.length === 1 ? "" : "s"} activo{reportes.length === 1 ? "" : "s"}
+          <span
+            className={`text-[11px] font-extrabold px-2.5 py-1 rounded-full inline-flex items-center gap-1 ${
+              estadoGps === "activo"
+                ? "bg-[#10B981] text-white"
+                : estadoGps === "conectando"
+                ? "bg-amber-500 text-white"
+                : "bg-rose-600 text-white"
+            }`}
+          >
+            {estadoGps === "activo"
+              ? seguirGPS
+                ? "● GPS siguiéndote"
+                : "● GPS activo"
+              : estadoGps === "conectando"
+              ? "◌ Conectando GPS..."
+              : "⚠ Activa el GPS"}
           </span>
         </div>
         <p className="text-xs text-indigo-100 leading-snug">
-          Igual que Waze, pero con <strong>mini personitas</strong>. Toca cualquier punto del mapa o usa tu GPS para avisar cómo está una plaza ahora (los avisos expiran en 2 horas).
+          Igual que Waze: tu <strong>mini personita se mueve contigo mientras caminas</strong> y se acerca a nivel de calle para identificar cada plaza. Toca el mapa o usa <strong>Alertar aquí</strong> para avisar al instante (expira en 2 h).
         </p>
         <div className="flex flex-wrap gap-2 pt-1">
           <button
             type="button"
-            onClick={usarMiGPS}
+            onClick={recentrarEnMi}
             className="text-xs font-extrabold bg-white text-[#1E1B4B] hover:bg-emerald-50 px-3 py-1.5 rounded-xl inline-flex items-center gap-1.5 cursor-pointer"
           >
-            <Navigation className="w-3.5 h-3.5 text-[#0F766E]" />
-            Mi ubicación
+            <LocateFixed className="w-3.5 h-3.5 text-[#0F766E]" />
+            Centrar en mí
           </button>
           <button
             type="button"
             onClick={() => {
-              if (!puntoElegido && mapRef.current) {
+              if (miUbicacion) {
+                setPuntoElegido(miUbicacion);
+              } else if (mapRef.current) {
                 const c = mapRef.current.getCenter();
                 setPuntoElegido([c.lat, c.lng]);
               }
@@ -327,12 +411,13 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
             className="text-xs font-extrabold bg-[#F97316] hover:bg-orange-600 text-white px-3.5 py-1.5 rounded-xl inline-flex items-center gap-1.5 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
-            Reportar ahora
+            Alertar aquí
           </button>
           <button
             type="button"
             onClick={() => {
-              if (mapRef.current) mapRef.current.setView([-35.6751, -71.543], 4, { animate: true });
+              setSeguirGPS(false);
+              if (mapRef.current) mapRef.current.setView([-35.6751, -71.543], 5, { animate: true });
             }}
             className="text-xs font-bold bg-white/15 hover:bg-white/25 text-white px-3 py-1.5 rounded-xl inline-flex items-center gap-1 cursor-pointer"
           >
@@ -349,7 +434,16 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
             </button>
           )}
         </div>
-        {avisoGps && <p className="text-[11px] text-amber-200 font-semibold">{avisoGps}</p>}
+        {estadoGps === "denegado" && (
+          <p className="text-[11px] text-amber-200 font-semibold">
+            Para que la app camine contigo, permite la ubicación en tu navegador (ícono de candado junto a `safeplay.cl` → Ubicación → Permitir) y toca <strong>Centrar en mí</strong>.
+          </p>
+        )}
+        {estadoGps === "no_soportado" && (
+          <p className="text-[11px] text-amber-200 font-semibold">
+            Tu navegador no soporta GPS en vivo. Puedes mover el mapa y tocar cualquier plaza para reportar.
+          </p>
+        )}
       </div>
 
       {/* Filtros rápidos de mini personitas */}
@@ -387,12 +481,42 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
         })}
       </div>
 
-      {/* Mapa interactivo Leaflet */}
+      {/* Mapa interactivo Leaflet tipo Waze */}
       <div className="relative rounded-3xl overflow-hidden border border-emerald-200 shadow-sm bg-slate-100">
-        <div ref={mapDivRef} className="w-full h-[380px] sm:h-[430px] z-0" />
+        <div ref={mapDivRef} className="w-full h-[430px] sm:h-[480px] z-0" />
         <div className="absolute top-2.5 left-2.5 z-[400] bg-white/95 backdrop-blur-xs border border-emerald-200 rounded-xl px-2.5 py-1 text-[10px] font-extrabold text-[#1E1B4B] shadow-xs">
-          Toca el mapa para poner una mini personita
+          {estadoGps === "activo"
+            ? precisionGps
+              ? `GPS en vivo (±${precisionGps} m)`
+              : "GPS en vivo"
+            : "Toca el mapa para poner una alerta"}
         </div>
+        {!seguirGPS && estadoGps === "activo" && (
+          <button
+            type="button"
+            onClick={recentrarEnMi}
+            className="absolute bottom-3 left-3 z-[400] bg-[#1E1B4B] hover:bg-[#0F766E] text-white text-[11px] font-extrabold px-3 py-2 rounded-full shadow-lg inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <Navigation className="w-3.5 h-3.5" />
+            Volver a seguirme
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={() => {
+            if (miUbicacion) {
+              setPuntoElegido(miUbicacion);
+            } else if (mapRef.current) {
+              const c = mapRef.current.getCenter();
+              setPuntoElegido([c.lat, c.lng]);
+            }
+            setMostrarPanelReporte(true);
+          }}
+          className="absolute bottom-3 right-3 z-[400] bg-[#F97316] hover:bg-orange-600 text-white text-xs font-extrabold px-4 py-2.5 rounded-full shadow-lg inline-flex items-center gap-1.5 cursor-pointer"
+        >
+          <Plus className="w-4 h-4" />
+          Alertar
+        </button>
       </div>
 
       {/* Panel flotante para reportar */}
@@ -469,7 +593,7 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
         </div>
         {filtrados.length === 0 ? (
           <div className="rounded-2xl bg-[#F4F8F6] border border-dashed border-emerald-200 p-4 text-center text-xs text-slate-600">
-            Aún no hay avisos en vivo en las últimas 2 horas. <strong>Toca el mapa o "Reportar ahora"</strong> para poner la primera mini personita de Chile.
+            Aún no hay avisos en vivo en las últimas 2 horas. <strong>Toca el botón "Alertar"</strong> para poner la primera mini personita en tu ubicación.
           </div>
         ) : (
           <div className="space-y-2">
@@ -480,7 +604,8 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
                   key={rep.id}
                   type="button"
                   onClick={() => {
-                    if (mapRef.current) mapRef.current.setView([rep.lat, rep.lng], 16, { animate: true });
+                    setSeguirGPS(false);
+                    if (mapRef.current) mapRef.current.setView([rep.lat, rep.lng], 17, { animate: true });
                   }}
                   className="w-full text-left rounded-2xl border p-2.5 flex items-center justify-between gap-2.5 hover:shadow-xs transition cursor-pointer"
                   style={{ backgroundColor: meta.bg, borderColor: `${meta.color}40` }}
