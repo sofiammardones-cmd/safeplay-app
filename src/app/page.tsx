@@ -5071,6 +5071,46 @@ async function validarSoloAntecedentesSinApv(
     if (letrasVisibles > 250 && !esAntecedentesOficial) {
       return { ok: false, motivo: "Subir solo papel de antecedentes" };
     }
+
+    // Lectura automática local (sin guardar ni enviar el PDF): verificar si registra o no anotaciones
+    const norm = texto
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+
+    const diceSinAnotaciones =
+      norm.includes("sin anotaciones") ||
+      norm.includes("no registra anotaciones") ||
+      norm.includes("no tiene anotaciones") ||
+      norm.includes("no registra condenas") ||
+      norm.includes("sin antecedentes");
+
+    const diceConAnotaciones =
+      !diceSinAnotaciones &&
+      (norm.includes("registra anotaciones") ||
+        norm.includes("registra condenas") ||
+        norm.includes("anotaciones penales") ||
+        norm.includes("sentencia condenatoria") ||
+        norm.includes("inhabilitacion absoluta") ||
+        norm.includes("inhabilitacion perpetua") ||
+        norm.includes("presidio") ||
+        norm.includes("reclusion") ||
+        norm.includes("causa ruc") ||
+        norm.includes("delito de"));
+
+    if (diceConAnotaciones) {
+      return {
+        ok: false,
+        motivo: "Cuenta bloqueada: el certificado registra anotaciones. SafePlay solo permite cuentas con antecedentes limpios.",
+      };
+    }
+
+    if (letrasVisibles > 120 && esAntecedentesOficial && !diceSinAnotaciones) {
+      return {
+        ok: false,
+        motivo: "No pudimos confirmar 'Sin anotaciones' en el PDF. Sube el certificado original descargado del Registro Civil.",
+      };
+    }
   } else if (!file.type.startsWith("image/") || file.size < 5000) {
     return { ok: false, motivo: "Subir solo papel de antecedentes" };
   }
