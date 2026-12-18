@@ -7866,12 +7866,10 @@ export default function SafePlayApp() {
             <div className="bg-white rounded-2xl p-4 border-2 border-rose-200 space-y-3 shadow-xs">
               <div className="flex items-center gap-2 text-[#FF5A5F] font-extrabold text-sm">
                 <Siren className="w-5 h-5" />
-                Alerta en Tiempo Real a Seguridad Ciudadana Comunal
+                Reporte Comunitario de Seguridad en Plazas
               </div>
               <p className="text-xs text-slate-600">
-                Reporta situaciones graves en cualquier plaza de Santiago (personas tomando,
-                asaltos, situación de calle, vendedores ambulantes o juegos dañados). SafePlay
-                despacha ubicación GPS a la central municipal y habilita llamada directa.
+                Avisa a la comunidad de SafePlay si ves situaciones de riesgo en cualquier plaza de Chile (personas tomando, asaltos, situación de calle, vendedores ambulantes o juegos dañados). Te generamos el reporte listo con ubicación para llamar o escribir a Seguridad Municipal o Carabineros (133).
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -7959,7 +7957,7 @@ export default function SafePlayApp() {
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#FF5A5F] hover:bg-rose-600 text-white text-xs font-extrabold px-4 py-2.5 rounded-xl cursor-pointer shadow"
               >
                 <Radio className="w-4 h-4" />
-                Enviar alerta GPS a Seguridad Municipal
+                Publicar aviso comunitario y reportar
               </button>
 
               {despachoAlerta && (
