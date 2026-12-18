@@ -345,7 +345,28 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
   const [mostrarPasos, setMostrarPasos] = useState(false);
   const [navegandoEnVivo, setNavegandoEnVivo] = useState(false);
   const [pasoActualIdx, setPasoActualIdx] = useState(0);
-  const [vozActiva, setVozActiva] = useState(true);
+  const [vozActiva, setVozActiva] = useState<boolean>(() => {
+    if (typeof window === "undefined") return true;
+    try {
+      const saved = localStorage.getItem("safeplay_waze_voz");
+      return saved === null ? true : saved === "true";
+    } catch {
+      return true;
+    }
+  });
+
+  const alternarVoz = () => {
+    const nextV = !vozActiva;
+    setVozActiva(nextV);
+    try {
+      localStorage.setItem("safeplay_waze_voz", String(nextV));
+    } catch {}
+    if (!nextV && typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    } else if (nextV && navegandoEnVivo && rutaActiva?.pasos?.[pasoActualIdx]) {
+      hablarEspanol(rutaActiva.pasos[pasoActualIdx]);
+    }
+  };
   const alertasVozDichasRef = useRef<Record<string, boolean>>({});
 
   // Nearby POIs layers
@@ -1196,12 +1217,7 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
               <div className="flex items-center gap-1 shrink-0">
                 <button
                   type="button"
-                  onClick={() => {
-                    const nextV = !vozActiva;
-                    setVozActiva(nextV);
-                    if (nextV && rutaActiva?.pasos?.[pasoActualIdx]) hablarEspanol(rutaActiva.pasos[pasoActualIdx]);
-                    if (!nextV && typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
-                  }}
+                  onClick={alternarVoz}
                   className="text-xs font-extrabold bg-white/15 hover:bg-white/25 p-1.5 rounded-lg cursor-pointer"
                   title={vozActiva ? "Silenciar voz" : "Activar voz"}
                 >
@@ -1275,6 +1291,19 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
           >
             <LocateFixed className="w-3.5 h-3.5" />
             {seguirGPS ? "Siguiéndote" : "Centrar"}
+          </button>
+          <button
+            type="button"
+            onClick={alternarVoz}
+            className={`text-[11px] font-extrabold px-2.5 py-2 rounded-full shadow-lg inline-flex items-center gap-1 cursor-pointer border ${
+              vozActiva
+                ? "bg-white text-[#0F766E] border-emerald-200"
+                : "bg-slate-800 text-slate-200 border-slate-700"
+            }`}
+            title={vozActiva ? "Desactivar voz del mapa" : "Activar voz del mapa"}
+          >
+            {vozActiva ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+            <span>{vozActiva ? "Voz" : "Sin sonido"}</span>
           </button>
           {onRefrescar && (
             <button
