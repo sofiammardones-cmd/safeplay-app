@@ -6791,6 +6791,56 @@ export default function SafePlayApp() {
 
   const perfilActual = perfilesFiltrados.length > 0 ? perfilesFiltrados[0] : null;
 
+  const reproducirBravoPlayMatch = () => {
+    if (typeof window === "undefined") return;
+    try {
+      if (localStorage.getItem("safeplay_sonido_match") === "false") return;
+    } catch {}
+    // 1. Cheerful sparkle chime (Web Audio API: C5 - E5 - G5 - C6)
+    try {
+      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (AudioCtx) {
+        const ctx = new AudioCtx();
+        const notas = [523.25, 659.25, 783.99, 1046.5];
+        notas.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.085);
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.085);
+          gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + i * 0.085 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.085 + 0.38);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.085);
+          osc.stop(ctx.currentTime + i * 0.085 + 0.4);
+        });
+      }
+    } catch {}
+    // 2. Cheerful Spanish voice: "¡Bravo, PlayMatch!"
+    try {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance("¡Bravo, PlayMatch!");
+        utter.lang = "es-CL";
+        utter.rate = 1.02;
+        utter.pitch = 1.22;
+        utter.volume = 1;
+        const voices = window.speechSynthesis.getVoices() || [];
+        const preferida =
+          voices.find((v) => /paulina|m[oó]nica|sabina|sof[ií]a|camila|helena|elena|luc[ií]a|catalina/i.test(v.name) && /^es/i.test(v.lang)) ||
+          voices.find((v) => /^es-CL/i.test(v.lang)) ||
+          voices.find((v) => /^es-MX|es-US|es-ES|es/i.test(v.lang));
+        if (preferida) utter.voice = preferida;
+        setTimeout(() => {
+          try {
+            window.speechSynthesis.speak(utter);
+          } catch {}
+        }, 220);
+      }
+    } catch {}
+  };
+
   const manejarSwipe = (liked: boolean) => {
     if (!perfilActual) return;
     registrarEventoGA(liked ? "playmatch_match" : "playmatch_pasar", { comuna: perfilActual.comuna });
@@ -6805,6 +6855,7 @@ export default function SafePlayApp() {
         prev.some((m) => m.id === perfilActual.id) ? prev : [perfilActual, ...prev]
       );
       setUltimoMatchModal(perfilActual);
+      reproducirBravoPlayMatch();
     } else {
       setPerfilesPasadosIds((prev) => (prev.includes(perfilActual.id) ? prev : [...prev, perfilActual.id]));
     }
@@ -9835,6 +9886,7 @@ export default function SafePlayApp() {
                     : [...prev, nuevoPerfil]
                 );
                 setUltimoMatchModal(nuevoPerfil);
+                reproducirBravoPlayMatch();
               }}
             />
 
@@ -9873,12 +9925,22 @@ export default function SafePlayApp() {
                       🔒 Chat privado en SafePlay · Tu teléfono nunca se comparte
                     </p>
                   </div>
-                  <button
-                    onClick={() => setUltimoMatchModal(null)}
-                    className="bg-white text-slate-900 text-xs font-bold px-3 py-1.5 rounded-xl cursor-pointer shrink-0"
-                  >
-                    Cerrar
-                  </button>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={reproducirBravoPlayMatch}
+                      className="bg-white/25 hover:bg-white/35 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl cursor-pointer"
+                      title="Repetir sonido ¡Bravo, PlayMatch!"
+                    >
+                      🔊 Bravo
+                    </button>
+                    <button
+                      onClick={() => setUltimoMatchModal(null)}
+                      className="bg-white text-slate-900 text-xs font-bold px-3 py-1.5 rounded-xl cursor-pointer"
+                    >
+                      Cerrar
+                    </button>
+                  </div>
                 </div>
                 <div className="rounded-2xl bg-white/95 text-slate-800 p-3 space-y-2 shadow-inner">
                   <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#0F766E]">
