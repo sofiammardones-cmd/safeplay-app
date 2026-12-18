@@ -6496,7 +6496,36 @@ export default function SafePlayApp() {
   } | null>(null);
 
   const [indiceTarjeta, setIndiceTarjeta] = useState<number>(0);
-  const [matchesConfirmados, setMatchesConfirmados] = useState<PerfilTinderFamiliar[]>([]);
+  const [matchesConfirmados, setMatchesConfirmados] = useState<PerfilTinderFamiliar[]>(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      const s = localStorage.getItem("safeplay_matches_confirmados_v1");
+      return s ? (JSON.parse(s) as PerfilTinderFamiliar[]) : [];
+    } catch {
+      return [];
+    }
+  });
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      localStorage.setItem("safeplay_matches_confirmados_v1", JSON.stringify(matchesConfirmados));
+    } catch {}
+  }, [matchesConfirmados]);
+  const [perfilesPasadosIds, setPerfilesPasadosIds] = useState<string[]>(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      const s = localStorage.getItem("safeplay_playmatch_pasados_v1");
+      return s ? (JSON.parse(s) as string[]) : [];
+    } catch {
+      return [];
+    }
+  });
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      localStorage.setItem("safeplay_playmatch_pasados_v1", JSON.stringify(perfilesPasadosIds));
+    } catch {}
+  }, [perfilesPasadosIds]);
   const [ultimoMatchModal, setUltimoMatchModal] = useState<PerfilTinderFamiliar | null>(null);
 
   const calcularPromedio = (l: Lugar) => {
@@ -6750,15 +6779,17 @@ export default function SafePlayApp() {
   };
 
   const perfilesFiltrados = useMemo(() => {
+    const matchedIds = new Set(matchesConfirmados.map((m) => m.id));
+    const pasadosSet = new Set(perfilesPasadosIds);
     return PERFILES_INICIALES.filter(
-      (p) => comunaFiltro === "Todas" || p.comuna === comunaFiltro
+      (p) =>
+        (comunaFiltro === "Todas" || p.comuna === comunaFiltro) &&
+        !matchedIds.has(p.id) &&
+        !pasadosSet.has(p.id)
     );
-  }, [comunaFiltro]);
+  }, [comunaFiltro, matchesConfirmados, perfilesPasadosIds]);
 
-  const perfilActual =
-    perfilesFiltrados.length > 0
-      ? perfilesFiltrados[indiceTarjeta % perfilesFiltrados.length]
-      : null;
+  const perfilActual = perfilesFiltrados.length > 0 ? perfilesFiltrados[0] : null;
 
   const manejarSwipe = (liked: boolean) => {
     if (!perfilActual) return;
@@ -6770,12 +6801,12 @@ export default function SafePlayApp() {
         perfil_match_nombre: perfilActual.adulto,
         comuna: perfilActual.comuna,
       }).then(() => {}, () => {});
-    }
-    if (liked) {
       setMatchesConfirmados((prev) =>
-        prev.some((m) => m.id === perfilActual.id) ? prev : [...prev, perfilActual]
+        prev.some((m) => m.id === perfilActual.id) ? prev : [perfilActual, ...prev]
       );
       setUltimoMatchModal(perfilActual);
+    } else {
+      setPerfilesPasadosIds((prev) => (prev.includes(perfilActual.id) ? prev : [...prev, perfilActual.id]));
     }
     setIndiceTarjeta((prev) => prev + 1);
   };
@@ -9874,6 +9905,22 @@ export default function SafePlayApp() {
                       </div>
                     ))}
                   </div>
+                  <div className="flex flex-wrap gap-1.5 pt-0.5">
+                    {[
+                      "¡Hola! ¿Van a alguna plaza esta semana?",
+                      "¿Qué horario les acomoda más?",
+                      "¡Qué gusto conectar! 😊",
+                    ].map((sug) => (
+                      <button
+                        key={sug}
+                        type="button"
+                        onClick={() => setBorradorChatMatch(sug)}
+                        className="text-[10px] font-semibold bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-200 px-2.5 py-1 rounded-full cursor-pointer"
+                      >
+                        {sug}
+                      </button>
+                    ))}
+                  </div>
                   <form
                     onSubmit={(e) => {
                       e.preventDefault();
@@ -10117,40 +10164,49 @@ export default function SafePlayApp() {
             )}
 
             {matchesConfirmados.length > 0 && (
-              <div className="bg-white rounded-2xl p-4 border border-emerald-100 space-y-2.5">
-                <h3 className="text-xs font-extrabold text-[#0F766E] flex items-center gap-1.5">
-                  <MessageCircleHeart className="w-4 h-4 text-[#FF5A5F]" />
-                  Matches activos (Teléfonos desbloqueados)
-                </h3>
-                {matchesConfirmados.map((m) => (
-                  <div
-                    key={m.id}
-                    className="flex flex-wrap items-center justify-between gap-2 bg-[#EEF2FF]/60 p-3 rounded-xl text-xs"
-                  >
-                    <div>
-                      <p className="font-bold text-slate-900">
-                        {m.nombreNino} · {m.adulto} ({m.comuna})
-                      </p>
-                      <p className="text-[#0F766E] font-semibold">Tel: {m.telefonoAdulto}</p>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <a
-                        href={`https://wa.me/${m.telefonoAdulto.replace(/[^0-9]/g, "")}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-[11px] font-bold bg-emerald-600 text-white px-2.5 py-1 rounded-lg"
-                      >
-                        WhatsApp
-                      </a>
+              <div className="bg-white rounded-3xl p-4 border border-rose-100 shadow-sm space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-sm font-extrabold text-[#1E1B4B] flex items-center gap-1.5">
+                    <MessageCircleHeart className="w-4 h-4 text-[#FF5A5F]" />
+                    Chats de Matches activos
+                  </h3>
+                  <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                    🔒 Privados · Sin teléfono
+                  </span>
+                </div>
+                <div className="space-y-2">
+                  {matchesConfirmados.map((m) => {
+                    const msgs = chatsPorMatch[String(m.id)] || [];
+                    const ultimo = msgs.length > 0 ? msgs[msgs.length - 1] : null;
+                    return (
                       <button
-                        onClick={() => setPestana("mapa")}
-                        className="text-[11px] font-bold bg-[#0F766E] text-white px-2.5 py-1 rounded-lg cursor-pointer"
+                        key={m.id}
+                        type="button"
+                        onClick={() => setUltimoMatchModal(m)}
+                        className="w-full text-left flex items-center justify-between gap-3 bg-gradient-to-r from-rose-50/70 to-amber-50/60 hover:from-rose-50 hover:to-amber-50 p-3 rounded-2xl border border-rose-100 transition cursor-pointer"
                       >
-                        Ver plaza
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#FF5A5F] to-[#F59E0B] text-white text-xs font-extrabold flex items-center justify-center shrink-0 shadow-xs">
+                            {m.adultoIniciales}
+                          </span>
+                          <div className="min-w-0">
+                            <p className="text-xs font-extrabold text-slate-900 truncate">
+                              {m.nombreNino} · {m.adulto}
+                            </p>
+                            <p className="text-[11px] text-slate-600 truncate">
+                              {ultimo
+                                ? `${ultimo.de}: ${ultimo.texto}`
+                                : `📍 ${m.comuna} · Toca para saludar en el chat privado`}
+                            </p>
+                          </div>
+                        </div>
+                        <span className="text-[11px] font-extrabold bg-[#0F766E] text-white px-3 py-1.5 rounded-xl shrink-0">
+                          Abrir chat
+                        </span>
                       </button>
-                    </div>
-                  </div>
-                ))}
+                    );
+                  })}
+                </div>
               </div>
             )}
           </section>
