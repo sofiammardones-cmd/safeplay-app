@@ -6314,6 +6314,34 @@ export default function SafePlayApp() {
     } catch {}
   }, [gpsComunaPM]);
   const [mostrarConfetiMatch, setMostrarConfetiMatch] = useState<boolean>(false);
+  const [mostrarDenunciaChat, setMostrarDenunciaChat] = useState<boolean>(false);
+  const [motivoDenunciaChat, setMotivoDenunciaChat] = useState<string>("Trato irrespetuoso o acoso");
+  const [msgDenunciaChat, setMsgDenunciaChat] = useState<string>("");
+  const [denunciasChatMap, setDenunciasChatMap] = useState<Record<string, number>>(() => {
+    if (typeof window === "undefined") return {};
+    try {
+      const s = localStorage.getItem("safeplay_denuncias_chat_v1");
+      return s ? (JSON.parse(s) as Record<string, number>) : {};
+    } catch {
+      return {};
+    }
+  });
+  const [cuentasBloqueadasChat, setCuentasBloqueadasChat] = useState<string[]>(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      const s = localStorage.getItem("safeplay_bloqueados_chat_v1");
+      return s ? (JSON.parse(s) as string[]) : [];
+    } catch {
+      return [];
+    }
+  });
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      localStorage.setItem("safeplay_denuncias_chat_v1", JSON.stringify(denunciasChatMap));
+      localStorage.setItem("safeplay_bloqueados_chat_v1", JSON.stringify(cuentasBloqueadasChat));
+    } catch {}
+  }, [denunciasChatMap, cuentasBloqueadasChat]);
   const [ignorarGpsPM, setIgnorarGpsPM] = useState<boolean>(false);
   const [misValoresPM, setMisValoresPM] = useState<string[]>(() => {
     if (typeof window === "undefined") return ["Crianza respetuosa", "Empatía y paciencia"];
@@ -6797,11 +6825,13 @@ export default function SafePlayApp() {
   const perfilesFiltrados = useMemo(() => {
     const matchedIds = new Set(matchesConfirmados.map((m) => m.id));
     const pasadosSet = new Set(perfilesPasadosIds);
+    const bloqueadosSet = new Set(cuentasBloqueadasChat);
     const base = PERFILES_INICIALES.filter(
       (p) =>
         (comunaFiltro === "Todas" || p.comuna === comunaFiltro) &&
         !matchedIds.has(p.id) &&
-        !pasadosSet.has(p.id)
+        !pasadosSet.has(p.id) &&
+        !bloqueadosSet.has(p.id)
     );
     // True Google-Maps-style behavior: do NOT block other comunas — just place families in your
     // current GPS comuna FIRST, while the Radar GPS alerts automatically by real distance (500 m - 3 km) anywhere in Chile!
@@ -6814,7 +6844,7 @@ export default function SafePlayApp() {
       });
     }
     return base;
-  }, [comunaFiltro, matchesConfirmados, perfilesPasadosIds, gpsComunaPM, ignorarGpsPM]);
+  }, [comunaFiltro, matchesConfirmados, perfilesPasadosIds, gpsComunaPM, ignorarGpsPM, cuentasBloqueadasChat]);
 
   const perfilActual = perfilesFiltrados.length > 0 ? perfilesFiltrados[0] : null;
 
@@ -10162,6 +10192,120 @@ export default function SafePlayApp() {
                 <p className="text-[11px] text-white/95 bg-black/15 rounded-xl px-3 py-1.5">
                   🛡️ Por tu seguridad y la de tu hij@, toda la conversación queda dentro de SafePlay sin desbloquear teléfonos ni WhatsApp.
                 </p>
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMostrarDenunciaChat((prev) => !prev);
+                      setMsgDenunciaChat("");
+                    }}
+                    className="inline-flex items-center gap-1 bg-rose-950/55 hover:bg-rose-950/75 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl cursor-pointer"
+                  >
+                    🚨 {mostrarDenunciaChat ? "Cancelar denuncia" : "Denunciar match / chat"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!window.confirm(`¿Eliminar la conversación con ${ultimoMatchModal.adulto}?`)) return;
+                      const clave = String(ultimoMatchModal.id);
+                      setChatsPorMatch((prev) => {
+                        const copy = { ...prev };
+                        delete copy[clave];
+                        return copy;
+                      });
+                      setMatchesConfirmados((prev) => prev.filter((m) => String(m.id) !== clave));
+                      setMostrarDenunciaChat(false);
+                      setMsgDenunciaChat("");
+                      setUltimoMatchModal(null);
+                    }}
+                    className="inline-flex items-center gap-1 bg-white/20 hover:bg-white/30 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl cursor-pointer"
+                  >
+                    🗑️ Eliminar conversación
+                  </button>
+                </div>
+                {mostrarDenunciaChat && (
+                  <div className="rounded-2xl bg-white text-slate-800 p-3 space-y-2 shadow-md">
+                    <p className="text-[11px] font-extrabold text-rose-700">
+                      Denunciar este match o chat (a la 2ª denuncia se bloquea la cuenta)
+                    </p>
+                    <select
+                      value={motivoDenunciaChat}
+                      onChange={(e) => setMotivoDenunciaChat(e.target.value)}
+                      className="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800"
+                    >
+                      <option value="Trato irrespetuoso o acoso">Trato irrespetuoso o acoso</option>
+                      <option value="Spam o publicidad no autorizada">Spam o publicidad no autorizada</option>
+                      <option value="Solicitud de datos personales o fotos de menores">Solicitud de datos personales o fotos de menores</option>
+                      <option value="Perfil falso o conducta riesgosa">Perfil falso o conducta riesgosa</option>
+                    </select>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const clave = String(ultimoMatchModal.id);
+                        const nuevoTotal = (denunciasChatMap[clave] || 0) + 1;
+                        setDenunciasChatMap((prev) => ({ ...prev, [clave]: nuevoTotal }));
+                        try {
+                          supabase.from("resenas_reclamos").insert({
+                            lugar_id: `denuncia-chat-${clave}`,
+                            nombre_lugar: "Denuncia PlayMatch Chat",
+                            comuna: ultimoMatchModal.comuna || "Chile",
+                            categoria: "plaza",
+                            autor: nombreAdulto || usuarioCuenta || "Familia SafePlay",
+                            edad_nino: "Moderación",
+                            estrellas: 1,
+                            positivo: `[DENUNCIA_CHAT:${clave}|${ultimoMatchModal.adulto}|${nuevoTotal}/2] ${motivoDenunciaChat}`,
+                            negativo: motivoDenunciaChat,
+                            alertas_entorno: ["denuncia_chat", `${nuevoTotal}_de_2`],
+                            es_reclamo_formal: true,
+                          }).then(() => {}, () => {});
+                        } catch {}
+                        if (nuevoTotal >= 2) {
+                          setCuentasBloqueadasChat((prev) =>
+                            prev.includes(clave) ? prev : [...prev, clave]
+                          );
+                          setChatsPorMatch((prev) => {
+                            const copy = { ...prev };
+                            delete copy[clave];
+                            return copy;
+                          });
+                          setMatchesConfirmados((prev) =>
+                            prev.filter((m) => String(m.id) !== clave)
+                          );
+                          fetch("/api/notificar", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                              tipo: "bloqueo_3_strikes",
+                              nombreAdulto: ultimoMatchModal.adulto,
+                              motivo: `2/2 denuncias en chat PlayMatch: ${motivoDenunciaChat}`,
+                              rutHash: `chat-${clave}`,
+                              strikes: 2,
+                            }),
+                          }).catch(() => {});
+                          setMostrarDenunciaChat(false);
+                          setMsgDenunciaChat("");
+                          setUltimoMatchModal(null);
+                          alert(
+                            `Denuncia 2/2 registrada: la cuenta de ${ultimoMatchModal.adulto} ha sido bloqueada y la conversación fue eliminada.`
+                          );
+                        } else {
+                          setMsgDenunciaChat(
+                            `Denuncia 1/2 registrada contra ${ultimoMatchModal.adulto}. A la 2ª denuncia su cuenta quedará bloqueada automáticamente.`
+                          );
+                          setMostrarDenunciaChat(false);
+                        }
+                      }}
+                      className="w-full rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold py-2 cursor-pointer"
+                    >
+                      Confirmar denuncia ({(denunciasChatMap[String(ultimoMatchModal.id)] || 0) + 1}/2)
+                    </button>
+                  </div>
+                )}
+                {msgDenunciaChat && (
+                  <p className="text-[11px] font-bold bg-amber-100 text-amber-950 rounded-xl px-3 py-1.5">
+                    {msgDenunciaChat}
+                  </p>
+                )}
               </div>
               </div>
             )}
