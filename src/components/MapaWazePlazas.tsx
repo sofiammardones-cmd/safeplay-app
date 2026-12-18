@@ -795,7 +795,7 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
     let mejor: { rep: ReporteWaze; distM: number } | null = null;
     for (const rep of reportes) {
       if (votosLocales[rep.id]) continue;
-      if ((rep.noCount || 0) >= 2 && (rep.noCount || 0) > (rep.siCount || 0)) continue;
+      if ((rep.noCount || 0) >= 1) continue;
       const distM = haversineKm(miUbicacion, [rep.lat, rep.lng]) * 1000;
       if (distM <= 180 && (!mejor || distM < mejor.distM)) {
         mejor = { rep, distM: Math.round(distM) };
@@ -830,7 +830,7 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
   useEffect(() => {
     if (!layerReportesRef.current) return;
     layerReportesRef.current.clearLayers();
-    const activos = reportes.filter((r) => !((r.noCount || 0) >= 2 && (r.noCount || 0) > (r.siCount || 0)));
+    const activos = reportes.filter((r) => !((r.noCount || 0) >= 1));
     const filtrados = filtroTipo === "todos" ? activos : activos.filter((r) => r.tipo === filtroTipo);
 
     // Si hay varias alertas en el mismo punto, las separamos en círculo para que se vean TODAS
@@ -979,7 +979,7 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
   };
 
   const rutaActiva = rutas[modoRuta];
-  const reportesActivos = reportes.filter((r) => !((r.noCount || 0) >= 2 && (r.noCount || 0) > (r.siCount || 0)));
+  const reportesActivos = reportes.filter((r) => !((r.noCount || 0) >= 1));
   const filtrados = filtroTipo === "todos" ? reportesActivos : reportesActivos.filter((r) => r.tipo === filtroTipo);
 
   return (
