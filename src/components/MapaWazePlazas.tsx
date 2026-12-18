@@ -235,7 +235,7 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
   // Quick report modal
   const [puntoElegido, setPuntoElegido] = useState<[number, number] | null>(null);
   const [mostrarPanelReporte, setMostrarPanelReporte] = useState(false);
-  const [tipoSel, setTipoSel] = useState<TipoReporteWaze>("tranquila_familiar");
+  const [tiposSel, setTiposSel] = useState<TipoReporteWaze[]>(["tranquila_familiar"]);
   const [detalleSel, setDetalleSel] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [alertaCercana, setAlertaCercana] = useState<{ rep: ReporteWaze; distM: number } | null>(null);
@@ -614,9 +614,16 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
     const activos = reportes.filter((r) => !((r.noCount || 0) >= 2 && (r.noCount || 0) > (r.siCount || 0)));
     const filtrados = filtroTipo === "todos" ? activos : activos.filter((r) => r.tipo === filtroTipo);
 
+    // Si hay varias alertas en el mismo punto, las separamos en círculo para que se vean TODAS
+    const vistosCoords: Record<string, number> = {};
     filtrados.forEach((rep) => {
+      const claveCoord = `${rep.lat.toFixed(4)}_${rep.lng.toFixed(4)}`;
+      const idx = vistosCoords[claveCoord] || 0;
+      vistosCoords[claveCoord] = idx + 1;
+      const offsetLat = idx === 0 ? 0 : Math.sin((idx * 2 * Math.PI) / 6) * 0.00022 * Math.ceil(idx / 6);
+      const offsetLng = idx === 0 ? 0 : Math.cos((idx * 2 * Math.PI) / 6) * 0.00026 * Math.ceil(idx / 6);
       const meta = CATALOGO_WAZE.find((c) => c.tipo === rep.tipo) || CATALOGO_WAZE[0];
-      const marker = L.marker([rep.lat, rep.lng], {
+      const marker = L.marker([rep.lat + offsetLat, rep.lng + offsetLng], {
         icon: crearIconoPersonita(meta.emoji, meta.color, meta.short),
       });
       marker.bindPopup(`
@@ -666,11 +673,12 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
       pendingMarkerRef.current = null;
     }
     if (!puntoElegido || !mostrarPanelReporte) return;
-    const meta = CATALOGO_WAZE.find((c) => c.tipo === tipoSel) || CATALOGO_WAZE[0];
+    const primero = tiposSel[0] || "tranquila_familiar";
+    const meta = CATALOGO_WAZE.find((c) => c.tipo === primero) || CATALOGO_WAZE[0];
     pendingMarkerRef.current = L.marker(puntoElegido, {
-      icon: crearIconoPersonita(meta.emoji, "#F97316", "Aquí", true),
+      icon: crearIconoPersonita(meta.emoji, "#F97316", tiposSel.length > 1 ? `${tiposSel.length} aquí` : "Aquí", true),
     }).addTo(mapRef.current);
-  }, [puntoElegido, mostrarPanelReporte, tipoSel]);
+  }, [puntoElegido, mostrarPanelReporte, tiposSel]);
 
   const recentrarEnMi = () => {
     setSeguirGPS(true);
@@ -688,16 +696,24 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
       (mapRef.current
         ? ([mapRef.current.getCenter().lat, mapRef.current.getCenter().lng] as [number, number])
         : [-33.4489, -70.6693]);
+    if (tiposSel.length === 0) return;
     setEnviando(true);
     try {
-      await onNuevoReporte({
-        tipo: tipoSel,
-        lat: Number(target[0].toFixed(5)),
-        lng: Number(target[1].toFixed(5)),
-        comuna: comunaActiva && comunaActiva !== "Todas" ? comunaActiva : "Chile",
-        detalle: detalleSel.trim() || undefined,
-      });
+      const latBase = Number(target[0].toFixed(5));
+      const lngBase = Number(target[1].toFixed(5));
+      const comunaFinal = comunaActiva && comunaActiva !== "Todas" ? comunaActiva : "Chile";
+      const detFinal = detalleSel.trim() || undefined;
+      for (const tipoItem of tiposSel) {
+        await onNuevoReporte({
+          tipo: tipoItem,
+          lat: latBase,
+          lng: lngBase,
+          comuna: comunaFinal,
+          detalle: detFinal,
+        });
+      }
       setDetalleSel("");
+      setTiposSel(["tranquila_familiar"]);
       setMostrarPanelReporte(false);
       setPuntoElegido(null);
     } finally {
@@ -1059,7 +1075,7 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
       {mostrarPanelReporte && (
         <div className="rounded-3xl bg-white border-2 border-[#0F766E] p-4 shadow-md space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-extrabold text-[#1E1B4B]">¿Qué ves ahora mismo en este punto?</h3>
+            <div><h3 className="text-sm font-extrabold text-[#1E1B4B]">¿Qué ves en este punto?</h3><p className="text-[10px] text-slate-500">Puedes marcar <strong>varias alertas a la vez</strong></p></div>
             <button
               type="button"
               onClick={() => {
@@ -1072,24 +1088,40 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
             </button>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            {CATALOGO_WAZE.map((item) => (
-              <button
-                key={item.tipo}
-                type="button"
-                onClick={() => setTipoSel(item.tipo)}
-                className={`rounded-2xl border p-2 text-center transition cursor-pointer flex flex-col items-center gap-1 ${
-                  tipoSel === item.tipo ? "ring-2 ring-offset-1 font-extrabold" : "bg-slate-50 border-slate-200 hover:bg-white"
-                }`}
-                style={
-                  tipoSel === item.tipo
-                    ? { backgroundColor: item.bg, borderColor: item.color, color: item.color }
-                    : undefined
-                }
-              >
-                <span className="text-xl leading-none">{item.emoji}</span>
-                <span className="text-[10px] leading-tight text-slate-800">{item.label}</span>
-              </button>
-            ))}
+            {CATALOGO_WAZE.map((item) => {
+              const marcado = tiposSel.includes(item.tipo);
+              return (
+                <button
+                  key={item.tipo}
+                  type="button"
+                  onClick={() => {
+                    setTiposSel((prev) =>
+                      prev.includes(item.tipo)
+                        ? prev.length > 1
+                          ? prev.filter((x) => x !== item.tipo)
+                          : prev
+                        : [...prev, item.tipo]
+                    );
+                  }}
+                  className={`relative rounded-2xl border p-2 text-center transition cursor-pointer flex flex-col items-center gap-1 ${
+                    marcado ? "ring-2 ring-offset-1 font-extrabold" : "bg-slate-50 border-slate-200 hover:bg-white"
+                  }`}
+                  style={
+                    marcado
+                      ? { backgroundColor: item.bg, borderColor: item.color, color: item.color }
+                      : undefined
+                  }
+                >
+                  {marcado && (
+                    <span className="absolute top-1 right-1 text-[9px] font-black bg-[#0F766E] text-white w-4 h-4 rounded-full flex items-center justify-center">
+                      ✓
+                    </span>
+                  )}
+                  <span className="text-xl leading-none">{item.emoji}</span>
+                  <span className="text-[10px] leading-tight text-slate-800">{item.label}</span>
+                </button>
+              );
+            })}
           </div>
           <input
             type="text"
@@ -1106,7 +1138,7 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
               onClick={confirmarReporte}
               className="text-xs font-extrabold bg-[#0F766E] hover:bg-[#115E59] text-white px-4 py-2 rounded-xl cursor-pointer disabled:opacity-50"
             >
-              {enviando ? "Publicando..." : "Publicar alerta"}
+              {enviando ? "Publicando..." : tiposSel.length > 1 ? `Publicar ${tiposSel.length} alertas` : "Publicar alerta"}
             </button>
           </div>
         </div>
