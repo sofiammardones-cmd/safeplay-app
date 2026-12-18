@@ -5509,7 +5509,7 @@ export default function SafePlayApp() {
         .from("resenas_reclamos")
         .select("*")
         .order("created_at", { ascending: false })
-        .limit(300);
+        .limit(500);
       if (!data) return;
       const votosMap: Record<string, { si: number; no: number }> = {};
       data.forEach((r: Record<string, unknown>) => {
@@ -5668,7 +5668,13 @@ export default function SafePlayApp() {
       autor,
       timestamp: Date.now(),
     };
-    setReportesWaze((prev) => [nuevo, ...prev]);
+    setReportesWaze((prev) => {
+      const next = [nuevo, ...prev];
+      try {
+        localStorage.setItem("safeplay_waze_reportes_v1", JSON.stringify(next));
+      } catch {}
+      return next;
+    });
     const esRiesgo = ["gente_tomando", "plaza_sucia", "motochorros", "portonazo", "lanzaso", "robos"].includes(payload.tipo);
     try {
       const { data: insData, error: insErr } = await supabase
@@ -5690,7 +5696,13 @@ export default function SafePlayApp() {
         .single();
       if (!insErr && insData && insData.id !== undefined) {
         const realId = String(insData.id);
-        setReportesWaze((prev) => prev.map((x) => (x.id === tempId ? { ...x, id: realId } : x)));
+        setReportesWaze((prev) => {
+          const next = prev.map((x) => (x.id === tempId ? { ...x, id: realId } : x));
+          try {
+            localStorage.setItem("safeplay_waze_reportes_v1", JSON.stringify(next));
+          } catch {}
+          return next;
+        });
       }
     } catch {}
   };
@@ -5974,7 +5986,7 @@ export default function SafePlayApp() {
           .from("lugares")
           .select("*")
           .order("created_at", { ascending: false })
-          .limit(300);
+          .limit(500);
         if (!cancelado && !errLug && lugaresSB && lugaresSB.length > 0) {
           const mapeados: Lugar[] = lugaresSB.map((row: Record<string, unknown>) => ({
             id: String(row.id),

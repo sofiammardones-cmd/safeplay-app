@@ -433,7 +433,16 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
     });
 
     mapRef.current = map;
+    const tInv = setTimeout(() => {
+      try { map.invalidateSize(); } catch {}
+    }, 250);
+    const onResize = () => {
+      try { map.invalidateSize(); } catch {}
+    };
+    window.addEventListener("resize", onResize);
     return () => {
+      clearTimeout(tInv);
+      window.removeEventListener("resize", onResize);
       map.remove();
       mapRef.current = null;
     };
@@ -752,7 +761,7 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
       icon: crearIconoPersonita("🏁", "#1E1B4B", "Destino", true),
     }).addTo(layerRutaRef.current);
 
-    mapRef.current.fitBounds(line.getBounds(), { padding: [45, 45], maxZoom: 17 });
+    mapRef.current.invalidateSize(); mapRef.current.fitBounds(line.getBounds(), { padding: [45, 45], maxZoom: 17 });
   }, [destino, rutas, modoRuta]);
 
   // Detección automática por proximidad estilo Waze (<= 180 m): "¿Aún está aquí?"
