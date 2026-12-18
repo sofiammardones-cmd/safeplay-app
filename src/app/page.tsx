@@ -7966,7 +7966,7 @@ export default function SafePlayApp() {
                 <div className="p-3 rounded-xl bg-rose-50 border border-rose-300 text-xs text-rose-950 space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="font-extrabold">
-                      Transmitido a {despachoAlerta.central} ({despachoAlerta.hora})
+                      Alerta publicada en SafePlay · Reporta a {despachoAlerta.central} ({despachoAlerta.hora})
                     </span>
                     <button
                       onClick={() => setDespachoAlerta(null)}
@@ -7978,6 +7978,9 @@ export default function SafePlayApp() {
                   <p>
                     <strong>Plaza:</strong> {despachoAlerta.plaza} ({despachoAlerta.comuna}) ·{" "}
                     <strong>Situación:</strong> {despachoAlerta.incidente}
+                  </p>
+                  <p className="text-[11px] text-rose-900/90">
+                    Para despacho inmediato de patrulla en comunas sin convenio directo, llama o envía el reporte listo por WhatsApp:
                   </p>
                   <div className="flex flex-wrap gap-2 pt-1">
                     <a
@@ -7992,6 +7995,38 @@ export default function SafePlayApp() {
                       className="inline-flex items-center gap-1.5 bg-slate-800 text-white font-bold px-3 py-1.5 rounded-lg"
                     >
                       Carabineros 133
+                    </a>
+                    <a
+                      href={`https://wa.me/?text=${encodeURIComponent(
+                        `🚨 ALERTA SAFEPLAY (${despachoAlerta.hora})\nLugar: ${despachoAlerta.plaza} (${despachoAlerta.comuna})\nSituación: ${despachoAlerta.incidente}\nCanal municipal sugerido: ${despachoAlerta.central} (${despachoAlerta.telefono})`
+                      )}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg"
+                    >
+                      📲 Enviar por WhatsApp
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const txt = `🚨 ALERTA SAFEPLAY (${despachoAlerta.hora}) | Lugar: ${despachoAlerta.plaza} (${despachoAlerta.comuna}) | Situación: ${despachoAlerta.incidente} | Central: ${despachoAlerta.central} (${despachoAlerta.telefono})`;
+                        if (typeof navigator !== "undefined" && navigator.clipboard) {
+                          navigator.clipboard.writeText(txt).catch(() => {});
+                        }
+                        alert("Reporte copiado para pegar en WhatsApp vecinal o correo municipal.");
+                      }}
+                      className="inline-flex items-center gap-1.5 bg-white border border-rose-300 text-rose-900 font-bold px-3 py-1.5 rounded-lg cursor-pointer"
+                    >
+                      📋 Copiar reporte
+                    </button>
+                  </div>
+                  <div className="pt-1 border-t border-rose-200/80 flex flex-wrap items-center justify-between gap-2 text-[10px] text-rose-900/80">
+                    <span>¿Eres municipalidad? Recibe estas alertas en vivo en tu central.</span>
+                    <a
+                      href="/panel-municipal"
+                      className="font-extrabold underline text-rose-950"
+                    >
+                      Abrir Panel Central Municipal →
                     </a>
                   </div>
                 </div>
