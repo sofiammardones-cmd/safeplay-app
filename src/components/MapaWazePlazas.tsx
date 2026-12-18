@@ -230,6 +230,8 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
   const [capasPOI, setCapasPOI] = useState({ comida: false, plazas: true, metro: true, ciclovia: false });
   const [cargandoPOI, setCargandoPOI] = useState(false);
   const [metrosCercanos, setMetrosCercanos] = useState<EstacionMetro[]>([]);
+  const [poisDetectados, setPoisDetectados] = useState<Array<{ nombre: string; tipo: "metro" | "plaza" | "juego"; lat: number; lng: number }>>([]);
+  const [lugarActualCercano, setLugarActualCercano] = useState<{ nombre: string; tipo: "metro" | "plaza" | "juego"; distM: number } | null>(null);
   const [infoCiclovia, setInfoCiclovia] = useState<string>("");
 
   // Quick report modal
@@ -392,6 +394,7 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
       const elems = Array.isArray(data.elements) ? data.elements : [];
 
       const metrosEncontrados: EstacionMetro[] = [];
+      const listaPoisProx: Array<{ nombre: string; tipo: "metro" | "plaza" | "juego"; lat: number; lng: number }> = [];
       let countCiclovias = 0;
 
       elems.forEach((el: Record<string, unknown>) => {
@@ -416,14 +419,17 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
         if (tags.station === "subway" || tags.subway === "yes") {
           const distKm = haversineKm(centro, [lat, lng]);
           metrosEncontrados.push({ nombre, lat, lng, distKm });
+          listaPoisProx.push({ nombre: nombre.startsWith("Metro") ? nombre : `Metro ${nombre}`, tipo: "metro", lat, lng });
           const m = L.marker([lat, lng], { icon: crearMiniPinPOI("🚇", "#DC2626") });
           m.bindPopup(`<b>🚇 Metro ${nombre}</b><br/><span style="font-size:11px;">A ${(distKm * 1000).toFixed(0)} m (${Math.max(1, Math.round(distKm * 13))} min a pie)</span>`);
           m.addTo(layerPOIsRef.current);
         } else if (tags.leisure === "playground") {
+          listaPoisProx.push({ nombre, tipo: "juego", lat, lng });
           const m = L.marker([lat, lng], { icon: crearMiniPinPOI("🛝", "#F97316") });
           m.bindPopup(`<b>🛝 ${nombre}</b><br/><span style="font-size:11px;">Zona de juegos infantiles</span>`);
           m.addTo(layerPOIsRef.current);
         } else if (tags.leisure === "park") {
+          listaPoisProx.push({ nombre, tipo: "plaza", lat, lng });
           const m = L.marker([lat, lng], { icon: crearMiniPinPOI("🌳", "#0F766E") });
           m.bindPopup(`<b>🌳 ${nombre}</b><br/><span style="font-size:11px;">Plaza / Parque</span>`);
           m.addTo(layerPOIsRef.current);
@@ -436,6 +442,7 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
 
       metrosEncontrados.sort((a, b) => a.distKm - b.distKm);
       setMetrosCercanos(metrosEncontrados.slice(0, 4));
+      setPoisDetectados(listaPoisProx);
       if (capasPOI.ciclovia) {
         setInfoCiclovia(
           countCiclovias > 0
@@ -639,31 +646,69 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
     });
   }, [reportes, filtroTipo]);
 
-  // Render user avatar ("mini personita") + accuracy circle
+  // Detección automática del lugar donde estás (<= 140 m): "Estás en Metro Carlos Valdovinos", "Estás en Plaza..."
+  useEffect(() => {
+    if (!miUbicacion || poisDetectados.length === 0) {
+      setLugarActualCercano(null);
+      return;
+    }
+    let mejor: { nombre: string; tipo: "metro" | "plaza" | "juego"; distM: number } | null = null;
+    for (const poi of poisDetectados) {
+      const distM = Math.round(haversineKm(miUbicacion, [poi.lat, poi.lng]) * 1000);
+      if (distM <= 140 && (!mejor || distM < mejor.distM)) {
+        mejor = { nombre: poi.nombre, tipo: poi.tipo, distM };
+      }
+    }
+    setLugarActualCercano(mejor);
+  }, [miUbicacion, poisDetectados]);
+
+  // Render user avatar ("mini personita") + icono automático si está en Metro / Plaza / Juegos
   useEffect(() => {
     if (!mapRef.current || !miUbicacion) return;
+    const emojiU = lugarActualCercano
+      ? lugarActualCercano.tipo === "metro"
+        ? "🚇"
+        : lugarActualCercano.tipo === "juego"
+        ? "🛝"
+        : "🌳"
+      : "🧒";
+    const colorU = lugarActualCercano
+      ? lugarActualCercano.tipo === "metro"
+        ? "#DC2626"
+        : lugarActualCercano.tipo === "juego"
+        ? "#F97316"
+        : "#0F766E"
+      : "#0F766E";
+    const labelU = lugarActualCercano
+      ? lugarActualCercano.nombre.length > 18
+        ? `${lugarActualCercano.nombre.slice(0, 17)}…`
+        : lugarActualCercano.nombre
+      : "Tú";
+    const iconoU = crearIconoPersonita(emojiU, colorU, labelU, true);
     if (!userMarkerRef.current) {
       userMarkerRef.current = L.marker(miUbicacion, {
-        icon: crearIconoPersonita("🧒", "#0F766E", "Tú", true),
+        icon: iconoU,
         zIndexOffset: 1000,
       }).addTo(mapRef.current);
     } else {
       userMarkerRef.current.setLatLng(miUbicacion);
+      userMarkerRef.current.setIcon(iconoU);
     }
     const radio = precisionGps && precisionGps > 5 && precisionGps < 200 ? precisionGps : 22;
     if (!accuracyCircleRef.current) {
       accuracyCircleRef.current = L.circle(miUbicacion, {
         radius: radio,
-        color: "#0F766E",
-        fillColor: "#10B981",
+        color: colorU,
+        fillColor: colorU,
         fillOpacity: 0.14,
         weight: 1.5,
       }).addTo(mapRef.current);
     } else {
       accuracyCircleRef.current.setLatLng(miUbicacion);
       accuracyCircleRef.current.setRadius(radio);
+      accuracyCircleRef.current.setStyle({ color: colorU, fillColor: colorU });
     }
-  }, [miUbicacion, precisionGps]);
+  }, [miUbicacion, precisionGps, lugarActualCercano]);
 
   // Pending pin preview
   useEffect(() => {
@@ -702,7 +747,7 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
       const latBase = Number(target[0].toFixed(5));
       const lngBase = Number(target[1].toFixed(5));
       const comunaFinal = comunaActiva && comunaActiva !== "Todas" ? comunaActiva : "Chile";
-      const detFinal = detalleSel.trim() || undefined;
+      const detFinal = [lugarActualCercano ? `En ${lugarActualCercano.nombre}` : "", detalleSel.trim()].filter(Boolean).join(" · ") || undefined;
       for (const tipoItem of tiposSel) {
         await onNuevoReporte({
           tipo: tipoItem,
@@ -926,8 +971,28 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
       {/* Mapa principal interactivo */}
       <div className="relative rounded-3xl overflow-hidden border border-emerald-200 shadow-sm bg-slate-100">
         <div ref={mapDivRef} className="w-full h-[420px] sm:h-[470px] z-0" />
-        <div className="absolute top-2.5 left-2.5 z-[400] bg-white/95 backdrop-blur-xs border border-emerald-200 rounded-xl px-2.5 py-1 text-[10px] font-extrabold text-[#1E1B4B] shadow-xs">
-          {cargandoPOI ? "Cargando plazas y metros..." : estadoGps === "activo" ? `GPS vivo (±${precisionGps || 15} m)` : "Toca el mapa para alertar"}
+        <div className="absolute top-2.5 left-2.5 right-14 z-[400] flex flex-col gap-1 items-start pointer-events-none">
+          {lugarActualCercano && (
+            <div
+              className="pointer-events-auto text-white text-[11px] font-extrabold px-3 py-1.5 rounded-2xl shadow-lg inline-flex items-center gap-1.5"
+              style={{
+                backgroundColor:
+                  lugarActualCercano.tipo === "metro"
+                    ? "#DC2626"
+                    : lugarActualCercano.tipo === "juego"
+                    ? "#F97316"
+                    : "#0F766E",
+              }}
+            >
+              <span>
+                {lugarActualCercano.tipo === "metro" ? "🚇" : lugarActualCercano.tipo === "juego" ? "🛝" : "🌳"}
+              </span>
+              <span>Estás en {lugarActualCercano.nombre}</span>
+            </div>
+          )}
+          <div className="bg-white/95 backdrop-blur-xs border border-emerald-200 rounded-xl px-2.5 py-1 text-[10px] font-extrabold text-[#1E1B4B] shadow-xs">
+            {cargandoPOI ? "Cargando plazas y metros..." : estadoGps === "activo" ? `GPS vivo (±${precisionGps || 15} m)` : "Toca el mapa para alertar"}
+          </div>
         </div>
         <div className="absolute bottom-3 left-3 z-[400] flex items-center gap-1.5">
           <button
