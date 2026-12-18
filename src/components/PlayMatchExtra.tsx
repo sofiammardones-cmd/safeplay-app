@@ -59,6 +59,7 @@ interface Props {
   setMisGustos: (g: string[]) => void;
   misValores: string[];
   setMisValores: (v: string[]) => void;
+  onComunaDetectada?: (comuna: string) => void;
 }
 
 function haversineM(a: [number, number], b: [number, number]): number {
@@ -72,6 +73,35 @@ function haversineM(a: [number, number], b: [number, number]): number {
   return Math.round(2 * R * Math.asin(Math.sqrt(s)));
 }
 
+const COMUNAS_COORDS: Array<{ nombre: string; lat: number; lng: number }> = [
+  { nombre: "Macul", lat: -33.489, lng: -70.602 },
+  { nombre: "Ñuñoa", lat: -33.4569, lng: -70.5975 },
+  { nombre: "San Joaquín", lat: -33.498, lng: -70.629 },
+  { nombre: "La Florida", lat: -33.522, lng: -70.598 },
+  { nombre: "Peñalolén", lat: -33.486, lng: -70.533 },
+  { nombre: "Providencia", lat: -33.4314, lng: -70.6093 },
+  { nombre: "Santiago", lat: -33.4489, lng: -70.6693 },
+  { nombre: "Las Condes", lat: -33.411, lng: -70.567 },
+  { nombre: "Vitacura", lat: -33.394, lng: -70.592 },
+  { nombre: "La Reina", lat: -33.444, lng: -70.544 },
+  { nombre: "Puente Alto", lat: -33.611, lng: -70.576 },
+  { nombre: "San Miguel", lat: -33.496, lng: -70.651 },
+  { nombre: "Huechuraba", lat: -33.374, lng: -70.635 },
+  { nombre: "Maipú", lat: -33.511, lng: -70.758 },
+  { nombre: "Viña del Mar", lat: -33.0245, lng: -71.5518 },
+  { nombre: "Valparaíso", lat: -33.0472, lng: -71.6127 },
+  { nombre: "Concepción", lat: -36.827, lng: -73.0503 },
+];
+
+function detectarComunaCercana(lat: number, lng: number): string | null {
+  let mejor: { nombre: string; d: number } | null = null;
+  for (const c of COMUNAS_COORDS) {
+    const d = haversineM([lat, lng], [c.lat, c.lng]);
+    if (!mejor || d < mejor.d) mejor = { nombre: c.nombre, d };
+  }
+  return mejor && mejor.d <= 12000 ? mejor.nombre : null;
+}
+
 export default function PlayMatchExtra({
   supabase,
   miNombre,
@@ -81,6 +111,7 @@ export default function PlayMatchExtra({
   setMisGustos,
   misValores,
   setMisValores,
+  onComunaDetectada,
 }: Props) {
   const [mostrarEditor, setMostrarEditor] = useState(false);
   const [nuevoGusto, setNuevoGusto] = useState("");
@@ -171,7 +202,13 @@ export default function PlayMatchExtra({
       (pos) => {
         const coords: [number, number] = [pos.coords.latitude, pos.coords.longitude];
         setMiGPS(coords);
-        setEstadoGPS(`Radar activo (±${Math.round(pos.coords.accuracy)} m)`);
+        const det = detectarComunaCercana(coords[0], coords[1]);
+        if (det) {
+          setEstadoGPS(`Radar activo en ${det} (±${Math.round(pos.coords.accuracy)} m)`);
+          onComunaDetectada?.(det);
+        } else {
+          setEstadoGPS(`Radar activo (±${Math.round(pos.coords.accuracy)} m)`);
+        }
       },
       () => {
         setEstadoGPS("Activa la ubicación en tu navegador para detectar familias cercanas");

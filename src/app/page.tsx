@@ -6299,6 +6299,7 @@ export default function SafePlayApp() {
       return ["Animales y mascotas 🐶", "Plazas tranquilas 🌳"];
     }
   });
+  const [gpsComunaPM, setGpsComunaPM] = useState<string | null>(null);
   const [misValoresPM, setMisValoresPM] = useState<string[]>(() => {
     if (typeof window === "undefined") return ["Crianza respetuosa", "Empatía y paciencia"];
     try {
@@ -6781,13 +6782,21 @@ export default function SafePlayApp() {
   const perfilesFiltrados = useMemo(() => {
     const matchedIds = new Set(matchesConfirmados.map((m) => m.id));
     const pasadosSet = new Set(perfilesPasadosIds);
-    return PERFILES_INICIALES.filter(
+    const base = PERFILES_INICIALES.filter(
       (p) =>
         (comunaFiltro === "Todas" || p.comuna === comunaFiltro) &&
         !matchedIds.has(p.id) &&
         !pasadosSet.has(p.id)
     );
-  }, [comunaFiltro, matchesConfirmados, perfilesPasadosIds]);
+    // When GPS detects user's commune and no manual filter is locked, show ONLY families in that commune first!
+    if (comunaFiltro === "Todas" && gpsComunaPM) {
+      const mismaComuna = base.filter(
+        (p) => p.comuna.toLowerCase() === gpsComunaPM.toLowerCase()
+      );
+      if (mismaComuna.length > 0) return mismaComuna;
+    }
+    return base;
+  }, [comunaFiltro, matchesConfirmados, perfilesPasadosIds, gpsComunaPM]);
 
   const perfilActual = perfilesFiltrados.length > 0 ? perfilesFiltrados[0] : null;
 
@@ -6821,7 +6830,7 @@ export default function SafePlayApp() {
     try {
       if ("speechSynthesis" in window) {
         window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance("¡Bravo, PlayMatch!");
+        const utter = new SpeechSynthesisUtterance("¡Bravo! Hiciste Match en PlayMatch");
         utter.lang = "es-CL";
         utter.rate = 1.02;
         utter.pitch = 1.22;
@@ -6832,11 +6841,8 @@ export default function SafePlayApp() {
           voices.find((v) => /^es-CL/i.test(v.lang)) ||
           voices.find((v) => /^es-MX|es-US|es-ES|es/i.test(v.lang));
         if (preferida) utter.voice = preferida;
-        setTimeout(() => {
-          try {
-            window.speechSynthesis.speak(utter);
-          } catch {}
-        }, 220);
+        // Call synchronously inside user click so Chrome/Safari NEVER block audio!
+        window.speechSynthesis.speak(utter);
       }
     } catch {}
   };
@@ -9858,6 +9864,7 @@ export default function SafePlayApp() {
               setMisGustos={setMisGustosPM}
               misValores={misValoresPM}
               setMisValores={setMisValoresPM}
+              onComunaDetectada={(c: string) => setGpsComunaPM(c)}
               onHacerMatchCercano={(fam: FamiliaCercanaGPS) => {
                 const nuevoPerfil: PerfilTinderFamiliar = {
                   id: `gps-${fam.id}`,
@@ -9911,7 +9918,8 @@ export default function SafePlayApp() {
             )}
 
             {ultimoMatchModal && (
-              <div className="bg-gradient-to-r from-[#FF5A5F] to-[#F59E0B] text-white rounded-2xl p-4 shadow-md space-y-2.5">
+              <div className="fixed inset-0 z-[9999] bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
+              <div className="w-full max-w-md max-h-[88vh] overflow-y-auto bg-gradient-to-br from-[#FF5A5F] to-[#F59E0B] text-white rounded-3xl p-4 shadow-2xl space-y-2.5">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="text-xs font-extrabold uppercase tracking-wider">
@@ -10037,8 +10045,15 @@ export default function SafePlayApp() {
                   🛡️ Por tu seguridad y la de tu hij@, toda la conversación queda dentro de SafePlay sin desbloquear teléfonos ni WhatsApp.
                 </p>
               </div>
+              </div>
             )}
 
+            {comunaFiltro === "Todas" && gpsComunaPM && perfilActual && perfilActual.comuna.toLowerCase() === gpsComunaPM.toLowerCase() && (
+              <div className="rounded-2xl bg-emerald-50 border border-emerald-200 px-3 py-1.5 text-[11px] font-bold text-emerald-900 flex items-center justify-between gap-2">
+                <span>📍 Mostrando familias cerca de ti en {gpsComunaPM}</span>
+                <span className="text-[10px] font-semibold text-emerald-700">GPS activo</span>
+              </div>
+            )}
             {perfilActual ? (
               <div className="bg-white rounded-3xl border border-emerald-100 shadow-md overflow-hidden">
                 <div className="bg-gradient-to-br from-[#1E1B4B] via-[#1E293B] to-[#0F766E] p-6 text-white flex flex-col items-center text-center relative">
