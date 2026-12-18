@@ -6884,6 +6884,24 @@ export default function SafePlayApp() {
         osc.stop(ts + 0.28);
       });
     } catch {}
+    // Layer 4: Warm cheerful Spanish voice saying "¡Bravo! ¡Hiciste Match en PlayMatch!"
+    try {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance("¡Bravo! ¡Hiciste Match en PlayMatch!");
+        utter.lang = "es-CL";
+        utter.rate = 1.0;
+        utter.pitch = 1.15;
+        utter.volume = 1;
+        const voices = window.speechSynthesis.getVoices() || [];
+        const preferida =
+          voices.find((v) => /paulina|m[oó]nica|sabina|sof[ií]a|camila|helena|elena|luc[ií]a|catalina|google espa/i.test(v.name) && /^es/i.test(v.lang)) ||
+          voices.find((v) => /^es-CL/i.test(v.lang)) ||
+          voices.find((v) => /^es-MX|es-US|es-ES|es/i.test(v.lang));
+        if (preferida) utter.voice = preferida;
+        window.speechSynthesis.speak(utter);
+      }
+    } catch {}
   };
 
   const manejarSwipe = (liked: boolean) => {
@@ -9990,7 +10008,7 @@ export default function SafePlayApp() {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="text-sm font-extrabold uppercase tracking-wide drop-shadow-xs">
-                      🎉 ¡Oh, bacán! ¡Hiciste Match en PlayMatch!
+                      🎉 ¡Bravo! ¡Hiciste Match en PlayMatch!
                     </p>
                     <p className="text-sm font-bold">
                       {ultimoMatchModal.adulto} ({ultimoMatchModal.nombreNino},{" "}
