@@ -154,8 +154,13 @@ function tiempoHace(ts: number): string {
   if (mins < 1) return "Ahora mismo";
   if (mins < 60) return `Hace ${mins} min`;
   const hrs = Math.floor(mins / 60);
-  const rest = mins % 60;
-  return rest > 0 ? `Hace ${hrs} h ${rest} m` : `Hace ${hrs} h`;
+  if (hrs < 24) {
+    const rest = mins % 60;
+    return rest > 0 ? `Hace ${hrs} h ${rest} m` : `Hace ${hrs} h`;
+  }
+  const dias = Math.floor(hrs / 24);
+  if (dias === 1) return "Ayer";
+  return new Date(ts).toLocaleDateString("es-CL", { day: "2-digit", month: "short" });
 }
 
 function crearIconoPersonita(emoji: string, color: string, label: string, esUsuario = false) {
@@ -620,7 +625,7 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
           <div style="font-size:11px;color:#475569;margin-top:2px;">📍 ${rep.comuna || "Chile"} · ${tiempoHace(rep.timestamp)}</div>
           ${rep.detalle ? `<div style="font-size:11px;color:#0f172a;margin-top:4px;padding:4px 6px;background:#f1f5f9;border-radius:6px;">${rep.detalle.replace(/</g, "&lt;")}</div>` : ""}
           <div style="font-size:10px;color:#0F766E;font-weight:700;margin-top:4px;">👍 ${rep.siCount || 0} confirman · 👎 ${rep.noCount || 0} dicen no</div>
-          <div style="font-size:10px;color:#64748b;margin-top:2px;">Reportado por ${rep.autor} · expira en 2 h</div>
+          <div style="font-size:10px;color:#64748b;margin-top:2px;">Reportado por ${rep.autor} · guardado en vivo</div>
         </div>
       `);
       marker.addTo(layerReportesRef.current!);
@@ -1094,7 +1099,7 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
             className="w-full rounded-xl border border-emerald-200 px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0F766E]"
           />
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] text-slate-500">En vivo para todo Chile · expira en 2 h</span>
+            <span className="text-[10px] text-slate-500">En vivo para todo Chile · guardado en vivo</span>
             <button
               type="button"
               disabled={enviando}
@@ -1112,13 +1117,13 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
         <div className="flex items-center justify-between">
           <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#1E1B4B] flex items-center gap-1.5">
             <Clock className="w-3.5 h-3.5 text-[#0F766E]" />
-            Alertas activas (últimas 2 horas)
+            Alertas en vivo (guardadas)
           </h3>
           <span className="text-[10px] font-bold text-slate-500">{filtrados.length} en pantalla</span>
         </div>
         {filtrados.length === 0 ? (
           <div className="rounded-2xl bg-[#F4F8F6] border border-dashed border-emerald-200 p-4 text-center text-xs text-slate-600">
-            Sin alertas en las últimas 2 h. Toca <strong>+ Alertar</strong> para reportar seguridad, limpieza o estado de ciclovía.
+            Aún no hay alertas guardadas. Toca <strong>+ Alertar</strong> para reportar seguridad, limpieza o estado de ciclovía.
           </div>
         ) : (
           <div className="space-y-2">

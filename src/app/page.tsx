@@ -5494,9 +5494,8 @@ export default function SafePlayApp() {
         .from("resenas_reclamos")
         .select("*")
         .order("created_at", { ascending: false })
-        .limit(150);
+        .limit(300);
       if (!data) return;
-      const ahoraMs = Date.now();
       const votosMap: Record<string, { si: number; no: number }> = {};
       data.forEach((r: Record<string, unknown>) => {
         const pos = String(r.positivo || "");
@@ -5512,8 +5511,7 @@ export default function SafePlayApp() {
         const pos = String(r.positivo || "");
         const m = pos.match(/^\[WAZE_PLAZA:([a-z_]+)\|(-?\d+(?:\.\d+)?)\|(-?\d+(?:\.\d+)?)\]\s*(.*)$/);
         if (!m) return;
-        const ts = r.created_at ? new Date(String(r.created_at)).getTime() : 0;
-        if (!ts || ahoraMs - ts > 2 * 60 * 60 * 1000) return;
+        const ts = r.created_at ? new Date(String(r.created_at)).getTime() : Date.now();
         const idStr = String(r.id);
         const v = votosMap[idStr] || { si: 0, no: 0 };
         parsed.push({
@@ -5533,13 +5531,12 @@ export default function SafePlayApp() {
     } catch {}
   };
 
-  // Auto-actualización en vivo tipo Waze (Supabase Realtime + refresco cada 20 s)
+  // Auto-actualización GLOBAL en vivo (toda la app en tiempo real via Supabase Realtime + respaldo cada 15 s)
   useEffect(() => {
-    if (pestana !== "waze") return;
     cargarReportesWaze();
     const timer = setInterval(() => {
       cargarReportesWaze();
-    }, 20000);
+    }, 15000);
     let canal: ReturnType<typeof supabase.channel> | null = null;
     try {
       canal = supabase
@@ -5591,7 +5588,7 @@ export default function SafePlayApp() {
         } catch {}
       }
     };
-  }, [pestana]);
+  }, []);
 
   const votarReporteWaze = async (reporteId: string, voto: "si" | "no") => {
     setReportesWaze((prev) =>
@@ -6055,16 +6052,26 @@ export default function SafePlayApp() {
           setRespuestasOficiales((prev) => ({ ...respSB, ...prev }));
         }
 
-        // Sincronizar avisos Waze de "Tu plaza en tiempo real" (expiran en 2 h)
+        // Sincronizar TODOS los avisos Waze guardados permanentemente en Supabase (no se borran)
+        const votosInitMap: Record<string, { si: number; no: number }> = {};
+        data.forEach((r: Record<string, unknown>) => {
+          const pos = String(r.positivo || "");
+          const vm = pos.match(/^\[WAZE_VOTO:([^|]+)\|(si|no)\]$/);
+          if (!vm) return;
+          if (!votosInitMap[vm[1]]) votosInitMap[vm[1]] = { si: 0, no: 0 };
+          if (vm[2] === "si") votosInitMap[vm[1]].si += 1;
+          else votosInitMap[vm[1]].no += 1;
+        });
         const wazeSB: ReporteWaze[] = [];
         data.forEach((r: Record<string, unknown>) => {
           const pos = String(r.positivo || "");
           const m = pos.match(/^\[WAZE_PLAZA:([a-z_]+)\|(-?\d+(?:\.\d+)?)\|(-?\d+(?:\.\d+)?)\]\s*(.*)$/);
           if (!m) return;
-          const ts = r.created_at ? new Date(String(r.created_at)).getTime() : 0;
-          if (!ts || ahoraMs - ts > 2 * 60 * 60 * 1000) return;
+          const ts = r.created_at ? new Date(String(r.created_at)).getTime() : Date.now();
+          const idStr = String(r.id);
+          const v = votosInitMap[idStr] || { si: 0, no: 0 };
           wazeSB.push({
-            id: String(r.id),
+            id: idStr,
             tipo: m[1] as TipoReporteWaze,
             lat: Number(m[2]),
             lng: Number(m[3]),
@@ -6072,6 +6079,8 @@ export default function SafePlayApp() {
             detalle: m[4] ? m[4].trim() : undefined,
             autor: String(r.autor || "Familia SafePlay"),
             timestamp: ts,
+            siCount: v.si,
+            noCount: v.no,
           });
         });
         if (wazeSB.length > 0) {
