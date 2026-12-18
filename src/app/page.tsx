@@ -6300,6 +6300,7 @@ export default function SafePlayApp() {
     }
   });
   const [gpsComunaPM, setGpsComunaPM] = useState<string | null>(null);
+  const [ignorarGpsPM, setIgnorarGpsPM] = useState<boolean>(false);
   const [misValoresPM, setMisValoresPM] = useState<string[]>(() => {
     if (typeof window === "undefined") return ["Crianza respetuosa", "Empatía y paciencia"];
     try {
@@ -6788,15 +6789,15 @@ export default function SafePlayApp() {
         !matchedIds.has(p.id) &&
         !pasadosSet.has(p.id)
     );
-    // When GPS detects user's commune and no manual filter is locked, show ONLY families in that commune first!
-    if (comunaFiltro === "Todas" && gpsComunaPM) {
-      const mismaComuna = base.filter(
-        (p) => p.comuna.toLowerCase() === gpsComunaPM.toLowerCase()
+    // STRICT proximity: when GPS detects your comuna (Macul, Pucón, La Florida, Las Condes, etc.),
+    // show ONLY families in that exact comuna so you never get someone far away!
+    if (comunaFiltro === "Todas" && gpsComunaPM && !ignorarGpsPM) {
+      return base.filter(
+        (p) => p.comuna.toLowerCase().trim() === gpsComunaPM.toLowerCase().trim()
       );
-      if (mismaComuna.length > 0) return mismaComuna;
     }
     return base;
-  }, [comunaFiltro, matchesConfirmados, perfilesPasadosIds, gpsComunaPM]);
+  }, [comunaFiltro, matchesConfirmados, perfilesPasadosIds, gpsComunaPM, ignorarGpsPM]);
 
   const perfilActual = perfilesFiltrados.length > 0 ? perfilesFiltrados[0] : null;
 

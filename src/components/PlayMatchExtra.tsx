@@ -91,6 +91,19 @@ const COMUNAS_COORDS: Array<{ nombre: string; lat: number; lng: number }> = [
   { nombre: "Viña del Mar", lat: -33.0245, lng: -71.5518 },
   { nombre: "Valparaíso", lat: -33.0472, lng: -71.6127 },
   { nombre: "Concepción", lat: -36.827, lng: -73.0503 },
+  { nombre: "Pucón", lat: -39.2822, lng: -71.9543 },
+  { nombre: "Villarrica", lat: -39.2857, lng: -72.2279 },
+  { nombre: "Frutillar", lat: -41.1269, lng: -73.026 },
+  { nombre: "Puerto Varas", lat: -41.3195, lng: -72.9854 },
+  { nombre: "Puerto Montt", lat: -41.4693, lng: -72.9424 },
+  { nombre: "La Serena", lat: -29.9027, lng: -71.2519 },
+  { nombre: "Coquimbo", lat: -29.9533, lng: -71.3395 },
+  { nombre: "Antofagasta", lat: -23.6509, lng: -70.3975 },
+  { nombre: "Iquique", lat: -20.2307, lng: -70.1357 },
+  { nombre: "Pichilemu", lat: -34.3854, lng: -72.0044 },
+  { nombre: "Temuco", lat: -38.7359, lng: -72.5904 },
+  { nombre: "Valdivia", lat: -39.8142, lng: -73.2459 },
+  { nombre: "Punta Arenas", lat: -53.1638, lng: -70.9171 },
 ];
 
 function detectarComunaCercana(lat: number, lng: number): string | null {
@@ -139,6 +152,7 @@ export default function PlayMatchExtra({
     }
   });
   const ultimoBeaconRef = useRef<number>(0);
+  const ultimaGeoRef = useRef<string>("");
 
   const toggleRadar = () => {
     const next = !radarActivo;
@@ -208,6 +222,32 @@ export default function PlayMatchExtra({
           onComunaDetectada?.(det);
         } else {
           setEstadoGPS(`Radar activo (±${Math.round(pos.coords.accuracy)} m)`);
+        }
+        // Reverse-geocode exact comuna in ALL of Chile (once per ~1 km grid cell)
+        const geoKey = `${coords[0].toFixed(2)},${coords[1].toFixed(2)}`;
+        if (ultimaGeoRef.current !== geoKey) {
+          ultimaGeoRef.current = geoKey;
+          fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${coords[0]}&lon=${coords[1]}&zoom=12&accept-language=es`
+          )
+            .then((r) => r.json())
+            .then((data) => {
+              const addr = data?.address || {};
+              const comunaReal =
+                addr.municipality ||
+                addr.city_district ||
+                addr.suburb ||
+                addr.town ||
+                addr.city ||
+                addr.village ||
+                "";
+              if (comunaReal) {
+                const limpia = String(comunaReal).replace(/^Comuna de\s+/i, "").trim();
+                setEstadoGPS(`Radar activo en ${limpia} (±${Math.round(pos.coords.accuracy)} m)`);
+                onComunaDetectada?.(limpia);
+              }
+            })
+            .catch(() => {});
         }
       },
       () => {
