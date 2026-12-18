@@ -19,6 +19,8 @@ import {
   ArrowRight,
   CornerUpRight,
   Car,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 
 export type TipoReporteWaze =
@@ -69,14 +71,117 @@ interface EstacionMetro {
   distKm: number;
 }
 
+interface PasoNavegacion {
+  texto: string;
+  lat?: number;
+  lng?: number;
+  distanciaM?: number;
+}
+
 interface RutaInfo {
   modo: ModoRuta;
   minutos: number;
   km: number;
   coords: [number, number][];
   pasos: string[];
+  pasosDetalle?: PasoNavegacion[];
   metroOrigen?: EstacionMetro;
   metroDestino?: EstacionMetro;
+}
+
+// Estaciones clave de Metro de Santiago (búsqueda instantánea sin depender de internet)
+const ESTACIONES_METRO_CL: Array<{ nombre: string; linea: string; lat: number; lng: number }> = [
+  // Línea 5 (Macul / San Joaquín / Ñuñoa / Centro)
+  { nombre: "Metro Carlos Valdovinos", linea: "L5", lat: -33.4867, lng: -70.6164 },
+  { nombre: "Metro Camino Agrícola", linea: "L5", lat: -33.4922, lng: -70.6177 },
+  { nombre: "Metro San Joaquín", linea: "L5", lat: -33.4981, lng: -70.6162 },
+  { nombre: "Metro Pedrero", linea: "L5", lat: -33.5082, lng: -70.6122 },
+  { nombre: "Metro Mirador", linea: "L5", lat: -33.5137, lng: -70.6061 },
+  { nombre: "Metro Bellavista de La Florida", linea: "L5", lat: -33.5205, lng: -70.5987 },
+  { nombre: "Metro Vicente Valdés", linea: "L4/L5", lat: -33.5262, lng: -70.5966 },
+  { nombre: "Metro Rodrigo de Araya", linea: "L5", lat: -33.4774, lng: -70.6143 },
+  { nombre: "Metro Ñuble", linea: "L5/L6", lat: -33.4673, lng: -70.6251 },
+  { nombre: "Metro Irarrázaval", linea: "L3/L5", lat: -33.4533, lng: -70.6285 },
+  { nombre: "Metro Santa Isabel", linea: "L5", lat: -33.4468, lng: -70.6309 },
+  { nombre: "Metro Parque Bustamante", linea: "L5", lat: -33.4426, lng: -70.6317 },
+  { nombre: "Metro Baquedano", linea: "L1/L5", lat: -33.4372, lng: -70.6344 },
+  { nombre: "Metro Bellas Artes", linea: "L5", lat: -33.4331, lng: -70.6443 },
+  { nombre: "Metro Plaza de Armas", linea: "L3/L5", lat: -33.4378, lng: -70.6504 },
+  // Línea 4 (Macul / La Florida / Providencia / Las Condes)
+  { nombre: "Metro Macul", linea: "L4", lat: -33.5088, lng: -70.5906 },
+  { nombre: "Metro Las Torres", linea: "L4", lat: -33.4979, lng: -70.5877 },
+  { nombre: "Metro Quilín", linea: "L4", lat: -33.4864, lng: -70.5844 },
+  { nombre: "Metro Grecia", linea: "L4", lat: -33.4666, lng: -70.5797 },
+  { nombre: "Metro Los Orientales", linea: "L4", lat: -33.4614, lng: -70.5772 },
+  { nombre: "Metro Plaza Egaña", linea: "L3/L4", lat: -33.4526, lng: -70.5711 },
+  { nombre: "Metro Príncipe de Gales", linea: "L4", lat: -33.4384, lng: -70.5742 },
+  { nombre: "Metro Tobalaba", linea: "L1/L4", lat: -33.4184, lng: -70.6016 },
+  { nombre: "Metro Rojas Magallanes", linea: "L4", lat: -33.5356, lng: -70.5919 },
+  { nombre: "Metro Trinidad", linea: "L4", lat: -33.5471, lng: -70.5874 },
+  { nombre: "Metro Plaza de Puente Alto", linea: "L4", lat: -33.6096, lng: -70.5754 },
+  // Línea 1
+  { nombre: "Metro Los Leones", linea: "L1/L6", lat: -33.4216, lng: -70.6097 },
+  { nombre: "Metro Pedro de Valdivia", linea: "L1", lat: -33.4253, lng: -70.6143 },
+  { nombre: "Metro Manuel Montt", linea: "L1", lat: -33.4288, lng: -70.6194 },
+  { nombre: "Metro Salvador", linea: "L1", lat: -33.4335, lng: -70.6263 },
+  { nombre: "Metro Universidad Católica", linea: "L1", lat: -33.4398, lng: -70.6406 },
+  { nombre: "Metro Santa Lucía", linea: "L1", lat: -33.4426, lng: -70.6458 },
+  { nombre: "Metro Universidad de Chile", linea: "L1/L3", lat: -33.4437, lng: -70.6508 },
+  { nombre: "Metro La Moneda", linea: "L1", lat: -33.4461, lng: -70.6562 },
+  { nombre: "Metro Los Héroes", linea: "L1/L2", lat: -33.4465, lng: -70.6606 },
+  { nombre: "Metro Escuela Militar", linea: "L1", lat: -33.4143, lng: -70.5831 },
+  { nombre: "Metro Manquehue", linea: "L1", lat: -33.4092, lng: -70.5688 },
+  { nombre: "Metro Los Dominicos", linea: "L1", lat: -33.4081, lng: -70.5453 },
+  // Línea 3 / 6
+  { nombre: "Metro Estadio Nacional", linea: "L6", lat: -33.4648, lng: -70.6122 },
+  { nombre: "Metro Ñuñoa", linea: "L3/L6", lat: -33.4547, lng: -70.6056 },
+  { nombre: "Metro Chile España", linea: "L3", lat: -33.4542, lng: -70.5944 },
+  { nombre: "Metro Villa Frei", linea: "L3", lat: -33.4535, lng: -70.5832 },
+  { nombre: "Metro Monseñor Eyzaguirre", linea: "L3", lat: -33.4548, lng: -70.6189 },
+  { nombre: "Metro Los Libertadores", linea: "L3", lat: -33.3688, lng: -70.6951 },
+  { nombre: "Metro Plaza Chacabuco", linea: "L3", lat: -33.4106, lng: -70.6612 },
+  { nombre: "Metro Hospitales", linea: "L3", lat: -33.4191, lng: -70.6557 },
+  { nombre: "Metro Cal y Canto", linea: "L2/L3", lat: -33.433, lng: -70.6515 },
+  { nombre: "Metro Parque O'Higgins", linea: "L2", lat: -33.4616, lng: -70.6562 },
+  { nombre: "Metro Franklin", linea: "L2/L6", lat: -33.4757, lng: -70.6489 },
+  { nombre: "Metro Lo Vial", linea: "L2", lat: -33.5015, lng: -70.6524 },
+  { nombre: "Metro La Cisterna", linea: "L2/L4A", lat: -33.5378, lng: -70.6631 },
+  { nombre: "Metro Plaza de Maipú", linea: "L5", lat: -33.5105, lng: -70.7573 },
+];
+
+function traducirPasoOSRM(st: { name?: string; distance?: number; maneuver?: { type?: string; modifier?: string; location?: [number, number] } }): PasoNavegacion {
+  const dist = Math.round(st.distance || 0);
+  const calle = st.name ? ` por ${st.name}` : "";
+  const tipo = st.maneuver?.type || "";
+  const mod = st.maneuver?.modifier || "";
+  const giro =
+    mod === "left" || mod === "sharp left" ? "gira a la izquierda" :
+    mod === "slight left" ? "mantente ligeramente a la izquierda" :
+    mod === "right" || mod === "sharp right" ? "gira a la derecha" :
+    mod === "slight right" ? "mantente ligeramente a la derecha" :
+    mod === "uturn" ? "haz un giro en U" :
+    "sigue derecho";
+
+  let texto = "";
+  if (tipo === "arrive") texto = "Llegaste a tu destino";
+  else if (tipo === "depart") texto = `Sal${calle} y avanza ${dist} m`;
+  else if (tipo === "turn" || tipo === "end of road" || tipo === "fork") texto = `En ${dist} m, ${giro}${calle}`;
+  else texto = `Avanza ${dist} m${calle}`;
+
+  const loc = st.maneuver?.location;
+  return { texto, lat: loc?.[1], lng: loc?.[0], distanciaM: dist };
+}
+
+function hablarEspanol(texto: string) {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(texto);
+    u.lang = "es-CL";
+    u.rate = 1.02;
+    u.pitch = 1;
+    window.speechSynthesis.speak(u);
+  } catch {}
 }
 
 export const CATALOGO_WAZE: Array<{
@@ -240,6 +345,8 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
   const [mostrarPasos, setMostrarPasos] = useState(false);
   const [navegandoEnVivo, setNavegandoEnVivo] = useState(false);
   const [pasoActualIdx, setPasoActualIdx] = useState(0);
+  const [vozActiva, setVozActiva] = useState(true);
+  const alertasVozDichasRef = useRef<Record<string, boolean>>({});
 
   // Nearby POIs layers
   const [capasPOI, setCapasPOI] = useState({ comida: true, plazas: true, metro: true, ciclovia: false });
@@ -480,23 +587,48 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
     cargarPOIsCercanos(centro);
   }, [capasPOI, miUbicacion ? Math.round(miUbicacion[0] * 200) : 0, miUbicacion ? Math.round(miUbicacion[1] * 200) : 0]);
 
-  // Search places across Chile ("¿Adónde vas?")
+  // Search places across Chile ("¿Adónde vas?") — includes instant Metro directory!
   const buscarDireccion = async (texto: string) => {
     setBusqueda(texto);
-    if (texto.trim().length < 3) {
+    const tNorm = texto.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    if (tNorm.length < 2) {
       setSugerencias([]);
       return;
     }
+
+    // 1. Instant local Metro search (works in 0 ms for "metro", "carlos valdovinos", "l5", etc.)
+    const origenRef = miUbicacion || COORDS_CHILE_WAZE[comunaActiva] || COORDS_CHILE_WAZE.Santiago;
+    const metrosMatch: ResultadoBusqueda[] = ESTACIONES_METRO_CL
+      .filter((st) => {
+        const nom = st.nombre.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        return nom.includes(tNorm) || st.linea.toLowerCase().includes(tNorm) || (tNorm === "metro" && true);
+      })
+      .sort((a, b) => haversineKm(origenRef, [a.lat, a.lng]) - haversineKm(origenRef, [b.lat, b.lng]))
+      .slice(0, 6)
+      .map((st) => ({
+        display_name: `🚇 ${st.nombre} (${st.linea}) · Santiago`,
+        lat: String(st.lat),
+        lon: String(st.lng),
+        type: "metro",
+      }));
+
+    if (metrosMatch.length > 0) {
+      setSugerencias(metrosMatch);
+    }
+
+    if (tNorm.length < 3) return;
     setBuscandoLugar(true);
     try {
+      const box = `${origenRef[1] - 0.18},${origenRef[0] + 0.18},${origenRef[1] + 0.18},${origenRef[0] - 0.18}`;
       const q = `${texto.trim()}, Chile`;
       const res = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=json&countrycodes=cl&limit=5&q=${encodeURIComponent(q)}`
+        `https://nominatim.openstreetmap.org/search?format=json&countrycodes=cl&limit=5&viewbox=${box}&bounded=0&q=${encodeURIComponent(q)}`
       );
       const data = await res.json();
-      setSugerencias(Array.isArray(data) ? data : []);
+      const remotos: ResultadoBusqueda[] = Array.isArray(data) ? data : [];
+      setSugerencias([...metrosMatch.slice(0, 4), ...remotos].slice(0, 7));
     } catch {
-      setSugerencias([]);
+      if (metrosMatch.length === 0) setSugerencias([]);
     } finally {
       setBuscandoLugar(false);
     }
@@ -513,43 +645,50 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
 
     const nuevasRutas: Partial<Record<ModoRuta, RutaInfo>> = {};
 
-    const fetchOSRM = async (perfil: "foot" | "bike" | "driving", modo: ModoRuta, velKmhFallback: number) => {
-      try {
-        const url = `https://router.project-osrm.org/route/v1/${perfil}/${origen[1]},${origen[0]};${destCoords[1]},${destCoords[0]}?overview=full&geometries=geojson&steps=true`;
-        const res = await fetch(url);
-        const data = await res.json();
-        const route = data?.routes?.[0];
-        if (route && route.geometry?.coordinates) {
-          const coords: [number, number][] = route.geometry.coordinates.map((c: [number, number]) => [c[1], c[0]]);
-          const km = Number((route.distance / 1000).toFixed(2));
-          const minutos = Math.max(1, Math.round(route.duration / 60));
-          const pasos: string[] = (route.legs?.[0]?.steps || [])
-            .slice(0, 6)
-            .map((st: { name?: string; distance?: number; maneuver?: { type?: string; modifier?: string } }) => {
-              const dist = st.distance ? `${Math.round(st.distance)} m` : "";
-              const calle = st.name ? ` por ${st.name}` : "";
-              return `${st.maneuver?.type === "arrive" ? "Llegas a destino" : `Avanza ${dist}${calle}`}`.trim();
-            });
-          nuevasRutas[modo] = { modo, minutos, km, coords, pasos };
-          return;
-        }
-      } catch {}
-      // Fallback estimate
-      const dist = Math.max(0.1, haversineKm(origen, destCoords) * 1.25);
-      nuevasRutas[modo] = {
-        modo,
-        minutos: Math.max(2, Math.round((dist / velKmhFallback) * 60)),
-        km: Number(dist.toFixed(2)),
-        coords: [origen, destCoords],
-        pasos: [`Dirígete directo hacia ${destNombre.split(",")[0]} (~${dist.toFixed(1)} km)`],
-      };
-    };
+    // Fetch one reliable street geometry from OSRM driving endpoint and compute REALISTIC times per mode
+    let routeCoords: [number, number][] = [origen, destCoords];
+    let distKmReal = Math.max(0.1, haversineKm(origen, destCoords) * 1.22);
+    let autoMinReal = Math.max(2, Math.round((distKmReal / 28) * 60));
+    let pasosDetalle: PasoNavegacion[] = [{ texto: `Dirígete hacia ${destNombre.split(",")[0]} (~${distKmReal.toFixed(1)} km)`, lat: destCoords[0], lng: destCoords[1] }];
 
-    await Promise.all([
-      fetchOSRM("foot", "pie", 4.5),
-      fetchOSRM("bike", "bici", 14),
-      fetchOSRM("driving", "auto", 30),
-    ]);
+    try {
+      const url = `https://router.project-osrm.org/route/v1/driving/${origen[1]},${origen[0]};${destCoords[1]},${destCoords[0]}?overview=full&geometries=geojson&steps=true`;
+      const res = await fetch(url);
+      const data = await res.json();
+      const route = data?.routes?.[0];
+      if (route && route.geometry?.coordinates) {
+        routeCoords = route.geometry.coordinates.map((c: [number, number]) => [c[1], c[0]]);
+        distKmReal = Number((route.distance / 1000).toFixed(2));
+        autoMinReal = Math.max(1, Math.round(route.duration / 60));
+        pasosDetalle = (route.legs?.[0]?.steps || []).slice(0, 12).map(traducirPasoOSRM);
+      }
+    } catch {}
+
+    const pasosText = pasosDetalle.map((x) => x.texto);
+    nuevasRutas.pie = {
+      modo: "pie",
+      minutos: Math.max(1, Math.round((distKmReal / 4.5) * 60)), // ~4.5 km/h caminando
+      km: distKmReal,
+      coords: routeCoords,
+      pasos: pasosText,
+      pasosDetalle,
+    };
+    nuevasRutas.bici = {
+      modo: "bici",
+      minutos: Math.max(1, Math.round((distKmReal / 14) * 60)), // ~14 km/h en bicicleta
+      km: distKmReal,
+      coords: routeCoords,
+      pasos: pasosText,
+      pasosDetalle,
+    };
+    nuevasRutas.auto = {
+      modo: "auto",
+      minutos: autoMinReal,
+      km: distKmReal,
+      coords: routeCoords,
+      pasos: pasosText,
+      pasosDetalle,
+    };
 
     // Metro estimate using nearest subway stations to origin and destination
     try {
@@ -630,6 +769,28 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
     }
     setAlertaCercana(mejor);
   }, [miUbicacion, reportes, votosLocales]);
+
+  // Guía hablada automática mientras caminas + alerta de voz si pasas cerca de un peligro
+  useEffect(() => {
+    if (!navegandoEnVivo || !miUbicacion) return;
+    const activa = rutas[modoRuta];
+    if (activa?.pasosDetalle && activa.pasosDetalle.length > 0) {
+      const nextStepIdx = Math.min(pasoActualIdx + 1, activa.pasosDetalle.length - 1);
+      const nextStep = activa.pasosDetalle[nextStepIdx];
+      if (nextStep && nextStep.lat && nextStep.lng && nextStepIdx !== pasoActualIdx) {
+        const distM = haversineKm(miUbicacion, [nextStep.lat, nextStep.lng]) * 1000;
+        if (distM <= 35) {
+          setPasoActualIdx(nextStepIdx);
+          if (vozActiva) hablarEspanol(nextStep.texto);
+        }
+      }
+    }
+    if (vozActiva && alertaCercana && !alertasVozDichasRef.current[alertaCercana.rep.id]) {
+      alertasVozDichasRef.current[alertaCercana.rep.id] = true;
+      const meta = CATALOGO_WAZE.find((c) => c.tipo === alertaCercana.rep.tipo);
+      if (meta) hablarEspanol(`Atención, a ${alertaCercana.distM} metros reportaron ${meta.label}`);
+    }
+  }, [miUbicacion, navegandoEnVivo, pasoActualIdx, rutas, modoRuta, vozActiva, alertaCercana]);
 
   // Render live report personita markers
   useEffect(() => {
@@ -969,6 +1130,9 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
                     if (nextNav) {
                       setPasoActualIdx(0);
                       setSeguirGPS(true);
+                      if (vozActiva && rutaActiva?.pasos?.[0]) {
+                        hablarEspanol(`Iniciando ruta. ${rutaActiva.pasos[0]}`);
+                      }
                       if (miUbicacion && mapRef.current) {
                         mapRef.current.setView(miUbicacion, 17, { animate: true });
                       } else if (mapRef.current) {
@@ -1020,20 +1184,38 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
                   </p>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => setNavegandoEnVivo(false)}
-                className="text-xs font-extrabold bg-white/15 hover:bg-white/25 px-2 py-1 rounded-lg cursor-pointer shrink-0"
-              >
-                ✕
-              </button>
+              <div className="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const nextV = !vozActiva;
+                    setVozActiva(nextV);
+                    if (nextV && rutaActiva?.pasos?.[pasoActualIdx]) hablarEspanol(rutaActiva.pasos[pasoActualIdx]);
+                    if (!nextV && typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
+                  }}
+                  className="text-xs font-extrabold bg-white/15 hover:bg-white/25 p-1.5 rounded-lg cursor-pointer"
+                  title={vozActiva ? "Silenciar voz" : "Activar voz"}
+                >
+                  {vozActiva ? <Volume2 className="w-4 h-4 text-emerald-300" /> : <VolumeX className="w-4 h-4 text-slate-300" />}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setNavegandoEnVivo(false);
+                    if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
+                  }}
+                  className="text-xs font-extrabold bg-white/15 hover:bg-white/25 px-2 py-1 rounded-lg cursor-pointer"
+                >
+                  ✕
+                </button>
+              </div>
             </div>
             {rutaActiva.pasos.length > 1 && (
               <div className="flex items-center justify-between text-[10px] pt-0.5">
                 <button
                   type="button"
                   disabled={pasoActualIdx === 0}
-                  onClick={() => setPasoActualIdx((i) => Math.max(0, i - 1))}
+                  onClick={() => { const ni = Math.max(0, pasoActualIdx - 1); setPasoActualIdx(ni); if (vozActiva && rutaActiva.pasos[ni]) hablarEspanol(rutaActiva.pasos[ni]); }}
                   className="font-bold text-indigo-200 disabled:opacity-40 cursor-pointer"
                 >
                   ← Paso anterior
@@ -1044,7 +1226,7 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
                 <button
                   type="button"
                   disabled={pasoActualIdx >= rutaActiva.pasos.length - 1}
-                  onClick={() => setPasoActualIdx((i) => Math.min(rutaActiva.pasos.length - 1, i + 1))}
+                  onClick={() => { const ni = Math.min(rutaActiva.pasos.length - 1, pasoActualIdx + 1); setPasoActualIdx(ni); if (vozActiva && rutaActiva.pasos[ni]) hablarEspanol(rutaActiva.pasos[ni]); }}
                   className="font-extrabold text-emerald-300 disabled:opacity-40 cursor-pointer"
                 >
                   Siguiente →
