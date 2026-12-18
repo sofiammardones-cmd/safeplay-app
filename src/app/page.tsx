@@ -6299,7 +6299,21 @@ export default function SafePlayApp() {
       return ["Animales y mascotas 🐶", "Plazas tranquilas 🌳"];
     }
   });
-  const [gpsComunaPM, setGpsComunaPM] = useState<string | null>(null);
+  const [gpsComunaPM, setGpsComunaPM] = useState<string | null>(() => {
+    if (typeof window === "undefined") return null;
+    try {
+      return localStorage.getItem("safeplay_gps_comuna_v1") || null;
+    } catch {
+      return null;
+    }
+  });
+  useEffect(() => {
+    if (typeof window === "undefined" || !gpsComunaPM) return;
+    try {
+      localStorage.setItem("safeplay_gps_comuna_v1", gpsComunaPM);
+    } catch {}
+  }, [gpsComunaPM]);
+  const [mostrarConfetiMatch, setMostrarConfetiMatch] = useState<boolean>(false);
   const [ignorarGpsPM, setIgnorarGpsPM] = useState<boolean>(false);
   const [misValoresPM, setMisValoresPM] = useState<string[]>(() => {
     if (typeof window === "undefined") return ["Crianza respetuosa", "Empatía y paciencia"];
@@ -6789,9 +6803,9 @@ export default function SafePlayApp() {
         !matchedIds.has(p.id) &&
         !pasadosSet.has(p.id)
     );
-    // STRICT proximity: when GPS detects your comuna (Macul, Pucón, La Florida, Las Condes, etc.),
-    // show ONLY families in that exact comuna so you never get someone far away!
-    if (comunaFiltro === "Todas" && gpsComunaPM && !ignorarGpsPM) {
+    // STRICT proximity: NEVER flash random comunas like Huechuraba when you're in Macul/Pucón!
+    if (comunaFiltro === "Todas" && !ignorarGpsPM) {
+      if (!gpsComunaPM) return [];
       return base.filter(
         (p) => p.comuna.toLowerCase().trim() === gpsComunaPM.toLowerCase().trim()
       );
@@ -6802,49 +6816,70 @@ export default function SafePlayApp() {
   const perfilActual = perfilesFiltrados.length > 0 ? perfilesFiltrados[0] : null;
 
   const reproducirBravoPlayMatch = () => {
+    setMostrarConfetiMatch(false);
+    setTimeout(() => setMostrarConfetiMatch(true), 10);
+    setTimeout(() => setMostrarConfetiMatch(false), 3800);
     if (typeof window === "undefined") return;
     try {
       if (localStorage.getItem("safeplay_sonido_match") === "false") return;
     } catch {}
-    // 1. Cheerful sparkle chime (Web Audio API: C5 - E5 - G5 - C6)
+    // Euphoric, joyful musical celebration fanfare (NO robotic voice!)
     try {
       const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (AudioCtx) {
-        const ctx = new AudioCtx();
-        const notas = [523.25, 659.25, 783.99, 1046.5];
-        notas.forEach((freq, i) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.085);
-          gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.085);
-          gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + i * 0.085 + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.085 + 0.38);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(ctx.currentTime + i * 0.085);
-          osc.stop(ctx.currentTime + i * 0.085 + 0.4);
-        });
-      }
-    } catch {}
-    // 2. Cheerful Spanish voice: "¡Bravo, PlayMatch!"
-    try {
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance("¡Bravo! Hiciste Match en PlayMatch");
-        utter.lang = "es-CL";
-        utter.rate = 1.02;
-        utter.pitch = 1.22;
-        utter.volume = 1;
-        const voices = window.speechSynthesis.getVoices() || [];
-        const preferida =
-          voices.find((v) => /paulina|m[oó]nica|sabina|sof[ií]a|camila|helena|elena|luc[ií]a|catalina/i.test(v.name) && /^es/i.test(v.lang)) ||
-          voices.find((v) => /^es-CL/i.test(v.lang)) ||
-          voices.find((v) => /^es-MX|es-US|es-ES|es/i.test(v.lang));
-        if (preferida) utter.voice = preferida;
-        // Call synchronously inside user click so Chrome/Safari NEVER block audio!
-        window.speechSynthesis.speak(utter);
-      }
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const t0 = ctx.currentTime;
+      // Layer 1: Warm uplifting major-9th arpeggio pop
+      const melodia: Array<[number, number, number, OscillatorType]> = [
+        [523.25, 0.00, 0.22, "triangle"], // C5
+        [659.25, 0.07, 0.24, "triangle"], // E5
+        [783.99, 0.14, 0.28, "triangle"], // G5
+        [1046.50, 0.22, 0.55, "triangle"], // C6
+        [1318.51, 0.28, 0.55, "sine"],     // E6 sparkle
+        [1567.98, 0.34, 0.65, "sine"],     // G6 euphoric peak
+      ];
+      melodia.forEach(([freq, delay, dur, tipo]) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = tipo;
+        osc.frequency.setValueAtTime(freq, t0 + delay);
+        gain.gain.setValueAtTime(0.001, t0 + delay);
+        gain.gain.exponentialRampToValueAtTime(0.16, t0 + delay + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.001, t0 + delay + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t0 + delay);
+        osc.stop(t0 + delay + dur + 0.04);
+      });
+      // Layer 2: Celebration full chord burst ("¡TA-DÁ!")
+      [261.63, 329.63, 392.0, 523.25, 659.25].forEach((freq) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, t0 + 0.32);
+        gain.gain.setValueAtTime(0.001, t0 + 0.32);
+        gain.gain.exponentialRampToValueAtTime(0.07, t0 + 0.36);
+        gain.gain.exponentialRampToValueAtTime(0.001, t0 + 1.15);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t0 + 0.32);
+        osc.stop(t0 + 1.2);
+      });
+      // Layer 3: Subtle sparkling confetti shimmer (high chime bursts)
+      [2093.0, 2637.02, 2349.32, 3135.96].forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        const ts = t0 + 0.42 + idx * 0.09;
+        osc.frequency.setValueAtTime(freq, ts);
+        gain.gain.setValueAtTime(0.001, ts);
+        gain.gain.exponentialRampToValueAtTime(0.045, ts + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, ts + 0.25);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ts);
+        osc.stop(ts + 0.28);
+      });
     } catch {}
   };
 
@@ -9919,12 +9954,40 @@ export default function SafePlayApp() {
             )}
 
             {ultimoMatchModal && (
-              <div className="fixed inset-0 z-[9999] bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
+              <div className="fixed inset-0 z-[9999] bg-black/55 backdrop-blur-xs flex items-center justify-center p-4 overflow-hidden">
+                {mostrarConfetiMatch && (
+                  <div className="pointer-events-none fixed inset-0 z-[10000] overflow-hidden">
+                    {Array.from({ length: 48 }).map((_, i) => {
+                      const colores = ["#FF5A5F", "#FBBF24", "#10B981", "#3B82F6", "#A855F7", "#FB7185", "#22D3EE", "#F97316"];
+                      const left = ((i * 23) % 98) + 1;
+                      const delay = ((i * 17) % 10) * 0.06;
+                      const dur = 2.0 + ((i * 7) % 10) * 0.14;
+                      const rot = (i * 47) % 360;
+                      return (
+                        <span
+                          key={i}
+                          style={{
+                            position: "fixed",
+                            left: `${left}%`,
+                            top: "-16px",
+                            width: i % 3 === 0 ? "11px" : "8px",
+                            height: i % 2 === 0 ? "16px" : "10px",
+                            borderRadius: i % 4 === 0 ? "9999px" : "2px",
+                            backgroundColor: colores[i % colores.length],
+                            transform: `rotate(${rot}deg)`,
+                            animation: `safeplay-confetti-fall ${dur}s ease-in ${delay}s forwards`,
+                          }}
+                        />
+                      );
+                    })}
+                    <style>{`@keyframes safeplay-confetti-fall { 0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(105vh) rotate(720deg) scale(0.85); opacity: 0; } }`}</style>
+                  </div>
+                )}
               <div className="w-full max-w-md max-h-[88vh] overflow-y-auto bg-gradient-to-br from-[#FF5A5F] to-[#F59E0B] text-white rounded-3xl p-4 shadow-2xl space-y-2.5">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-xs font-extrabold uppercase tracking-wider">
-                      🎉 ¡Bravo! Hiciste Match · Ya pueden conversar
+                    <p className="text-sm font-extrabold uppercase tracking-wide drop-shadow-xs">
+                      🎉 ¡Oh, bacán! ¡Hiciste Match en PlayMatch!
                     </p>
                     <p className="text-sm font-bold">
                       {ultimoMatchModal.adulto} ({ultimoMatchModal.nombreNino},{" "}
@@ -9941,7 +10004,7 @@ export default function SafePlayApp() {
                       className="bg-white/25 hover:bg-white/35 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl cursor-pointer"
                       title="Repetir sonido ¡Bravo, PlayMatch!"
                     >
-                      🔊 Bravo
+                      🎉 Confeti
                     </button>
                     <button
                       onClick={() => setUltimoMatchModal(null)}
