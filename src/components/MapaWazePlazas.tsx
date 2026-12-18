@@ -2,7 +2,23 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import L from "leaflet";
-import { MapPin, Navigation, RefreshCw, Plus, X, Clock, LocateFixed } from "lucide-react";
+import {
+  MapPin,
+  Navigation,
+  RefreshCw,
+  Plus,
+  X,
+  Clock,
+  LocateFixed,
+  Search,
+  Bike,
+  Footprints,
+  TrainFront,
+  Utensils,
+  Trees,
+  ArrowRight,
+  CornerUpRight,
+} from "lucide-react";
 
 export type TipoReporteWaze =
   | "tranquila_familiar"
@@ -12,7 +28,12 @@ export type TipoReporteWaze =
   | "plaza_sucia"
   | "gente_tomando"
   | "ambulantes"
-  | "situacion_calle";
+  | "situacion_calle"
+  | "ciclovia_ok"
+  | "ciclovia_mala"
+  | "sin_ciclovia";
+
+export type ModoRuta = "pie" | "bici" | "metro";
 
 export interface ReporteWaze {
   id: string;
@@ -25,6 +46,30 @@ export interface ReporteWaze {
   timestamp: number;
 }
 
+interface ResultadoBusqueda {
+  display_name: string;
+  lat: string;
+  lon: string;
+  type?: string;
+}
+
+interface EstacionMetro {
+  nombre: string;
+  lat: number;
+  lng: number;
+  distKm: number;
+}
+
+interface RutaInfo {
+  modo: ModoRuta;
+  minutos: number;
+  km: number;
+  coords: [number, number][];
+  pasos: string[];
+  metroOrigen?: EstacionMetro;
+  metroDestino?: EstacionMetro;
+}
+
 export const CATALOGO_WAZE: Array<{
   tipo: TipoReporteWaze;
   label: string;
@@ -32,7 +77,7 @@ export const CATALOGO_WAZE: Array<{
   emoji: string;
   color: string;
   bg: string;
-  grupo: "seguridad" | "limpieza" | "entorno";
+  grupo: "seguridad" | "limpieza" | "entorno" | "ciclovia";
 }> = [
   { tipo: "tranquila_familiar", label: "Ambiente familiar", short: "Tranquila", emoji: "👨‍👩‍👧", color: "#0F766E", bg: "#ECFDF5", grupo: "seguridad" },
   { tipo: "carabineros", label: "Carabineros", short: "Carabineros", emoji: "👮", color: "#1D4ED8", bg: "#EFF6FF", grupo: "seguridad" },
@@ -42,6 +87,9 @@ export const CATALOGO_WAZE: Array<{
   { tipo: "gente_tomando", label: "Gente tomando", short: "Tomando", emoji: "🍺", color: "#DC2626", bg: "#FEF2F2", grupo: "entorno" },
   { tipo: "ambulantes", label: "Vendedores ambulantes", short: "Ambulantes", emoji: "🛒", color: "#EA580C", bg: "#FFF7ED", grupo: "entorno" },
   { tipo: "situacion_calle", label: "Personas en situación de calle", short: "Sit. calle", emoji: "⛺", color: "#7C3AED", bg: "#F5F3FF", grupo: "entorno" },
+  { tipo: "ciclovia_ok", label: "Ciclovía buena", short: "Ciclo OK", emoji: "🚲", color: "#059669", bg: "#ECFDF5", grupo: "ciclovia" },
+  { tipo: "ciclovia_mala", label: "Ciclovía dañada", short: "Ciclo mala", emoji: "⚠️", color: "#D97706", bg: "#FEF3C7", grupo: "ciclovia" },
+  { tipo: "sin_ciclovia", label: "Sin ciclovía", short: "Sin ciclo", emoji: "🚫", color: "#DC2626", bg: "#FEF2F2", grupo: "ciclovia" },
 ];
 
 interface Props {
@@ -88,6 +136,16 @@ const COORDS_CHILE_WAZE: Record<string, [number, number]> = {
   "Punta Arenas": [-53.1638, -70.9171],
 };
 
+function haversineKm(a: [number, number], b: [number, number]): number {
+  const R = 6371;
+  const dLat = ((b[0] - a[0]) * Math.PI) / 180;
+  const dLng = ((b[1] - a[1]) * Math.PI) / 180;
+  const lat1 = (a[0] * Math.PI) / 180;
+  const lat2 = (b[0] * Math.PI) / 180;
+  const x = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
+}
+
 function tiempoHace(ts: number): string {
   const mins = Math.max(0, Math.floor((Date.now() - ts) / 60000));
   if (mins < 1) return "Ahora mismo";
@@ -105,11 +163,11 @@ function crearIconoPersonita(emoji: string, color: string, label: string, esUsua
     className: "safeplay-waze-personita",
     html: `
       <div style="position:relative;display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-88%);">
-        <div style="position:relative;width:${esUsuario ? 42 : 36}px;height:${esUsuario ? 42 : 36}px;border-radius:9999px;background:#ffffff;border:3px solid ${color};box-shadow:0 6px 14px rgba(15,23,42,0.25);display:flex;align-items:center;justify-content:center;font-size:${esUsuario ? 21 : 18}px;line-height:1;">
+        <div style="position:relative;width:${esUsuario ? 42 : 34}px;height:${esUsuario ? 42 : 34}px;border-radius:9999px;background:#ffffff;border:3px solid ${color};box-shadow:0 5px 12px rgba(15,23,42,0.25);display:flex;align-items:center;justify-content:center;font-size:${esUsuario ? 21 : 17}px;line-height:1;">
           ${ring}
           <span>${emoji}</span>
         </div>
-        <div style="margin-top:2px;background:${color};color:#fff;font-size:9px;font-weight:800;padding:1px 6px;border-radius:9999px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.22);">
+        <div style="margin-top:2px;background:${color};color:#fff;font-size:9px;font-weight:800;padding:1px 6px;border-radius:9999px;white-space:nowrap;box-shadow:0 2px 5px rgba(0,0,0,0.22);">
           ${label}
         </div>
         <div style="width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid ${color};margin-top:-1px;"></div>
@@ -120,10 +178,21 @@ function crearIconoPersonita(emoji: string, color: string, label: string, esUsua
   });
 }
 
+function crearMiniPinPOI(emoji: string, color: string) {
+  return L.divIcon({
+    className: "safeplay-waze-personita",
+    html: `<div style="width:26px;height:26px;border-radius:9999px;background:#fff;border:2px solid ${color};display:flex;align-items:center;justify-content:center;font-size:13px;box-shadow:0 2px 6px rgba(0,0,0,0.2);transform:translate(-50%,-50%);">${emoji}</div>`,
+    iconSize: [0, 0],
+    iconAnchor: [0, 0],
+  });
+}
+
 export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte, onRefrescar }: Props) {
   const mapDivRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
-  const layerRef = useRef<L.LayerGroup | null>(null);
+  const layerReportesRef = useRef<L.LayerGroup | null>(null);
+  const layerPOIsRef = useRef<L.LayerGroup | null>(null);
+  const layerRutaRef = useRef<L.LayerGroup | null>(null);
   const userMarkerRef = useRef<L.Marker | null>(null);
   const accuracyCircleRef = useRef<L.Circle | null>(null);
   const pendingMarkerRef = useRef<L.Marker | null>(null);
@@ -136,18 +205,37 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
   const [precisionGps, setPrecisionGps] = useState<number | null>(null);
   const [seguirGPS, setSeguirGPS] = useState<boolean>(true);
   const [estadoGps, setEstadoGps] = useState<"conectando" | "activo" | "denegado" | "no_soportado">("conectando");
+
+  // Search "¿Adónde vas?"
+  const [busqueda, setBusqueda] = useState("");
+  const [sugerencias, setSugerencias] = useState<ResultadoBusqueda[]>([]);
+  const [buscandoLugar, setBuscandoLugar] = useState(false);
+  const [destino, setDestino] = useState<{ nombre: string; coords: [number, number] } | null>(null);
+
+  // Route calculation (A pie / Bici / Metro)
+  const [modoRuta, setModoRuta] = useState<ModoRuta>("pie");
+  const [rutas, setRutas] = useState<Partial<Record<ModoRuta, RutaInfo>>>({});
+  const [calculandoRuta, setCalculandoRuta] = useState(false);
+  const [mostrarPasos, setMostrarPasos] = useState(false);
+
+  // Nearby POIs layers
+  const [capasPOI, setCapasPOI] = useState({ comida: false, plazas: true, metro: true, ciclovia: false });
+  const [cargandoPOI, setCargandoPOI] = useState(false);
+  const [metrosCercanos, setMetrosCercanos] = useState<EstacionMetro[]>([]);
+  const [infoCiclovia, setInfoCiclovia] = useState<string>("");
+
+  // Quick report modal
   const [puntoElegido, setPuntoElegido] = useState<[number, number] | null>(null);
   const [mostrarPanelReporte, setMostrarPanelReporte] = useState(false);
   const [tipoSel, setTipoSel] = useState<TipoReporteWaze>("tranquila_familiar");
   const [detalleSel, setDetalleSel] = useState("");
   const [enviando, setEnviando] = useState(false);
 
-  // Sync ref for watchPosition callback
   useEffect(() => {
     seguirGPSRef.current = seguirGPS;
   }, [seguirGPS]);
 
-  // Inject pulsing keyframe once
+  // Inject CSS animations once
   useEffect(() => {
     if (typeof document === "undefined") return;
     if (document.getElementById("sp-waze-style")) return;
@@ -164,29 +252,28 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
     document.head.appendChild(style);
   }, []);
 
-  // Init Leaflet map once (starts closer instead of tiny far Chile)
+  // Init Leaflet map once
   useEffect(() => {
     if (!mapDivRef.current || mapRef.current) return;
     const inicio = COORDS_CHILE_WAZE[comunaActiva] || COORDS_CHILE_WAZE.Santiago;
-    const zoomInicial = 15;
 
     const map = L.map(mapDivRef.current, {
       center: inicio,
-      zoom: zoomInicial,
+      zoom: 15,
       zoomControl: true,
     });
 
+    // Clear, crisp street map showing every street, park, metro, and plaza
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution: "&copy; OpenStreetMap",
       maxZoom: 19,
     }).addTo(map);
 
-    layerRef.current = L.layerGroup().addTo(map);
+    layerPOIsRef.current = L.layerGroup().addTo(map);
+    layerRutaRef.current = L.layerGroup().addTo(map);
+    layerReportesRef.current = L.layerGroup().addTo(map);
 
-    // If user drags map manually, pause follow mode so they can explore freely
-    map.on("dragstart", () => {
-      setSeguirGPS(false);
-    });
+    map.on("dragstart", () => setSeguirGPS(false));
 
     map.on("click", (e: L.LeafletMouseEvent) => {
       const coords: [number, number] = [e.latlng.lat, e.latlng.lng];
@@ -201,7 +288,7 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
     };
   }, []);
 
-  // Auto-start CONTINUOUS GPS tracking (watchPosition) like Waze!
+  // Auto-start continuous GPS tracking (watchPosition)
   const iniciarSeguimientoGPS = () => {
     if (typeof navigator === "undefined" || !navigator.geolocation) {
       setEstadoGps("no_soportado");
@@ -223,10 +310,8 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
         if (mapRef.current && seguirGPSRef.current) {
           if (!primerFixRef.current) {
             primerFixRef.current = true;
-            // First GPS lock: zoom right into street/plaza level like Waze!
-            mapRef.current.setView(coords, 17, { animate: true });
+            mapRef.current.setView(coords, 16, { animate: true });
           } else {
-            // Subsequent movements while walking: glide smoothly with the user
             mapRef.current.panTo(coords, { animate: true, duration: 0.6 });
           }
         }
@@ -234,11 +319,7 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
       () => {
         setEstadoGps("denegado");
       },
-      {
-        enableHighAccuracy: true,
-        maximumAge: 3000,
-        timeout: 12000,
-      }
+      { enableHighAccuracy: true, maximumAge: 3000, timeout: 12000 }
     );
   };
 
@@ -252,10 +333,242 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
     };
   }, []);
 
+  // Fetch nearby POIs (plazas/juegos, comida, metro, ciclovías) from Overpass OSM
+  const cargarPOIsCercanos = async (centro: [number, number]) => {
+    if (!layerPOIsRef.current) return;
+    setCargandoPOI(true);
+    layerPOIsRef.current.clearLayers();
+    try {
+      const radio = 1300;
+      const parts: string[] = [];
+      if (capasPOI.plazas) {
+        parts.push(`node["leisure"~"park|playground"](around:${radio},${centro[0]},${centro[1]});`);
+        parts.push(`way["leisure"~"park|playground"](around:${radio},${centro[0]},${centro[1]});`);
+      }
+      if (capasPOI.comida) {
+        parts.push(`node["amenity"~"restaurant|cafe|fast_food|ice_cream"](around:${radio},${centro[0]},${centro[1]});`);
+      }
+      if (capasPOI.metro) {
+        parts.push(`node["railway"="station"]["station"="subway"](around:2000,${centro[0]},${centro[1]});`);
+        parts.push(`node["public_transport"="station"]["subway"="yes"](around:2000,${centro[0]},${centro[1]});`);
+      }
+      if (capasPOI.ciclovia) {
+        parts.push(`way["highway"="cycleway"](around:${radio},${centro[0]},${centro[1]});`);
+      }
+      if (parts.length === 0) {
+        setCargandoPOI(false);
+        return;
+      }
+      const query = `[out:json][timeout:12];(${parts.join("")});out center 60;`;
+      const res = await fetch(`https://overpass-api.de/api/interpreter?data=${encodeURIComponent(query)}`);
+      const data = await res.json();
+      const elems = Array.isArray(data.elements) ? data.elements : [];
+
+      const metrosEncontrados: EstacionMetro[] = [];
+      let countCiclovias = 0;
+
+      elems.forEach((el: Record<string, unknown>) => {
+        const tags = (el.tags || {}) as Record<string, string>;
+        const centerObj = el.center as { lat?: number; lon?: number } | undefined;
+        const lat = (el.lat as number) ?? centerObj?.lat;
+        const lng = (el.lon as number) ?? centerObj?.lon;
+
+        // Draw bikeway polylines if requested
+        if (tags.highway === "cycleway" && Array.isArray(el.geometry)) {
+          countCiclovias++;
+          return;
+        }
+        if (tags.highway === "cycleway") {
+          countCiclovias++;
+          return;
+        }
+
+        if (!lat || !lng || !layerPOIsRef.current) return;
+        const nombre = tags.name || (tags.leisure === "playground" ? "Juegos infantiles" : tags.leisure === "park" ? "Plaza / Parque" : tags.amenity || "Lugar");
+
+        if (tags.station === "subway" || tags.subway === "yes") {
+          const distKm = haversineKm(centro, [lat, lng]);
+          metrosEncontrados.push({ nombre, lat, lng, distKm });
+          const m = L.marker([lat, lng], { icon: crearMiniPinPOI("🚇", "#DC2626") });
+          m.bindPopup(`<b>🚇 Metro ${nombre}</b><br/><span style="font-size:11px;">A ${(distKm * 1000).toFixed(0)} m (${Math.max(1, Math.round(distKm * 13))} min a pie)</span>`);
+          m.addTo(layerPOIsRef.current);
+        } else if (tags.leisure === "playground") {
+          const m = L.marker([lat, lng], { icon: crearMiniPinPOI("🛝", "#F97316") });
+          m.bindPopup(`<b>🛝 ${nombre}</b><br/><span style="font-size:11px;">Zona de juegos infantiles</span>`);
+          m.addTo(layerPOIsRef.current);
+        } else if (tags.leisure === "park") {
+          const m = L.marker([lat, lng], { icon: crearMiniPinPOI("🌳", "#0F766E") });
+          m.bindPopup(`<b>🌳 ${nombre}</b><br/><span style="font-size:11px;">Plaza / Parque</span>`);
+          m.addTo(layerPOIsRef.current);
+        } else if (tags.amenity) {
+          const m = L.marker([lat, lng], { icon: crearMiniPinPOI("🍽️", "#4F46E5") });
+          m.bindPopup(`<b>🍽️ ${nombre}</b><br/><span style="font-size:11px;">Local de comida / café</span>`);
+          m.addTo(layerPOIsRef.current);
+        }
+      });
+
+      metrosEncontrados.sort((a, b) => a.distKm - b.distKm);
+      setMetrosCercanos(metrosEncontrados.slice(0, 4));
+      if (capasPOI.ciclovia) {
+        setInfoCiclovia(
+          countCiclovias > 0
+            ? `Se detectaron ${countCiclovias} tramos de ciclovía cerca de ti.`
+            : "No se detectaron ciclovías oficiales mapeadas aquí (puedes reportar el estado abajo)."
+        );
+      } else {
+        setInfoCiclovia("");
+      }
+    } catch {
+      // silent fallback
+    } finally {
+      setCargandoPOI(false);
+    }
+  };
+
+  useEffect(() => {
+    const centro = miUbicacion || COORDS_CHILE_WAZE[comunaActiva] || COORDS_CHILE_WAZE.Santiago;
+    cargarPOIsCercanos(centro);
+  }, [capasPOI, miUbicacion ? Math.round(miUbicacion[0] * 200) : 0, miUbicacion ? Math.round(miUbicacion[1] * 200) : 0]);
+
+  // Search places across Chile ("¿Adónde vas?")
+  const buscarDireccion = async (texto: string) => {
+    setBusqueda(texto);
+    if (texto.trim().length < 3) {
+      setSugerencias([]);
+      return;
+    }
+    setBuscandoLugar(true);
+    try {
+      const q = `${texto.trim()}, Chile`;
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=json&countrycodes=cl&limit=5&q=${encodeURIComponent(q)}`
+      );
+      const data = await res.json();
+      setSugerencias(Array.isArray(data) ? data : []);
+    } catch {
+      setSugerencias([]);
+    } finally {
+      setBuscandoLugar(false);
+    }
+  };
+
+  // Calculate routes (A pie, Bicicleta, Metro)
+  const calcularRutasHacia = async (destNombre: string, destCoords: [number, number]) => {
+    const origen = miUbicacion || COORDS_CHILE_WAZE[comunaActiva] || COORDS_CHILE_WAZE.Santiago;
+    setDestino({ nombre: destNombre, coords: destCoords });
+    setSugerencias([]);
+    setBusqueda(destNombre.split(",")[0]);
+    setSeguirGPS(false);
+    setCalculandoRuta(true);
+
+    const nuevasRutas: Partial<Record<ModoRuta, RutaInfo>> = {};
+
+    const fetchOSRM = async (perfil: "foot" | "bike", modo: ModoRuta, velKmhFallback: number) => {
+      try {
+        const url = `https://router.project-osrm.org/route/v1/${perfil}/${origen[1]},${origen[0]};${destCoords[1]},${destCoords[0]}?overview=full&geometries=geojson&steps=true`;
+        const res = await fetch(url);
+        const data = await res.json();
+        const route = data?.routes?.[0];
+        if (route && route.geometry?.coordinates) {
+          const coords: [number, number][] = route.geometry.coordinates.map((c: [number, number]) => [c[1], c[0]]);
+          const km = Number((route.distance / 1000).toFixed(2));
+          const minutos = Math.max(1, Math.round(route.duration / 60));
+          const pasos: string[] = (route.legs?.[0]?.steps || [])
+            .slice(0, 6)
+            .map((st: { name?: string; distance?: number; maneuver?: { type?: string; modifier?: string } }) => {
+              const dist = st.distance ? `${Math.round(st.distance)} m` : "";
+              const calle = st.name ? ` por ${st.name}` : "";
+              return `${st.maneuver?.type === "arrive" ? "Llegas a destino" : `Avanza ${dist}${calle}`}`.trim();
+            });
+          nuevasRutas[modo] = { modo, minutos, km, coords, pasos };
+          return;
+        }
+      } catch {}
+      // Fallback estimate
+      const dist = Math.max(0.1, haversineKm(origen, destCoords) * 1.25);
+      nuevasRutas[modo] = {
+        modo,
+        minutos: Math.max(2, Math.round((dist / velKmhFallback) * 60)),
+        km: Number(dist.toFixed(2)),
+        coords: [origen, destCoords],
+        pasos: [`Dirígete directo hacia ${destNombre.split(",")[0]} (~${dist.toFixed(1)} km)`],
+      };
+    };
+
+    await Promise.all([
+      fetchOSRM("foot", "pie", 4.5),
+      fetchOSRM("bike", "bici", 14),
+    ]);
+
+    // Metro estimate using nearest subway stations to origin and destination
+    try {
+      const metroQuery = `[out:json][timeout:8];(node["railway"="station"]["station"="subway"](around:2200,${origen[0]},${origen[1]});node["railway"="station"]["station"="subway"](around:2200,${destCoords[0]},${destCoords[1]}););out;`;
+      const mRes = await fetch(`https://overpass-api.de/api/interpreter?data=${encodeURIComponent(metroQuery)}`);
+      const mData = await mRes.json();
+      const stations: EstacionMetro[] = (mData.elements || []).map((el: { lat: number; lon: number; tags?: { name?: string } }) => ({
+        nombre: el.tags?.name || "Estación Metro",
+        lat: el.lat,
+        lng: el.lon,
+        distKm: haversineKm(origen, [el.lat, el.lon]),
+      }));
+      const cercaOrigen = [...stations].sort((a, b) => a.distKm - b.distKm)[0];
+      const cercaDestino = [...stations]
+        .map((s) => ({ ...s, distKm: haversineKm(destCoords, [s.lat, s.lng]) }))
+        .sort((a, b) => a.distKm - b.distKm)[0];
+
+      const distTotal = Math.max(0.3, haversineKm(origen, destCoords));
+      const minMetro = Math.max(
+        5,
+        Math.round((cercaOrigen ? cercaOrigen.distKm * 13 : 5) + distTotal * 2.5 + (cercaDestino ? cercaDestino.distKm * 13 : 5))
+      );
+      nuevasRutas.metro = {
+        modo: "metro",
+        minutos: minMetro,
+        km: Number(distTotal.toFixed(2)),
+        coords: cercaOrigen && cercaDestino ? [origen, [cercaOrigen.lat, cercaOrigen.lng], [cercaDestino.lat, cercaDestino.lng], destCoords] : [origen, destCoords],
+        pasos: cercaOrigen && cercaDestino
+          ? [
+              `Camina ${Math.round(cercaOrigen.distKm * 1000)} m hasta Metro ${cercaOrigen.nombre}`,
+              `Viaja en Metro hacia estación ${cercaDestino.nombre}`,
+              `Baja y camina ${Math.round(cercaDestino.distKm * 1000)} m hasta tu destino`,
+            ]
+          : ["Abre Google Maps para ver micro/Metro con horarios en vivo."],
+        metroOrigen: cercaOrigen,
+        metroDestino: cercaDestino,
+      };
+    } catch {}
+
+    setRutas(nuevasRutas);
+    setCalculandoRuta(false);
+  };
+
+  // Draw active route polyline on the map
+  useEffect(() => {
+    if (!layerRutaRef.current || !mapRef.current) return;
+    layerRutaRef.current.clearLayers();
+    if (!destino) return;
+    const activa = rutas[modoRuta];
+    if (!activa) return;
+
+    const color = modoRuta === "pie" ? "#0F766E" : modoRuta === "bici" ? "#7C3AED" : "#DC2626";
+    const line = L.polyline(activa.coords, {
+      color,
+      weight: 6,
+      opacity: 0.9,
+      dashArray: modoRuta === "pie" ? "8 6" : undefined,
+    }).addTo(layerRutaRef.current);
+
+    L.marker(destino.coords, {
+      icon: crearIconoPersonita("🏁", "#1E1B4B", "Destino", true),
+    }).addTo(layerRutaRef.current);
+
+    mapRef.current.fitBounds(line.getBounds(), { padding: [45, 45], maxZoom: 17 });
+  }, [destino, rutas, modoRuta]);
+
   // Render live report personita markers
   useEffect(() => {
-    if (!layerRef.current) return;
-    layerRef.current.clearLayers();
+    if (!layerReportesRef.current) return;
+    layerReportesRef.current.clearLayers();
     const filtrados = filtroTipo === "todos" ? reportes : reportes.filter((r) => r.tipo === filtroTipo);
 
     filtrados.forEach((rep) => {
@@ -271,25 +584,22 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
           <div style="font-size:10px;color:#64748b;margin-top:4px;">Reportado por ${rep.autor} · expira en 2 h</div>
         </div>
       `);
-      marker.addTo(layerRef.current!);
+      marker.addTo(layerReportesRef.current!);
     });
   }, [reportes, filtroTipo]);
 
-  // Render user avatar ("mini personita") + accuracy circle moving in real time
+  // Render user avatar ("mini personita") + accuracy circle
   useEffect(() => {
-    if (!mapRef.current) return;
-    if (!miUbicacion) return;
-
+    if (!mapRef.current || !miUbicacion) return;
     if (!userMarkerRef.current) {
       userMarkerRef.current = L.marker(miUbicacion, {
-        icon: crearIconoPersonita("🧒", "#0F766E", "Tú (GPS)", true),
+        icon: crearIconoPersonita("🧒", "#0F766E", "Tú", true),
         zIndexOffset: 1000,
       }).addTo(mapRef.current);
     } else {
       userMarkerRef.current.setLatLng(miUbicacion);
     }
-
-    const radio = precisionGps && precisionGps > 5 && precisionGps < 200 ? precisionGps : 25;
+    const radio = precisionGps && precisionGps > 5 && precisionGps < 200 ? precisionGps : 22;
     if (!accuracyCircleRef.current) {
       accuracyCircleRef.current = L.circle(miUbicacion, {
         radius: radio,
@@ -304,7 +614,7 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
     }
   }, [miUbicacion, precisionGps]);
 
-  // Render selected pin preview
+  // Pending pin preview
   useEffect(() => {
     if (!mapRef.current) return;
     if (pendingMarkerRef.current) {
@@ -321,7 +631,7 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
   const recentrarEnMi = () => {
     setSeguirGPS(true);
     if (miUbicacion && mapRef.current) {
-      mapRef.current.setView(miUbicacion, 17, { animate: true });
+      mapRef.current.setView(miUbicacion, 16, { animate: true });
     } else {
       iniciarSeguimientoGPS();
     }
@@ -346,29 +656,27 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
       setDetalleSel("");
       setMostrarPanelReporte(false);
       setPuntoElegido(null);
-      if (mapRef.current) mapRef.current.setView(target, Math.max(mapRef.current.getZoom(), 16), { animate: true });
     } finally {
       setEnviando(false);
     }
   };
 
+  const rutaActiva = rutas[modoRuta];
   const filtrados = filtroTipo === "todos" ? reportes : reportes.filter((r) => r.tipo === filtroTipo);
 
   return (
-    <div className="space-y-3">
-      {/* Header tipo Waze */}
-      <div className="rounded-3xl bg-[#1E1B4B] text-white p-4 shadow-sm space-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+    <div className="space-y-2.5">
+      {/* Header compacto + Buscador "¿Adónde vas?" tipo Waze */}
+      <div className="rounded-3xl bg-[#1E1B4B] text-white p-3.5 shadow-sm space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
           <div>
             <p className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300">
-              GPS en vivo · todo Chile
+              Navegador familiar · todo Chile
             </p>
-            <h2 className="text-base font-extrabold leading-tight">
-              🧍 Tu plaza en tiempo real
-            </h2>
+            <h2 className="text-base font-extrabold leading-tight">🧍 Tu plaza en tiempo real</h2>
           </div>
           <span
-            className={`text-[11px] font-extrabold px-2.5 py-1 rounded-full inline-flex items-center gap-1 ${
+            className={`text-[10px] font-extrabold px-2.5 py-1 rounded-full ${
               estadoGps === "activo"
                 ? "bg-[#10B981] text-white"
                 : estadoGps === "conectando"
@@ -378,135 +686,213 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
           >
             {estadoGps === "activo"
               ? seguirGPS
-                ? "● GPS siguiéndote"
-                : "● GPS activo"
+                ? "● GPS vivo"
+                : "● GPS listo"
               : estadoGps === "conectando"
-              ? "◌ Conectando GPS..."
-              : "⚠ Activa el GPS"}
+              ? "◌ GPS..."
+              : "⚠ Sin GPS"}
           </span>
         </div>
-        <p className="text-xs text-indigo-100 leading-snug">
-          Igual que Waze: tu <strong>mini personita se mueve contigo mientras caminas</strong> y se acerca a nivel de calle para identificar cada plaza. Toca el mapa o usa <strong>Alertar aquí</strong> para avisar al instante (expira en 2 h).
-        </p>
-        <div className="flex flex-wrap gap-2 pt-1">
+
+        {/* Buscador "¿Adónde vas?" */}
+        <div className="relative">
+          <div className="flex items-center gap-2 bg-white rounded-2xl px-3 py-2 text-slate-900 shadow-xs">
+            <Search className="w-4 h-4 text-[#0F766E] shrink-0" />
+            <input
+              type="text"
+              value={busqueda}
+              onChange={(e) => buscarDireccion(e.target.value)}
+              placeholder="¿Adónde vas? Calle, plaza, restaurante, mall..."
+              className="w-full text-xs font-semibold outline-none bg-transparent placeholder:text-slate-400"
+            />
+            {busqueda && (
+              <button
+                type="button"
+                onClick={() => {
+                  setBusqueda("");
+                  setSugerencias([]);
+                  setDestino(null);
+                  setRutas({});
+                }}
+                className="text-slate-400 hover:text-slate-700 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+
+          {sugerencias.length > 0 && (
+            <div className="absolute left-0 right-0 mt-1 bg-white rounded-2xl shadow-xl border border-emerald-200 overflow-hidden z-[600]">
+              {sugerencias.map((s, idx) => (
+                <button
+                  key={`${s.lat}-${s.lon}-${idx}`}
+                  type="button"
+                  onClick={() => calcularRutasHacia(s.display_name, [Number(s.lat), Number(s.lon)])}
+                  className="w-full text-left px-3 py-2.5 text-xs text-slate-800 hover:bg-emerald-50 border-b last:border-b-0 border-slate-100 flex items-center gap-2 cursor-pointer"
+                >
+                  <MapPin className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
+                  <span className="truncate">{s.display_name}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          {buscandoLugar && (
+            <p className="text-[10px] text-indigo-200 mt-1">Buscando lugares en Chile...</p>
+          )}
+        </div>
+
+        {/* Capas rápidas: Plazas/Juegos, Comida, Metro, Ciclovías */}
+        <div className="flex gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
+          <button
+            type="button"
+            onClick={() => setCapasPOI((p) => ({ ...p, plazas: !p.plazas }))}
+            className={`shrink-0 text-[10px] font-extrabold px-2.5 py-1 rounded-full inline-flex items-center gap-1 cursor-pointer ${
+              capasPOI.plazas ? "bg-[#0F766E] text-white" : "bg-white/15 text-indigo-100"
+            }`}
+          >
+            <Trees className="w-3 h-3" /> Plazas / Juegos
+          </button>
+          <button
+            type="button"
+            onClick={() => setCapasPOI((p) => ({ ...p, comida: !p.comida }))}
+            className={`shrink-0 text-[10px] font-extrabold px-2.5 py-1 rounded-full inline-flex items-center gap-1 cursor-pointer ${
+              capasPOI.comida ? "bg-[#4F46E5] text-white" : "bg-white/15 text-indigo-100"
+            }`}
+          >
+            <Utensils className="w-3 h-3" /> Comida / Cafés
+          </button>
+          <button
+            type="button"
+            onClick={() => setCapasPOI((p) => ({ ...p, metro: !p.metro }))}
+            className={`shrink-0 text-[10px] font-extrabold px-2.5 py-1 rounded-full inline-flex items-center gap-1 cursor-pointer ${
+              capasPOI.metro ? "bg-[#DC2626] text-white" : "bg-white/15 text-indigo-100"
+            }`}
+          >
+            <TrainFront className="w-3 h-3" /> Metros
+          </button>
+          <button
+            type="button"
+            onClick={() => setCapasPOI((p) => ({ ...p, ciclovia: !p.ciclovia }))}
+            className={`shrink-0 text-[10px] font-extrabold px-2.5 py-1 rounded-full inline-flex items-center gap-1 cursor-pointer ${
+              capasPOI.ciclovia ? "bg-[#7C3AED] text-white" : "bg-white/15 text-indigo-100"
+            }`}
+          >
+            <Bike className="w-3 h-3" /> Ciclovías
+          </button>
+        </div>
+        {infoCiclovia && <p className="text-[10px] text-emerald-200 font-semibold">{infoCiclovia}</p>}
+      </div>
+
+      {/* Barra comparadora de rutas estilo Waze (A pie / Bicicleta / Metro) */}
+      {destino && (
+        <div className="rounded-3xl bg-white border-2 border-[#0F766E] shadow-md overflow-hidden">
+          <div className="grid grid-cols-3 divide-x divide-slate-200 text-center">
+            {(["pie", "bici", "metro"] as ModoRuta[]).map((m) => {
+              const r = rutas[m];
+              const act = modoRuta === m;
+              const col = m === "pie" ? "#0F766E" : m === "bici" ? "#7C3AED" : "#DC2626";
+              return (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => setModoRuta(m)}
+                  className={`py-2.5 px-1 transition cursor-pointer ${act ? "text-white" : "bg-white text-slate-800 hover:bg-slate-50"}`}
+                  style={act ? { backgroundColor: col } : undefined}
+                >
+                  <div className="flex items-center justify-center gap-1 text-[11px] font-extrabold">
+                    {m === "pie" && <Footprints className="w-3.5 h-3.5" />}
+                    {m === "bici" && <Bike className="w-3.5 h-3.5" />}
+                    {m === "metro" && <TrainFront className="w-3.5 h-3.5" />}
+                    <span>{m === "pie" ? "A pie" : m === "bici" ? "Bici" : "Metro"}</span>
+                  </div>
+                  <p className="text-sm font-black mt-0.5">{calculandoRuta ? "..." : r ? `${r.minutos} min` : "—"}</p>
+                  <p className={`text-[10px] ${act ? "text-white/90" : "text-slate-500"}`}>{r ? `${r.km} km` : ""}</p>
+                </button>
+              );
+            })}
+          </div>
+          {rutaActiva && (
+            <div className="px-3.5 py-2.5 bg-[#F4F8F6] border-t border-emerald-100 space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs font-extrabold text-[#1E1B4B] flex items-center gap-1.5 truncate">
+                  <CornerUpRight className="w-4 h-4 text-[#0F766E] shrink-0" />
+                  <span className="truncate">{rutaActiva.pasos[0] || "Sigue la línea marcada en el mapa"}</span>
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setMostrarPasos((v) => !v)}
+                  className="text-[10px] font-extrabold text-[#0F766E] underline shrink-0 cursor-pointer"
+                >
+                  {mostrarPasos ? "Ocultar" : "Ver pasos"}
+                </button>
+              </div>
+              {mostrarPasos && (
+                <ul className="space-y-1 pt-1 text-[11px] text-slate-700">
+                  {rutaActiva.pasos.map((paso, i) => (
+                    <li key={i} className="flex items-start gap-1.5">
+                      <ArrowRight className="w-3 h-3 text-[#0F766E] mt-0.5 shrink-0" />
+                      <span>{paso}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <div className="flex items-center justify-between gap-2 pt-1">
+                <a
+                  href={`https://www.google.com/maps/dir/?api=1&destination=${destino.coords[0]},${destino.coords[1]}&travelmode=${modoRuta === "pie" ? "walking" : modoRuta === "bici" ? "bicycling" : "transit"}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[10px] font-extrabold bg-[#1E1B4B] text-white px-2.5 py-1 rounded-lg"
+                >
+                  Abrir guía en Google Maps ↗
+                </a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDestino(null);
+                    setRutas({});
+                    setMostrarPasos(false);
+                  }}
+                  className="text-[10px] font-bold text-rose-600 cursor-pointer"
+                >
+                  ✕ Terminar ruta
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Mapa principal interactivo */}
+      <div className="relative rounded-3xl overflow-hidden border border-emerald-200 shadow-sm bg-slate-100">
+        <div ref={mapDivRef} className="w-full h-[420px] sm:h-[470px] z-0" />
+        <div className="absolute top-2.5 left-2.5 z-[400] bg-white/95 backdrop-blur-xs border border-emerald-200 rounded-xl px-2.5 py-1 text-[10px] font-extrabold text-[#1E1B4B] shadow-xs">
+          {cargandoPOI ? "Cargando plazas y metros..." : estadoGps === "activo" ? `GPS vivo (±${precisionGps || 15} m)` : "Toca el mapa para alertar"}
+        </div>
+        <div className="absolute bottom-3 left-3 z-[400] flex items-center gap-1.5">
           <button
             type="button"
             onClick={recentrarEnMi}
-            className="text-xs font-extrabold bg-white text-[#1E1B4B] hover:bg-emerald-50 px-3 py-1.5 rounded-xl inline-flex items-center gap-1.5 cursor-pointer"
+            className="bg-[#1E1B4B] hover:bg-[#0F766E] text-white text-[11px] font-extrabold px-3 py-2 rounded-full shadow-lg inline-flex items-center gap-1 cursor-pointer"
           >
-            <LocateFixed className="w-3.5 h-3.5 text-[#0F766E]" />
-            Centrar en mí
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              if (miUbicacion) {
-                setPuntoElegido(miUbicacion);
-              } else if (mapRef.current) {
-                const c = mapRef.current.getCenter();
-                setPuntoElegido([c.lat, c.lng]);
-              }
-              setMostrarPanelReporte(true);
-            }}
-            className="text-xs font-extrabold bg-[#F97316] hover:bg-orange-600 text-white px-3.5 py-1.5 rounded-xl inline-flex items-center gap-1.5 cursor-pointer"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            Alertar aquí
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setSeguirGPS(false);
-              if (mapRef.current) mapRef.current.setView([-35.6751, -71.543], 5, { animate: true });
-            }}
-            className="text-xs font-bold bg-white/15 hover:bg-white/25 text-white px-3 py-1.5 rounded-xl inline-flex items-center gap-1 cursor-pointer"
-          >
-            <MapPin className="w-3.5 h-3.5" />
-            Ver todo Chile
+            <LocateFixed className="w-3.5 h-3.5" />
+            {seguirGPS ? "Siguiéndote" : "Centrar"}
           </button>
           {onRefrescar && (
             <button
               type="button"
               onClick={onRefrescar}
-              className="text-xs font-bold bg-white/15 hover:bg-white/25 text-white px-2.5 py-1.5 rounded-xl inline-flex items-center gap-1 cursor-pointer"
+              className="bg-white text-[#1E1B4B] p-2 rounded-full shadow-lg border border-slate-200 cursor-pointer"
+              title="Actualizar alertas"
             >
               <RefreshCw className="w-3.5 h-3.5" />
             </button>
           )}
         </div>
-        {estadoGps === "denegado" && (
-          <p className="text-[11px] text-amber-200 font-semibold">
-            Para que la app camine contigo, permite la ubicación en tu navegador (ícono de candado junto a `safeplay.cl` → Ubicación → Permitir) y toca <strong>Centrar en mí</strong>.
-          </p>
-        )}
-        {estadoGps === "no_soportado" && (
-          <p className="text-[11px] text-amber-200 font-semibold">
-            Tu navegador no soporta GPS en vivo. Puedes mover el mapa y tocar cualquier plaza para reportar.
-          </p>
-        )}
-      </div>
-
-      {/* Filtros rápidos de mini personitas */}
-      <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-        <button
-          type="button"
-          onClick={() => setFiltroTipo("todos")}
-          className={`shrink-0 text-[11px] font-extrabold px-3 py-1.5 rounded-full border cursor-pointer ${
-            filtroTipo === "todos"
-              ? "bg-[#1E1B4B] text-white border-[#1E1B4B]"
-              : "bg-white text-slate-700 border-emerald-200"
-          }`}
-        >
-          Todos ({reportes.length})
-        </button>
-        {CATALOGO_WAZE.map((item) => {
-          const cnt = reportes.filter((r) => r.tipo === item.tipo).length;
-          return (
-            <button
-              key={item.tipo}
-              type="button"
-              onClick={() => setFiltroTipo(item.tipo)}
-              className={`shrink-0 text-[11px] font-bold px-2.5 py-1.5 rounded-full border cursor-pointer inline-flex items-center gap-1 ${
-                filtroTipo === item.tipo
-                  ? "text-white border-transparent"
-                  : "bg-white text-slate-700 border-slate-200"
-              }`}
-              style={filtroTipo === item.tipo ? { backgroundColor: item.color } : undefined}
-            >
-              <span>{item.emoji}</span>
-              <span>{item.short}</span>
-              {cnt > 0 && <span className="opacity-85">({cnt})</span>}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Mapa interactivo Leaflet tipo Waze */}
-      <div className="relative rounded-3xl overflow-hidden border border-emerald-200 shadow-sm bg-slate-100">
-        <div ref={mapDivRef} className="w-full h-[430px] sm:h-[480px] z-0" />
-        <div className="absolute top-2.5 left-2.5 z-[400] bg-white/95 backdrop-blur-xs border border-emerald-200 rounded-xl px-2.5 py-1 text-[10px] font-extrabold text-[#1E1B4B] shadow-xs">
-          {estadoGps === "activo"
-            ? precisionGps
-              ? `GPS en vivo (±${precisionGps} m)`
-              : "GPS en vivo"
-            : "Toca el mapa para poner una alerta"}
-        </div>
-        {!seguirGPS && estadoGps === "activo" && (
-          <button
-            type="button"
-            onClick={recentrarEnMi}
-            className="absolute bottom-3 left-3 z-[400] bg-[#1E1B4B] hover:bg-[#0F766E] text-white text-[11px] font-extrabold px-3 py-2 rounded-full shadow-lg inline-flex items-center gap-1.5 cursor-pointer"
-          >
-            <Navigation className="w-3.5 h-3.5" />
-            Volver a seguirme
-          </button>
-        )}
         <button
           type="button"
           onClick={() => {
-            if (miUbicacion) {
-              setPuntoElegido(miUbicacion);
-            } else if (mapRef.current) {
+            if (miUbicacion) setPuntoElegido(miUbicacion);
+            else if (mapRef.current) {
               const c = mapRef.current.getCenter();
               setPuntoElegido([c.lat, c.lng]);
             }
@@ -519,13 +905,63 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
         </button>
       </div>
 
-      {/* Panel flotante para reportar */}
+      {/* Metros cercanos detectados */}
+      {metrosCercanos.length > 0 && (
+        <div className="rounded-2xl bg-rose-50 border border-rose-200 px-3 py-2 space-y-1">
+          <p className="text-[10px] font-extrabold uppercase text-rose-800 flex items-center gap-1">
+            <TrainFront className="w-3.5 h-3.5" /> Metros cercanos a ti:
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {metrosCercanos.map((st) => (
+              <button
+                key={`${st.nombre}-${st.lat}`}
+                type="button"
+                onClick={() => calcularRutasHacia(`Metro ${st.nombre}`, [st.lat, st.lng])}
+                className="text-[10px] font-bold bg-white border border-rose-200 text-rose-900 px-2.5 py-1 rounded-full cursor-pointer hover:bg-rose-100"
+              >
+                🚇 {st.nombre} · {Math.round(st.distKm * 1000)} m
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Filtros de alertas en vivo (incluye ciclovías) */}
+      <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+        <button
+          type="button"
+          onClick={() => setFiltroTipo("todos")}
+          className={`shrink-0 text-[11px] font-extrabold px-3 py-1.5 rounded-full border cursor-pointer ${
+            filtroTipo === "todos" ? "bg-[#1E1B4B] text-white border-[#1E1B4B]" : "bg-white text-slate-700 border-emerald-200"
+          }`}
+        >
+          Todos ({reportes.length})
+        </button>
+        {CATALOGO_WAZE.map((item) => {
+          const cnt = reportes.filter((r) => r.tipo === item.tipo).length;
+          return (
+            <button
+              key={item.tipo}
+              type="button"
+              onClick={() => setFiltroTipo(item.tipo)}
+              className={`shrink-0 text-[11px] font-bold px-2.5 py-1.5 rounded-full border cursor-pointer inline-flex items-center gap-1 ${
+                filtroTipo === item.tipo ? "text-white border-transparent" : "bg-white text-slate-700 border-slate-200"
+              }`}
+              style={filtroTipo === item.tipo ? { backgroundColor: item.color } : undefined}
+            >
+              <span>{item.emoji}</span>
+              <span>{item.short}</span>
+              {cnt > 0 && <span className="opacity-85">({cnt})</span>}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Panel para publicar alerta (seguridad, limpieza y estado de ciclovía) */}
       {mostrarPanelReporte && (
         <div className="rounded-3xl bg-white border-2 border-[#0F766E] p-4 shadow-md space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-extrabold text-[#1E1B4B]">
-              ¿Qué ves en la plaza ahora mismo?
-            </h3>
+            <h3 className="text-sm font-extrabold text-[#1E1B4B]">¿Qué ves ahora mismo en este punto?</h3>
             <button
               type="button"
               onClick={() => {
@@ -543,10 +979,8 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
                 key={item.tipo}
                 type="button"
                 onClick={() => setTipoSel(item.tipo)}
-                className={`rounded-2xl border p-2.5 text-center transition cursor-pointer flex flex-col items-center gap-1 ${
-                  tipoSel === item.tipo
-                    ? "ring-2 ring-offset-1 font-extrabold"
-                    : "bg-slate-50 border-slate-200 hover:bg-white"
+                className={`rounded-2xl border p-2 text-center transition cursor-pointer flex flex-col items-center gap-1 ${
+                  tipoSel === item.tipo ? "ring-2 ring-offset-1 font-extrabold" : "bg-slate-50 border-slate-200 hover:bg-white"
                 }`}
                 style={
                   tipoSel === item.tipo
@@ -554,8 +988,8 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
                     : undefined
                 }
               >
-                <span className="text-2xl leading-none">{item.emoji}</span>
-                <span className="text-[11px] leading-tight text-slate-800">{item.label}</span>
+                <span className="text-xl leading-none">{item.emoji}</span>
+                <span className="text-[10px] leading-tight text-slate-800">{item.label}</span>
               </button>
             ))}
           </div>
@@ -563,20 +997,18 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
             type="text"
             value={detalleSel}
             onChange={(e) => setDetalleSel(e.target.value)}
-            placeholder="Nota corta opcional (ej: esquina norte, buena iluminación, juegos limpios)..."
+            placeholder="Nota opcional (ej: ciclovía cortada en la esquina, plaza muy limpia)..."
             className="w-full rounded-xl border border-emerald-200 px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0F766E]"
           />
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] text-slate-500">
-              Visible para todo Chile · se borra solo en 2 h
-            </span>
+            <span className="text-[10px] text-slate-500">En vivo para todo Chile · expira en 2 h</span>
             <button
               type="button"
               disabled={enviando}
               onClick={confirmarReporte}
               className="text-xs font-extrabold bg-[#0F766E] hover:bg-[#115E59] text-white px-4 py-2 rounded-xl cursor-pointer disabled:opacity-50"
             >
-              {enviando ? "Publicando..." : "Publicar aviso en vivo"}
+              {enviando ? "Publicando..." : "Publicar alerta"}
             </button>
           </div>
         </div>
@@ -587,13 +1019,13 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
         <div className="flex items-center justify-between">
           <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#1E1B4B] flex items-center gap-1.5">
             <Clock className="w-3.5 h-3.5 text-[#0F766E]" />
-            Avisos activos (últimas 2 horas)
+            Alertas activas (últimas 2 horas)
           </h3>
           <span className="text-[10px] font-bold text-slate-500">{filtrados.length} en pantalla</span>
         </div>
         {filtrados.length === 0 ? (
           <div className="rounded-2xl bg-[#F4F8F6] border border-dashed border-emerald-200 p-4 text-center text-xs text-slate-600">
-            Aún no hay avisos en vivo en las últimas 2 horas. <strong>Toca el botón "Alertar"</strong> para poner la primera mini personita en tu ubicación.
+            Sin alertas en las últimas 2 h. Toca <strong>+ Alertar</strong> para reportar seguridad, limpieza o estado de ciclovía.
           </div>
         ) : (
           <div className="space-y-2">
@@ -611,7 +1043,7 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
                   style={{ backgroundColor: meta.bg, borderColor: `${meta.color}40` }}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="w-9 h-9 rounded-full bg-white flex items-center justify-center text-lg border-2 shrink-0" style={{ borderColor: meta.color }}>
+                    <span className="w-8 h-8 rounded-full bg-white flex items-center justify-center text-base border-2 shrink-0" style={{ borderColor: meta.color }}>
                       {meta.emoji}
                     </span>
                     <div className="min-w-0">
