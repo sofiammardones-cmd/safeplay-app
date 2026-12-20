@@ -7009,7 +7009,7 @@ export default function SafePlayApp() {
               </span>
               <h1 className="text-2xl font-extrabold text-[#0F766E]">SafePlay</h1>
               <p className="text-xs text-slate-500">
-                Tu red de apoyo segura, verificada de verdad. En SafePlay conectamos familias para compartir plazas, panoramas y cuidado mutuo con confianza: pedimos validación de identidad y papel de antecedentes al Registro Civil a cada adulto para proteger a los niños y asegurar encuentros reales.
+                Tu red de apoyo para familias en Chile. Explora plazas, panoramas y reseñas al instante. Durante la marcha blanca puedes entrar sin subir documentos; la verificación de identidad es opcional y se pedirá solo para encuentros presenciales.
               </p>
             </div>
           </div>
@@ -7028,7 +7028,7 @@ export default function SafePlayApp() {
                   : "text-slate-600"
               }`}
             >
-              Crear cuenta verificada
+              Crear cuenta
             </button>
             <button
               type="button"
@@ -7047,12 +7047,10 @@ export default function SafePlayApp() {
           <div className="bg-violet-50 border border-violet-200 rounded-2xl p-3.5 text-xs text-violet-950 space-y-1">
             <p className="font-bold flex items-center gap-1.5">
               <Shield className="w-4 h-4 text-[#0F766E]" />
-              Seguridad reforzada: Credenciales + Documentos + Biometría Facial
+              Tu privacidad y la de tus hijos es primero
             </p>
             <p>
-              Si subes una foto de perfil, <strong>debe ser solo tuya (adulto)</strong>. El perfil
-              del niño/a usa un <strong>avatar tipo iPhone</strong> (nunca fotos reales) y su
-              teléfono solo se revela al hacer Match.
+              En marcha blanca no exigimos documentos para explorar el mapa. Si subes una foto de perfil, <strong>debe ser solo tuya (adulto)</strong>. El perfil del niño/a usa siempre un <strong>avatar (nunca fotos reales)</strong> y tu teléfono solo se revela al hacer Match.
             </p>
           </div>
 
@@ -7153,6 +7151,13 @@ export default function SafePlayApp() {
                     </select>
                   </div>
 
+                  <details className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3">
+                    <summary className="text-xs font-bold text-[#0F766E] cursor-pointer select-none">
+                      Verificación de identidad (Opcional en marcha blanca)
+                    </summary>
+                    <p className="text-[11px] text-slate-500 mt-1 mb-2.5">
+                      Puedes crear tu cuenta ahora y subir estos documentos más adelante para obtener la insignia de Perfil verificado.
+                    </p>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
                     <input
                       ref={inputCarnetFrenteRef}
@@ -7203,10 +7208,10 @@ export default function SafePlayApp() {
                         ) : (
                           <Upload className="w-4 h-4 text-[#0F766E]" />
                         )}
-                        Carnet (Frente)
+                        Carnet (Frente) · Opcional
                       </span>
                       <span className="text-[11px] truncate">
-                        {carnetFrenteOk ? `Anverso cargado: ${nombreArchivoFrente || "OK"}` : "Subir anverso"}
+                        {carnetFrenteOk ? `Anverso cargado: ${nombreArchivoFrente || "OK"}` : "Solo para insignia de Perfil verificado"}
                       </span>
                     </button>
 
@@ -7255,10 +7260,10 @@ export default function SafePlayApp() {
                         ) : (
                           <Upload className="w-4 h-4 text-[#0F766E]" />
                         )}
-                        Carnet (Reverso)
+                        Carnet (Reverso) · Opcional
                       </span>
                       <span className="text-[11px] truncate">
-                        {carnetReversoOk ? `Reverso cargado: ${nombreArchivoReverso || "OK"}` : "Subir reverso"}
+                        {carnetReversoOk ? `Reverso cargado: ${nombreArchivoReverso || "OK"}` : "Solo para insignia de Perfil verificado"}
                       </span>
                     </button>
 
@@ -7306,13 +7311,14 @@ export default function SafePlayApp() {
                         ) : (
                           <FileCheck2 className="w-4 h-4 text-[#FF5A5F]" />
                         )}
-                        Antecedentes
+                        Antecedentes · Opcional
                       </span>
                       <span className="text-[11px] truncate">
-                        {antecedentesOk ? `Cargado: ${nombreArchivoAntecedentes || "Certificado"}` : "Subir PDF o foto"}
+                        {antecedentesOk ? `Cargado: ${nombreArchivoAntecedentes || "Certificado"}` : "Puedes subirlo más adelante"}
                       </span>
                     </button>
                   </div>
+                  </details>
                 </div>
 
                 {/* Avatar tipo iPhone y datos del hijo/a */}
