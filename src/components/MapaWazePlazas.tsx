@@ -42,7 +42,8 @@ export type TipoReporteWaze =
   | "plaza_perros"
   | "sin_plaza_perros"
   | "robo_telefono"
-  | "suciedad";
+  | "suciedad"
+  | "consumo_via_publica";
 
 export type ModoRuta = "pie" | "bici" | "metro" | "auto";
 
@@ -284,6 +285,7 @@ export const CATALOGO_WAZE: Array<{
   { tipo: "plaza_limpia", label: "Plaza limpia", short: "Limpia", emoji: "✨", color: "#059669", bg: "#ECFDF5", grupo: "limpieza" },
   { tipo: "plaza_sucia", label: "Plaza sucia", short: "Sucia", emoji: "🗑️", color: "#B45309", bg: "#FEF3C7", grupo: "limpieza" },
   { tipo: "gente_tomando", label: "Gente tomando", short: "Tomando", emoji: "🍺", color: "#DC2626", bg: "#FEF2F2", grupo: "entorno" },
+  { tipo: "consumo_via_publica", label: "Consumo en vía pública", short: "Consumo", emoji: "🚫", color: "#9333EA", bg: "#FAF5FF", grupo: "entorno" },
   { tipo: "ambulantes", label: "Vendedores ambulantes", short: "Ambulantes", emoji: "🛒", color: "#EA580C", bg: "#FFF7ED", grupo: "entorno" },
   { tipo: "situacion_calle", label: "Personas en situación de calle", short: "Sit. calle", emoji: "⛺", color: "#7C3AED", bg: "#F5F3FF", grupo: "entorno" },
   { tipo: "ciclovia_ok", label: "Ciclovía buena", short: "Ciclo OK", emoji: "🚲", color: "#059669", bg: "#ECFDF5", grupo: "ciclovia" },
@@ -941,7 +943,7 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
       `);
       marker.addTo(layerReportesRef.current!);
     });
-  }, [reportes, filtroTipo]);
+  }, [reportes, filtroTipo, destino, miUbicacion, comunaActiva]);
 
   // Detección automática del lugar donde estás (<= 140 m): "Estás en Metro Carlos Valdovinos", "Estás en Plaza..."
   useEffect(() => {
