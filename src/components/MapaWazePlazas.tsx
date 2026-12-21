@@ -914,7 +914,7 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
     if (!layerReportesRef.current) return;
     layerReportesRef.current.clearLayers();
     const activos = reportes.filter((r) => !((r.noCount || 0) >= 1));
-    const centroAlertas = miUbicacion || COORDS_CHILE_WAZE[comunaActiva] || COORDS_CHILE_WAZE.Santiago;
+    const centroAlertas = destino?.coords || miUbicacion || COORDS_CHILE_WAZE[comunaActiva] || COORDS_CHILE_WAZE.Santiago;
     const cercanos = activos.filter((r) => typeof r.lat === "number" && typeof r.lng === "number" && haversineKm(centroAlertas, [r.lat, r.lng]) <= 2);
     const filtrados = filtroTipo === "todos" ? cercanos : cercanos.filter((r) => r.tipo === filtroTipo);
 
@@ -1065,7 +1065,7 @@ export default function MapaWazePlazas({ reportes, comunaActiva, onNuevoReporte,
 
   const rutaActiva = rutas[modoRuta];
   const reportesActivos = reportes.filter((r) => !((r.noCount || 0) >= 1));
-  const centroAlertasLista = miUbicacion || COORDS_CHILE_WAZE[comunaActiva] || COORDS_CHILE_WAZE.Santiago;
+  const centroAlertasLista = destino?.coords || miUbicacion || COORDS_CHILE_WAZE[comunaActiva] || COORDS_CHILE_WAZE.Santiago;
   const reportesCercanos = reportesActivos.filter((r) => typeof r.lat === "number" && typeof r.lng === "number" && haversineKm(centroAlertasLista, [r.lat, r.lng]) <= 2);
   const filtrados = filtroTipo === "todos" ? reportesCercanos : reportesCercanos.filter((r) => r.tipo === filtroTipo);
 
