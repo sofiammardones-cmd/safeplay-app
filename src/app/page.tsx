@@ -11221,24 +11221,24 @@ export default function SafePlayApp() {
             </div>
           </div>
 
-          <div className="mt-6 rounded-2xl border border-white/15 bg-white/10 p-4">
+          <div className="mt-6 overflow-hidden rounded-2xl border border-white/15 bg-white/10 p-4">
             <h3 className="text-sm font-bold text-white">Solicitar incorporación o piloto comunal</h3>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              <select value={alianzaEntidadTipo} onChange={(e) => setAlianzaEntidadTipo(e.target.value)} className="rounded-xl border border-white/20 bg-slate-900 px-3 py-2 text-sm text-white">
+            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <select value={alianzaEntidadTipo} onChange={(e) => setAlianzaEntidadTipo(e.target.value)} className="w-full min-w-0 max-w-full rounded-xl border border-white/20 bg-slate-900 px-3 py-2 text-sm text-white">
                 <option>Local Comercial (Juegos / Comida / Variados)</option>
                 <option>Municipalidad (Seguridad / DIDECO / Cultura)</option>
                 <option>Centro de Entretención / Cine / Cadena</option>
               </select>
-              <input type="text" value={alianzaNombreEntidad} onChange={(e) => setAlianzaNombreEntidad(e.target.value)} placeholder="Nombre del local o Municipalidad" className="rounded-xl border border-white/20 bg-slate-900 px-3 py-2 text-sm text-white placeholder:text-slate-400" />
-              <input type="text" value={alianzaComuna} onChange={(e) => setAlianzaComuna(e.target.value)} placeholder="Comuna (ej. Macul, Ñuñoa, Providencia)" className="rounded-xl border border-white/20 bg-slate-900 px-3 py-2 text-sm text-white placeholder:text-slate-400" />
-              <select value={alianzaPlan} onChange={(e) => setAlianzaPlan(e.target.value)} className="rounded-xl border border-white/20 bg-slate-900 px-3 py-2 text-sm text-white">
+              <input type="text" value={alianzaNombreEntidad} onChange={(e) => setAlianzaNombreEntidad(e.target.value)} placeholder="Nombre del local o Municipalidad" className="w-full min-w-0 max-w-full rounded-xl border border-white/20 bg-slate-900 px-3 py-2 text-sm text-white placeholder:text-slate-400" />
+              <input type="text" value={alianzaComuna} onChange={(e) => setAlianzaComuna(e.target.value)} placeholder="Comuna (ej. Macul, Ñuñoa, Providencia)" className="w-full min-w-0 max-w-full rounded-xl border border-white/20 bg-slate-900 px-3 py-2 text-sm text-white placeholder:text-slate-400" />
+              <select value={alianzaPlan} onChange={(e) => setAlianzaPlan(e.target.value)} className="w-full min-w-0 max-w-full rounded-xl border border-white/20 bg-slate-900 px-3 py-2 text-sm text-white">
                 <option>SafePlay Destacado (1,5 - 2,5 UF/mes)</option>
                 <option>Sello SafePlay Pro + Analítica (4 - 8 UF/mes)</option>
                 <option>Convenio Piloto Municipal (Seguridad y Plazas)</option>
               </select>
-              <input type="text" value={alianzaContacto} onChange={(e) => setAlianzaContacto(e.target.value)} placeholder="Tu nombre y cargo" className="rounded-xl border border-white/20 bg-slate-900 px-3 py-2 text-sm text-white placeholder:text-slate-400" />
-              <input type="email" value={alianzaEmail} onChange={(e) => setAlianzaEmail(e.target.value)} placeholder="Correo de contacto" className="rounded-xl border border-white/20 bg-slate-900 px-3 py-2 text-sm text-white placeholder:text-slate-400" />
-              <input type="text" value={alianzaTelefono} onChange={(e) => setAlianzaTelefono(e.target.value)} placeholder="WhatsApp / Teléfono (+56 9 ...)" className="rounded-xl border border-white/20 bg-slate-900 px-3 py-2 text-sm text-white placeholder:text-slate-400 sm:col-span-2" />
+              <input type="text" value={alianzaContacto} onChange={(e) => setAlianzaContacto(e.target.value)} placeholder="Tu nombre y cargo" className="w-full min-w-0 max-w-full rounded-xl border border-white/20 bg-slate-900 px-3 py-2 text-sm text-white placeholder:text-slate-400" />
+              <input type="email" value={alianzaEmail} onChange={(e) => setAlianzaEmail(e.target.value)} placeholder="Correo de contacto" className="w-full min-w-0 max-w-full rounded-xl border border-white/20 bg-slate-900 px-3 py-2 text-sm text-white placeholder:text-slate-400" />
+              <input type="text" value={alianzaTelefono} onChange={(e) => setAlianzaTelefono(e.target.value)} placeholder="WhatsApp / Teléfono (+56 9 ...)" className="w-full min-w-0 max-w-full rounded-xl border border-white/20 bg-slate-900 px-3 py-2 text-sm text-white placeholder:text-slate-400 sm:col-span-2" />
             </div>
             <button type="button" disabled={enviandoAlianza} onClick={async () => {
               if (!alianzaNombreEntidad.trim() || !alianzaEmail.trim()) { setAlianzaMsgEstado("Completa el nombre de la entidad y tu correo."); return; }
