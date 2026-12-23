@@ -80,6 +80,13 @@ export async function POST(req: Request) {
         );
       }
 
+      try {
+        await supabase.from("eventos_app").insert({
+          tipo: "cuenta_creada",
+          dispositivo_id: rutHash,
+        });
+      } catch {}
+
       const { count: totalRegistrados } = await supabase
         .from("usuarios_safeplay")
         .select("*", { count: "exact", head: true });

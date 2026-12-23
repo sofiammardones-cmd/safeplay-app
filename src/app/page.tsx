@@ -6679,10 +6679,10 @@ export default function SafePlayApp() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         tipo: "nuevo_registro",
-        nombreAdulto: "Padre/Madre Verificado",
-        email: "usuario@safeplay.cl",
-        comuna: "Santiago",
-        rutHash: "demo-" + Date.now(),
+        nombreAdulto: (nombreAdulto || correoLimpio.split("@")[0] || "Familia").trim(),
+        email: correoLimpio,
+        comuna: comunaFiltro === "Todas" ? "Santiago" : comunaFiltro,
+        rutHash: `email-${correoLimpio.toLowerCase()}`,
         strikes: 0,
       }),
     })
